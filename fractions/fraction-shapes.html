@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraction Shapes</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:     #FFF8EE;
+    --card:   #FFFFFF;
+    --text:   #2D2D2D;
+    --muted:  #999;
+    --purple: #A78BFA;
+    --red:    #FF6B6B;
+    --shadow: 0 4px 24px rgba(0,0,0,0.09);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 48px;
+    background-image:
+      radial-gradient(circle at 10% 15%, rgba(255,217,61,0.16) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(78,205,196,0.13) 0%, transparent 40%);
+  }
+
+  h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 9px 16px;
+    box-shadow: var(--shadow);
+    border: 2px solid #F0E8D8;
+  }
+  .control-group label {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  select {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+  }
+  .reset-btn {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 18px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #d94f4f;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .reset-btn:hover { transform: translateY(1px); box-shadow: 0 2px 0 #d94f4f; }
+  .reset-btn:active { transform: translateY(3px); box-shadow: none; }
+
+  /* Shape cards side by side */
+  .shapes-row {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    max-width: 820px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .shape-card {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 2px solid #F0E8D8;
+    flex: 1;
+    min-width: 280px;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .shape-card h2 {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    align-self: flex-start;
+  }
+  svg.shape-svg {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    cursor: pointer;
+    overflow: visible;
+  }
+
+  /* Result panel */
+  .result-card {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 22px 32px;
+    box-shadow: var(--shadow);
+    border: 2px solid #F0E8D8;
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-height: 130px;
+  }
+
+  .placeholder-text {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #CCC;
+    text-align: center;
+  }
+
+  .fraction-row {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .fraction-row.show { opacity: 1; transform: translateY(0); }
+
+  .frac-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .frac-source {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 2px;
+  }
+  .frac-big {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+  }
+  .frac-num, .frac-den {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 2.6rem;
+    color: var(--text);
+  }
+  .frac-bar-line {
+    height: 4px;
+    width: 52px;
+    border-radius: 2px;
+    margin: 3px 0;
+  }
+  .frac-note {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--purple);
+    margin-top: 2px;
+    text-align: center;
+  }
+
+  .divider-v {
+    width: 2px;
+    height: 80px;
+    background: #EEE;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  .equiv-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.25s 0.1s;
+  }
+  .equiv-row.show { opacity: 1; }
+  .equiv-label {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--muted);
+    width: 100%;
+    text-align: center;
+  }
+  .equiv-chip {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: #F3F0FF;
+    color: var(--purple);
+    border: 2px solid #D8D0FF;
+  }
+
+  @media (max-width: 520px) {
+    h1 { font-size: 1.5rem; }
+    .frac-num, .frac-den { font-size: 2rem; }
+    .divider-v { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🔵 Fraction Shapes</h1>
+<p class="subtitle">Click slices to select them — pick as many as you like!</p>
+
+<div class="controls">
+  <div class="control-group">
+    <label>Slices</label>
+    <select id="denom-select" onchange="setDenominator(this.value)">
+      <option value="2">Halves (2)</option>
+      <option value="3">Thirds (3)</option>
+      <option value="4" selected>Fourths (4)</option>
+      <option value="5">Fifths (5)</option>
+      <option value="6">Sixths (6)</option>
+      <option value="8">Eighths (8)</option>
+      <option value="10">Tenths (10)</option>
+      <option value="12">Twelfths (12)</option>
+    </select>
+  </div>
+  <button class="reset-btn" onclick="resetAll()">✕ Clear</button>
+</div>
+
+<div class="shapes-row">
+  <div class="shape-card">
+    <h2>Circle</h2>
+    <svg class="shape-svg" id="circle-svg" viewBox="-130 -130 260 260"></svg>
+  </div>
+  <div class="shape-card">
+    <h2>Square</h2>
+    <svg class="shape-svg" id="square-svg" viewBox="-10 -10 260 260"></svg>
+  </div>
+</div>
+
+<div class="result-card">
+  <p class="placeholder-text" id="placeholder">👆 Click any slice to select a fraction</p>
+
+  <div class="fraction-row" id="frac-row">
+    <div class="frac-block">
+      <span class="frac-source">Circle</span>
+      <div class="frac-big">
+        <span class="frac-num" id="c-num">0</span>
+        <div class="frac-bar-line" id="c-bar"></div>
+        <span class="frac-den" id="c-den">4</span>
+      </div>
+    </div>
+
+    <div class="divider-v"></div>
+
+    <div class="frac-block">
+      <span class="frac-source">Square</span>
+      <div class="frac-big">
+        <span class="frac-num" id="s-num">0</span>
+        <div class="frac-bar-line" id="s-bar"></div>
+        <span class="frac-den" id="s-den">4</span>
+      </div>
+    </div>
+
+    <div class="divider-v"></div>
+
+    <div class="frac-block" id="note-block">
+      <span class="frac-note" id="frac-note"></span>
+    </div>
+  </div>
+
+  <div class="equiv-row" id="equiv-row">
+    <span class="equiv-label">Same amount, different look:</span>
+  </div>
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let denominator = 4;
+  let circleSelected = new Set();
+  let squareSelected = new Set();
+
+  const COLORS = [
+    "#FF6B6B","#FF9F43","#FFD93D","#6BCB77",
+    "#4ECDC4","#45B7D1","#A78BFA","#F06292",
+    "#26C6DA","#AB47BC","#66BB6A","#EF5350",
+  ];
+
+  const ACCENT = { 2:"#FF6B6B",3:"#FF9F43",4:"#4ECDC4",5:"#6BCB77",
+                   6:"#A78BFA",8:"#FFD93D",10:"#FF9F43",12:"#4ECDC4" };
+
+  const SPECIAL = {
+    "0":"= nothing selected",
+    "1/2":"one half ½","2/4":"one half ½","3/6":"one half ½",
+    "4/8":"one half ½","5/10":"one half ½","6/12":"one half ½",
+    "1/3":"one third","2/3":"two thirds",
+    "1/4":"one quarter ¼","3/4":"three quarters ¾",
+    "1/6":"one sixth","5/6":"five sixths",
+    "1/8":"one eighth","7/8":"seven eighths",
+  };
+
+  function gcd(a,b){ return b===0?a:gcd(b,a%b); }
+  function simplify(n,d){
+    if(n===0) return [0,d];
+    const g=gcd(n,d); return [n/g,d/g];
+  }
+  function getEquivs(n,d){
+    if(n===0) return [];
+    const [sn,sd]=simplify(n,d);
+    const res=[];
+    for(let m=1;m<=12;m++){
+      const en=sn*m,ed=sd*m;
+      if(ed>12) break;
+      if(ed===d&&en===n) continue;
+      res.push(`${en}/${ed}`);
+    }
+    return res;
+  }
+
+  // ── Circle drawing ─────────────────────────────────────────────────────────
+  const R = 115; // circle radius
+
+  function slicePath(i, total, r) {
+    if (total === 1) {
+      return `M0,0 m-${r},0 a${r},${r} 0 1,1 ${r*2},0 a${r},${r} 0 1,1 -${r*2},0`;
+    }
+    const startAngle = (i / total) * 2 * Math.PI - Math.PI / 2;
+    const endAngle   = ((i+1) / total) * 2 * Math.PI - Math.PI / 2;
+    const x1 = r * Math.cos(startAngle), y1 = r * Math.sin(startAngle);
+    const x2 = r * Math.cos(endAngle),   y2 = r * Math.sin(endAngle);
+    const large = (1/total) > 0.5 ? 1 : 0;
+    return `M0,0 L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z`;
+  }
+
+  function drawCircle() {
+    const svg = document.getElementById('circle-svg');
+    svg.innerHTML = '';
+
+    for (let i = 0; i < denominator; i++) {
+      const isOn = circleSelected.has(i);
+      const c = COLORS[i % COLORS.length];
+      const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+      path.setAttribute("d", slicePath(i, denominator, R));
+      path.setAttribute("fill", isOn ? c : c + "33");
+      path.setAttribute("stroke", "#fff");
+      path.setAttribute("stroke-width", denominator <= 6 ? 3 : 2);
+      path.setAttribute("cursor","pointer");
+      path.style.transition = "fill 0.15s";
+
+      path.addEventListener("mouseenter", () => {
+        if (!circleSelected.has(i)) path.setAttribute("fill", c+"88");
+      });
+      path.addEventListener("mouseleave", () => {
+        if (!circleSelected.has(i)) path.setAttribute("fill", c+"33");
+      });
+      path.addEventListener("click", () => toggleSlice("circle", i, path, c));
+      svg.appendChild(path);
+    }
+
+    // Outer ring
+    const ring = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    ring.setAttribute("cx",0); ring.setAttribute("cy",0); ring.setAttribute("r",R);
+    ring.setAttribute("fill","none"); ring.setAttribute("stroke","#D5CEC0");
+    ring.setAttribute("stroke-width","2"); ring.setAttribute("pointer-events","none");
+    svg.appendChild(ring);
+  }
+
+  // ── Square drawing ─────────────────────────────────────────────────────────
+  const SQ = 240; // square side length
+
+  function squareSliceRect(i, total) {
+    // Lay slices in a grid-like fashion
+    // For clean fraction display: arrange in rows
+    const cols = bestCols(total);
+    const rows = Math.ceil(total / cols);
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const w = SQ / cols;
+    const h = SQ / rows;
+    return { x: col*w, y: row*h, w, h };
+  }
+
+  function bestCols(n) {
+    // Choose columns to make a nice grid
+    const map = {1:1,2:2,3:3,4:2,5:5,6:3,8:4,10:5,12:4};
+    return map[n] || Math.ceil(Math.sqrt(n));
+  }
+
+  function drawSquare() {
+    const svg = document.getElementById('square-svg');
+    svg.innerHTML = '';
+
+    // Background
+    const bg = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    bg.setAttribute("x",0); bg.setAttribute("y",0);
+    bg.setAttribute("width",SQ); bg.setAttribute("height",SQ);
+    bg.setAttribute("fill","#F5F0E8"); bg.setAttribute("rx",8);
+    svg.appendChild(bg);
+
+    for (let i = 0; i < denominator; i++) {
+      const isOn = squareSelected.has(i);
+      const c = COLORS[i % COLORS.length];
+      const {x,y,w,h} = squareSliceRect(i, denominator);
+
+      const rect = document.createElementNS("http://www.w3.org/2000/svg","rect");
+      rect.setAttribute("x", x+1); rect.setAttribute("y", y+1);
+      rect.setAttribute("width", w-2); rect.setAttribute("height", h-2);
+      rect.setAttribute("rx", 4);
+      rect.setAttribute("fill", isOn ? c : c+"33");
+      rect.setAttribute("cursor","pointer");
+      rect.style.transition = "fill 0.15s";
+
+      rect.addEventListener("mouseenter", () => {
+        if (!squareSelected.has(i)) rect.setAttribute("fill", c+"88");
+      });
+      rect.addEventListener("mouseleave", () => {
+        if (!squareSelected.has(i)) rect.setAttribute("fill", c+"33");
+      });
+      rect.addEventListener("click", () => toggleSlice("square", i, rect, c));
+      svg.appendChild(rect);
+    }
+
+    // Outer border
+    const border = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    border.setAttribute("x",0); border.setAttribute("y",0);
+    border.setAttribute("width",SQ); border.setAttribute("height",SQ);
+    border.setAttribute("fill","none"); border.setAttribute("stroke","#D5CEC0");
+    border.setAttribute("stroke-width","2"); border.setAttribute("rx",8);
+    border.setAttribute("pointer-events","none");
+    svg.appendChild(border);
+  }
+
+  // ── Interaction ─────────────────────────────────────────────────────────────
+  function toggleSlice(shape, i, el, c) {
+    const set = shape === "circle" ? circleSelected : squareSelected;
+    if (set.has(i)) {
+      set.delete(i);
+      el.setAttribute("fill", c+"33");
+    } else {
+      set.add(i);
+      el.setAttribute("fill", c);
+    }
+    updateResult();
+  }
+
+  function updateResult() {
+    const cn = circleSelected.size, sn = squareSelected.size;
+    const hasAny = cn > 0 || sn > 0;
+
+    document.getElementById("placeholder").style.display = hasAny ? "none" : "";
+    const fracRow = document.getElementById("frac-row");
+    const equivRow = document.getElementById("equiv-row");
+
+    if (!hasAny) {
+      fracRow.classList.remove("show");
+      equivRow.classList.remove("show");
+      return;
+    }
+
+    const accent = ACCENT[denominator] || "#4ECDC4";
+
+    // Circle fraction
+    document.getElementById("c-num").textContent = cn;
+    document.getElementById("c-den").textContent = denominator;
+    document.getElementById("c-bar").style.background = accent;
+
+    // Square fraction
+    document.getElementById("s-num").textContent = sn;
+    document.getElementById("s-den").textContent = denominator;
+    document.getElementById("s-bar").style.background = accent;
+
+    // Special note — use whichever shape has a selection (prefer circle)
+    const primaryN = cn > 0 ? cn : sn;
+    const [simpN, simpD] = simplify(primaryN, denominator);
+    const key = `${simpN}/${simpD}`;
+    const special = SPECIAL[key] || (primaryN === denominator ? "one whole! 🎉" : "");
+
+    // Equivalents
+    const equivs = getEquivs(primaryN, denominator);
+    equivRow.innerHTML = '<span class="equiv-label">Same amount, different look:</span>';
+    if (equivs.length > 0 && cn === sn) {
+      // Only show equivalents when both shapes match
+      equivs.forEach(e => {
+        const chip = document.createElement("span");
+        chip.className = "equiv-chip";
+        chip.textContent = e;
+        equivRow.appendChild(chip);
+      });
+      equivRow.classList.add("show");
+    } else {
+      equivRow.classList.remove("show");
+    }
+
+    // Note: highlight when circle and square match
+    const noteEl = document.getElementById("frac-note");
+    if (cn > 0 && sn > 0 && cn === sn) {
+      noteEl.textContent = special ? `Both show ${special}` : `Both show ${cn}/${denominator}! ✓`;
+      noteEl.style.color = "#6BCB77";
+    } else if (cn > 0 && sn > 0 && cn !== sn) {
+      noteEl.textContent = `Circle: ${cn}/${denominator} · Square: ${sn}/${denominator}`;
+      noteEl.style.color = "#999";
+    } else {
+      noteEl.textContent = special || "";
+      noteEl.style.color = "var(--purple)";
+    }
+
+    document.getElementById("note-block").style.display = noteEl.textContent ? "" : "none";
+    fracRow.classList.add("show");
+  }
+
+  function setDenominator(val) {
+    denominator = parseInt(val);
+    circleSelected.clear();
+    squareSelected.clear();
+    drawCircle();
+    drawSquare();
+    updateResult();
+  }
+
+  function resetAll() {
+    circleSelected.clear();
+    squareSelected.clear();
+    drawCircle();
+    drawSquare();
+    updateResult();
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  drawCircle();
+  drawSquare();
+</script>
+</body>
+</html>

@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplication &  Division Practice ⚡</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:   #0F1729;
+  --navy2:  #1a2540;
+  --navy3:  #243052;
+  --yellow: #FFD93D;
+  --pink:   #FF6B9D;
+  --teal:   #4ECDC4;
+  --orange: #FF9F43;
+  --green:  #6BCB77;
+  --purple: #C084FC;
+  --red:    #FF6B6B;
+  --white:  #F0F4FF;
+  --muted:  #7A8BAD;
+  --card-r: 20px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--navy);
+  color:var(--white);
+  min-height:100vh;
+  padding:0 0 60px;
+}
+
+/* ── NAV ── */
+.nav{
+  display:flex;gap:0;background:var(--navy2);
+  border-bottom:2px solid var(--navy3);
+  position:sticky;top:0;z-index:100;
+  padding:0 16px;
+  overflow-x:auto;
+}
+.nav-btn{
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:0.9rem;
+  background:none;border:none;color:var(--muted);
+  padding:16px 20px;cursor:pointer;white-space:nowrap;
+  border-bottom:3px solid transparent;transition:all .2s;
+}
+.nav-btn:hover{color:var(--white);}
+.nav-btn.active{color:var(--yellow);border-bottom-color:var(--yellow);}
+
+/* ── HEADER ── */
+.app-header{
+  text-align:center;padding:32px 16px 16px;
+}
+.app-title{
+  font-family:'Fredoka One',sans-serif;
+  font-size:2.6rem;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--yellow),var(--pink),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.app-sub{font-size:0.95rem;color:var(--muted);margin-top:4px;font-weight:600;}
+
+/* ── SECTIONS ── */
+.section{display:none;padding:24px 16px;max-width:860px;margin:0 auto;}
+.section.active{display:block;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--navy2);border-radius:var(--card-r);
+  border:1px solid var(--navy3);padding:24px;
+  box-shadow:var(--shadow);margin-bottom:20px;
+}
+
+/* ── CONTROLS ROW ── */
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.row-center{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;}
+
+/* ── INPUTS ── */
+.fancy-select,.fancy-input{
+  font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;
+  background:var(--navy3);color:var(--white);
+  border:2px solid #2e3d6a;border-radius:12px;
+  padding:9px 14px;outline:none;cursor:pointer;
+  transition:border-color .2s;
+}
+.fancy-select:hover,.fancy-select:focus,
+.fancy-input:hover,.fancy-input:focus{border-color:var(--yellow);}
+.fancy-input{width:72px;text-align:center;}
+
+/* ── BUTTONS ── */
+.btn{
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;
+  border:none;border-radius:12px;padding:10px 20px;
+  cursor:pointer;transition:all .15s;
+}
+.btn-yellow{background:var(--yellow);color:var(--navy);box-shadow:0 4px 0 #b89a00;}
+.btn-yellow:hover{transform:translateY(1px);box-shadow:0 3px 0 #b89a00;}
+.btn-yellow:active{transform:translateY(4px);box-shadow:none;}
+.btn-teal{background:var(--teal);color:var(--navy);box-shadow:0 4px 0 #2d8f89;}
+.btn-teal:hover{transform:translateY(1px);box-shadow:0 3px 0 #2d8f89;}
+.btn-teal:active{transform:translateY(4px);box-shadow:none;}
+.btn-pink{background:var(--pink);color:white;box-shadow:0 4px 0 #c0366a;}
+.btn-pink:hover{transform:translateY(1px);box-shadow:0 3px 0 #c0366a;}
+.btn-pink:active{transform:translateY(4px);box-shadow:none;}
+.btn-ghost{background:var(--navy3);color:var(--muted);border:2px solid #2e3d6a;}
+.btn-ghost:hover{color:var(--white);border-color:var(--muted);}
+
+/* ══════════════════════════════════════════
+   SECTION 1 — VISUAL EXPLORER
+══════════════════════════════════════════ */
+.op-tabs{display:flex;gap:8px;margin-bottom:20px;}
+.op-tab{
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;
+  background:var(--navy3);color:var(--muted);
+  border:2px solid #2e3d6a;border-radius:12px;
+  padding:8px 18px;cursor:pointer;transition:all .15s;
+}
+.op-tab.active{background:var(--yellow);color:var(--navy);border-color:var(--yellow);}
+
+.equation-display{
+  font-family:'Fredoka One',sans-serif;
+  font-size:2.6rem;text-align:center;
+  color:var(--yellow);margin:16px 0;letter-spacing:2px;
+}
+
+/* Dot grid */
+.dot-grid-wrap{
+  display:flex;flex-wrap:wrap;gap:6px;
+  justify-content:center;align-items:flex-start;
+  min-height:80px;margin:16px 0;
+}
+.dot-group{
+  display:flex;flex-direction:column;gap:4px;
+  padding:8px;border-radius:12px;
+  border:2px solid transparent;transition:border-color .2s;
+}
+.dot-group.highlight{border-color:var(--teal);}
+.dot-row{display:flex;gap:4px;}
+.dot{
+  width:24px;height:24px;border-radius:50%;
+  transition:transform .2s,opacity .3s;
+}
+.dot:hover{transform:scale(1.2);}
+
+/* Division group labels */
+.div-groups{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:16px 0;}
+.div-group{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:var(--navy3);border-radius:14px;padding:12px;
+  border:2px solid #2e3d6a;
+}
+.div-group-label{font-size:0.75rem;font-weight:700;color:var(--muted);}
+.div-dots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:160px;}
+
+.visual-caption{
+  text-align:center;font-size:1rem;font-weight:700;color:var(--muted);
+  margin-top:8px;
+}
+
+/* ══════════════════════════════════════════
+   SECTION 2 — FLASH CARDS
+══════════════════════════════════════════ */
+.stats-row{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:20px;
+}
+.stat-chip{
+  background:var(--navy3);border:1px solid #2e3d6a;border-radius:12px;
+  padding:8px 16px;text-align:center;min-width:80px;
+}
+.stat-val{font-family:'Fredoka One',sans-serif;font-size:1.8rem;color:var(--yellow);}
+.stat-lbl{font-size:0.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+
+/* Overall countdown timer */
+.countdown-wrap{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px;}
+.countdown-clock{font-family:'Fredoka One',sans-serif;font-size:2.8rem;color:var(--teal);letter-spacing:2px;min-width:90px;text-align:center;transition:color .3s;}
+.countdown-clock.urgent{color:var(--red);animation:pulse .5s ease infinite alternate;}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.countdown-bar-wrap{flex:1;background:var(--navy3);border-radius:99px;height:10px;overflow:hidden;}
+.countdown-bar{height:100%;border-radius:99px;background:var(--teal);transition:width 1s linear,background .5s;}
+.countdown-bar.urgent{background:var(--red);}
+.fc-gameover{display:none;text-align:center;padding:28px 16px;}
+.fc-gameover-title{font-family:'Fredoka One',sans-serif;font-size:2.2rem;color:var(--yellow);margin-bottom:4px;}
+.fc-gameover-correct{font-family:'Fredoka One',sans-serif;font-size:4.5rem;color:var(--green);line-height:1;}
+.fc-gameover-sub{color:var(--muted);font-weight:700;font-size:0.95rem;margin:8px 0 20px;}
+
+/* Flash card */
+.flashcard-area{display:flex;flex-direction:column;align-items:center;gap:16px;}
+.flashcard{
+  width:100%;max-width:400px;
+  background:var(--navy3);border-radius:24px;
+  border:2px solid #2e3d6a;
+  padding:40px 24px;text-align:center;
+  box-shadow:var(--shadow);
+  transition:transform .1s;
+}
+.flashcard.pop{animation:cardpop .25s ease;}
+@keyframes cardpop{0%{transform:scale(0.95)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.fc-question{
+  font-family:'Fredoka One',sans-serif;font-size:3rem;
+  color:var(--white);letter-spacing:2px;margin-bottom:24px;
+}
+.fc-answers{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.fc-answer{
+  font-family:'Fredoka One',sans-serif;font-size:1.6rem;
+  background:var(--navy2);color:var(--white);
+  border:2px solid #2e3d6a;border-radius:14px;
+  padding:14px 22px;cursor:pointer;
+  transition:all .15s;min-width:80px;
+}
+.fc-answer:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px);}
+.fc-answer.correct{background:#1a3d2a;border-color:var(--green);color:var(--green);}
+.fc-answer.wrong{background:#3d1a1a;border-color:var(--red);color:var(--red);animation:shake .3s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.fc-feedback{
+  font-family:'Fredoka One',sans-serif;font-size:1.4rem;
+  min-height:40px;text-align:center;transition:opacity .2s;
+}
+
+/* Streak burst */
+.streak-burst{
+  font-family:'Fredoka One',sans-serif;font-size:1.1rem;
+  color:var(--orange);display:none;text-align:center;
+  animation:burstpop .5s ease forwards;
+}
+@keyframes burstpop{0%{opacity:0;transform:scale(0.5)}60%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+
+.fc-settings{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:16px;}
+
+/* ══════════════════════════════════════════
+   SECTION 3 — MEMORY GAME
+══════════════════════════════════════════ */
+.mem-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;}
+.mem-stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;}
+
+/* Memory grid */
+.mem-grid{
+  display:grid;gap:10px;
+  justify-content:center;
+  margin:0 auto;
+}
+.mem-card{
+  width:90px;height:90px;cursor:pointer;
+  perspective:600px;
+  position:relative;
+}
+.mem-card-inner{
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform .4s ease;
+  position:relative;
+}
+.mem-card.flipped .mem-card-inner,
+.mem-card.matched .mem-card-inner{
+  transform:rotateY(180deg);
+}
+.mem-face{
+  position:absolute;inset:0;
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:2px solid #2e3d6a;
+}
+.mem-back{
+  background:var(--navy3);
+  font-size:1.8rem;
+}
+.mem-front{
+  transform:rotateY(180deg);
+  font-family:'Fredoka One',sans-serif;font-size:1.15rem;
+  color:var(--navy);text-align:center;padding:4px;line-height:1.2;
+}
+.mem-card.matched .mem-face{border-color:var(--green);}
+.mem-card.matched .mem-front{animation:matchglow .4s ease;}
+@keyframes matchglow{0%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+
+/* Confetti canvas */
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+
+/* ── Misc ── */
+.section-title{
+  font-family:'Fredoka One',sans-serif;font-size:1.5rem;
+  color:var(--white);margin-bottom:4px;
+}
+.section-sub{font-size:0.88rem;color:var(--muted);font-weight:600;margin-bottom:20px;}
+.divider{height:1px;background:var(--navy3);margin:16px 0;}
+.hidden{display:none!important;}
+
+.badge{
+  display:inline-block;font-size:0.75rem;font-weight:800;
+  padding:2px 8px;border-radius:99px;
+  background:var(--yellow);color:var(--navy);vertical-align:middle;margin-left:6px;
+}
+
+/* Game over panel */
+.gameover{
+  text-align:center;padding:32px;display:none;
+}
+.gameover-title{font-family:'Fredoka One',sans-serif;font-size:2.5rem;color:var(--yellow);}
+.gameover-score{font-family:'Fredoka One',sans-serif;font-size:4rem;color:var(--green);margin:8px 0;}
+.gameover-sub{color:var(--muted);font-weight:600;margin-bottom:24px;}
+
+@media(max-width:500px){
+  .app-title{font-size:1.9rem;}
+  .fc-question{font-size:2.2rem;}
+  .mem-card{width:72px;height:72px;}
+  .dot{width:18px;height:18px;}
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-title">⚡ Math Adventure</div>
+  <div class="app-sub">Multiplication &amp; Division — 3 ways to practice!</div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('explorer')">🔍 Visual Explorer</button>
+  <button class="nav-btn" onclick="showSection('flashcards')">⚡ Flash Cards</button>
+  <button class="nav-btn" onclick="showSection('memory')">🧠 Memory Game</button>
+</nav>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ══════════════════════════════════════
+     SECTION 1 — VISUAL EXPLORER
+══════════════════════════════════════ -->
+<div class="section active" id="section-explorer">
+  <div class="section-title">🔍 Visual Explorer</div>
+  <div class="section-sub">See what multiplication and division actually look like!</div>
+
+  <div class="card">
+    <div class="op-tabs">
+      <button class="op-tab active" onclick="setOp('multiply',this)">✕ Multiply</button>
+      <button class="op-tab" onclick="setOp('divide',this)">÷ Divide</button>
+    </div>
+
+    <div class="row" style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <select class="fancy-select" id="v-a" onchange="updateVisual()">
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+          <option>9</option><option>10</option><option>11</option><option>12</option>
+        </select>
+        <span id="op-symbol" style="font-family:'Fredoka One',sans-serif;font-size:1.8rem;color:var(--yellow);">✕</span>
+        <select class="fancy-select" id="v-b" onchange="updateVisual()">
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+          <option>9</option><option>10</option><option>11</option><option>12</option>
+        </select>
+      </div>
+      <button class="btn btn-yellow" onclick="randomVisual()">🎲 Random</button>
+    </div>
+
+    <div class="equation-display" id="equation-display">3 × 4 = 12</div>
+    <div id="visual-area"></div>
+    <div class="visual-caption" id="visual-caption"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 2 — FLASH CARDS
+══════════════════════════════════════ -->
+<div class="section" id="section-flashcards">
+  <div class="section-title">⚡ Flash Cards</div>
+  <div class="section-sub">Answer fast — can you beat your high score?</div>
+
+  <div class="fc-settings">
+    <label style="font-weight:700;font-size:0.9rem;color:var(--muted);">Tables:</label>
+    <select class="fancy-select" id="fc-range" onchange="fcReset()">
+      <option value="5">Up to 5×</option>
+      <option value="10" selected>Up to 10×</option>
+      <option value="12">Up to 12×</option>
+    </select>
+    <label style="font-weight:700;font-size:0.9rem;color:var(--muted);">Op:</label>
+    <select class="fancy-select" id="fc-op" onchange="fcReset()">
+      <option value="multiply">✕ Multiply</option>
+      <option value="divide">÷ Divide</option>
+      <option value="both">Both</option>
+    </select>
+    <label style="font-weight:700;font-size:0.9rem;color:var(--muted);">Game time:</label>
+    <select class="fancy-select" id="fc-time" onchange="fcReset()">
+      <option value="180">3 minutes</option>
+      <option value="300" selected>5 minutes</option>
+      <option value="600">10 minutes</option>
+    </select>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-chip"><div class="stat-val" id="fc-correct">0</div><div class="stat-lbl">✅ Correct</div></div>
+    <div class="stat-chip"><div class="stat-val" id="fc-wrong">0</div><div class="stat-lbl">❌ Wrong</div></div>
+    <div class="stat-chip"><div class="stat-val" id="fc-streak">0</div><div class="stat-lbl">Streak 🔥</div></div>
+    <div class="stat-chip"><div class="stat-val" id="fc-best">0</div><div class="stat-lbl">Best ✅</div></div>
+  </div>
+
+  <div class="countdown-wrap">
+    <div class="countdown-clock" id="countdown-clock">5:00</div>
+    <div class="countdown-bar-wrap"><div class="countdown-bar" id="countdown-bar" style="width:100%"></div></div>
+  </div>
+
+  <div class="flashcard-area" id="fc-play-area">
+    <div class="flashcard" id="flashcard">
+      <div class="fc-question" id="fc-question">—</div>
+      <div class="fc-answers" id="fc-answers"></div>
+    </div>
+    <div class="fc-feedback" id="fc-feedback"></div>
+    <div class="streak-burst" id="streak-burst"></div>
+    <div class="row-center" style="gap:10px;margin-top:8px;">
+      <button class="btn btn-teal" id="fc-start-btn" onclick="fcStart()">▶ Start!</button>
+      <button class="btn btn-ghost" onclick="fcReset()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="fc-gameover" id="fc-gameover">
+    <div class="fc-gameover-title">⏰ Time's up!</div>
+    <div class="fc-gameover-correct" id="fc-gameover-correct">0</div>
+    <div class="fc-gameover-sub" id="fc-gameover-sub"></div>
+    <div class="row-center" style="gap:10px;">
+      <button class="btn btn-yellow" onclick="fcStart()">▶ Play Again</button>
+      <button class="btn btn-ghost" onclick="fcReset()">↺ Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 3 — MEMORY GAME
+══════════════════════════════════════ -->
+<div class="section" id="section-memory">
+  <div class="section-title">🧠 Memory Game</div>
+  <div class="section-sub">Match each equation to its answer — find all pairs!</div>
+
+  <div class="mem-controls">
+    <select class="fancy-select" id="mem-range">
+      <option value="5">Up to 5×</option>
+      <option value="10" selected>Up to 10×</option>
+      <option value="12">Up to 12×</option>
+    </select>
+    <select class="fancy-select" id="mem-pairs">
+      <option value="6">6 pairs (easy)</option>
+      <option value="8" selected>8 pairs</option>
+      <option value="12">12 pairs (hard)</option>
+    </select>
+    <button class="btn btn-yellow" onclick="memStart()">▶ New Game</button>
+  </div>
+
+  <div class="mem-stats">
+    <div class="stat-chip"><div class="stat-val" id="mem-moves">0</div><div class="stat-lbl">Moves</div></div>
+    <div class="stat-chip"><div class="stat-val" id="mem-matches">0</div><div class="stat-lbl">Matches</div></div>
+    <div class="stat-chip"><div class="stat-val" id="mem-time">0:00</div><div class="stat-lbl">Time</div></div>
+    <div class="stat-chip"><div class="stat-val" id="mem-best">—</div><div class="stat-lbl">Best</div></div>
+  </div>
+
+  <div class="mem-grid" id="mem-grid"></div>
+
+  <div class="gameover" id="mem-gameover">
+    <div class="gameover-title">🎉 You did it!</div>
+    <div class="gameover-score" id="mem-final-time">—</div>
+    <div class="gameover-sub" id="mem-final-msg"></div>
+    <button class="btn btn-yellow" onclick="memStart()">Play Again!</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════
+// SECTION 1 — VISUAL EXPLORER
+// ══════════════════════════════════════════════════
+let currentOp = 'multiply';
+
+const DOT_COLORS = ['#FF6B6B','#FF9F43','#FFD93D','#6BCB77','#4ECDC4','#45B7D1','#C084FC','#FF6B9D','#26C6DA','#AB47BC','#66BB6A','#EF5350'];
+
+function setOp(op, el){
+  currentOp = op;
+  document.querySelectorAll('.op-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('op-symbol').textContent = op==='multiply'?'✕':'÷';
+  updateVisual();
+}
+
+function getSelVal(id){ return parseInt(document.getElementById(id).value); }
+
+function randomVisual(){
+  const a = Math.floor(Math.random()*10)+1;
+  const b = Math.floor(Math.random()*10)+1;
+  document.getElementById('v-a').value = a;
+  document.getElementById('v-b').value = b;
+  updateVisual();
+}
+
+function updateVisual(){
+  const a = getSelVal('v-a'), b = getSelVal('v-b');
+  const area = document.getElementById('visual-area');
+  const eqEl = document.getElementById('equation-display');
+  const capEl = document.getElementById('visual-caption');
+
+  if(currentOp==='multiply'){
+    const product = a*b;
+    eqEl.textContent = `${a} × ${b} = ${product}`;
+    capEl.textContent = `${a} groups of ${b} dots = ${product} total`;
+
+    // Draw a×b grid: a rows, b columns, each row a different color group
+    area.innerHTML='';
+    const grid = document.createElement('div');
+    grid.className='dot-grid-wrap';
+    grid.style.flexDirection='column';
+    grid.style.gap='8px';
+
+    for(let row=0;row<a;row++){
+      const rowDiv=document.createElement('div');
+      rowDiv.className='dot-row';
+      rowDiv.style.justifyContent='center';
+      rowDiv.style.gap='6px';
+      const c=DOT_COLORS[row%DOT_COLORS.length];
+      for(let col=0;col<b;col++){
+        const dot=document.createElement('div');
+        dot.className='dot';
+        dot.style.background=c;
+        dot.style.animationDelay=(row*b+col)*15+'ms';
+        rowDiv.appendChild(dot);
+      }
+      grid.appendChild(rowDiv);
+    }
+    area.appendChild(grid);
+
+    // Row labels
+    const lblWrap=document.createElement('div');
+    lblWrap.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:8px;';
+    for(let row=0;row<a;row++){
+      const lbl=document.createElement('div');
+      lbl.style.cssText='font-size:0.78rem;font-weight:700;color:'+DOT_COLORS[row%DOT_COLORS.length]+';';
+      lbl.textContent=`Row ${row+1}: ${b} dot${b!==1?'s':''}`;
+      lblWrap.appendChild(lbl);
+    }
+    // only show labels if manageable
+    if(a<=6) area.appendChild(lblWrap);
+
+  } else {
+    // Division: a÷b — show a total items split into b groups
+    const dividend=a, divisor=b;
+    const quotient=Math.floor(dividend/divisor), remainder=dividend%divisor;
+    eqEl.textContent = remainder===0
+      ? `${dividend} ÷ ${divisor} = ${quotient}`
+      : `${dividend} ÷ ${divisor} = ${quotient} remainder ${remainder}`;
+    capEl.textContent = remainder===0
+      ? `${dividend} dots split into ${divisor} equal groups of ${quotient}`
+      : `${dividend} dots in ${divisor} groups of ${quotient}, with ${remainder} left over`;
+
+    area.innerHTML='';
+    const groupsWrap=document.createElement('div');
+    groupsWrap.className='div-groups';
+
+    for(let g=0;g<divisor;g++){
+      const box=document.createElement('div');
+      box.className='div-group';
+      const lbl=document.createElement('div');
+      lbl.className='div-group-label';
+      lbl.textContent=`Group ${g+1}`;
+      box.appendChild(lbl);
+      const dots=document.createElement('div');
+      dots.className='div-dots';
+      const c=DOT_COLORS[g%DOT_COLORS.length];
+      for(let d=0;d<quotient;d++){
+        const dot=document.createElement('div');
+        dot.className='dot';
+        dot.style.background=c;
+        dots.appendChild(dot);
+      }
+      box.style.borderColor=c+'66';
+      box.appendChild(dots);
+      const cnt=document.createElement('div');
+      cnt.style.cssText='font-family:"Fredoka One",sans-serif;font-size:1rem;color:'+c+';margin-top:4px;';
+      cnt.textContent=quotient;
+      box.appendChild(cnt);
+      groupsWrap.appendChild(box);
+    }
+
+    // Remainder display
+    if(remainder>0){
+      const remBox=document.createElement('div');
+      remBox.className='div-group';
+      remBox.style.borderColor='var(--orange)';
+      const rlbl=document.createElement('div');
+      rlbl.className='div-group-label';
+      rlbl.style.color='var(--orange)';
+      rlbl.textContent='Remainder';
+      remBox.appendChild(rlbl);
+      const rdots=document.createElement('div');
+      rdots.className='div-dots';
+      for(let d=0;d<remainder;d++){
+        const dot=document.createElement('div');
+        dot.className='dot';
+        dot.style.background='var(--orange)';
+        rdots.appendChild(dot);
+      }
+      remBox.appendChild(rdots);
+      groupsWrap.appendChild(remBox);
+    }
+
+    area.appendChild(groupsWrap);
+  }
+}
+
+// Init explorer
+(function(){
+  document.getElementById('v-a').value=3;
+  document.getElementById('v-b').value=4;
+  updateVisual();
+})();
+
+// ══════════════════════════════════════════════════
+// SECTION 2 — FLASH CARDS (overall countdown timer)
+// ══════════════════════════════════════════════════
+let fcCorrect=0,fcWrong=0,fcStreak=0,fcBest=0;
+let fcGameInterval=null,fcSecondsLeft=0,fcRunning=false;
+let fcCurrentAnswer=0;
+
+function fcGetConfig(){
+  return {
+    range:parseInt(document.getElementById('fc-range').value),
+    op:document.getElementById('fc-op').value,
+    totalTime:parseInt(document.getElementById('fc-time').value)
+  };
+}
+
+function fcReset(){
+  clearInterval(fcGameInterval);
+  fcRunning=false;
+  fcCorrect=0;fcWrong=0;fcStreak=0;
+  updateFcStats();
+  document.getElementById('fc-question').textContent='—';
+  document.getElementById('fc-answers').innerHTML='';
+  document.getElementById('fc-feedback').textContent='';
+  document.getElementById('fc-start-btn').textContent='▶ Start!';
+  document.getElementById('fc-start-btn').disabled=false;
+  document.getElementById('streak-burst').style.display='none';
+  document.getElementById('fc-gameover').style.display='none';
+  document.getElementById('fc-play-area').style.display='flex';
+  const {totalTime}=fcGetConfig();
+  fcSecondsLeft=totalTime;
+  updateClock(totalTime,totalTime);
+}
+
+function fcStart(){
+  const {totalTime}=fcGetConfig();
+  fcCorrect=0;fcWrong=0;fcStreak=0;
+  updateFcStats();
+  document.getElementById('fc-gameover').style.display='none';
+  document.getElementById('fc-play-area').style.display='flex';
+  document.getElementById('fc-start-btn').textContent='⏸ Running…';
+  document.getElementById('fc-start-btn').disabled=true;
+  fcSecondsLeft=totalTime;
+  fcRunning=true;
+  updateClock(fcSecondsLeft,totalTime);
+  clearInterval(fcGameInterval);
+  fcGameInterval=setInterval(()=>{
+    fcSecondsLeft--;
+    updateClock(fcSecondsLeft,totalTime);
+    if(fcSecondsLeft<=0){ clearInterval(fcGameInterval); fcGameOver(); }
+  },1000);
+  nextCard();
+}
+
+function updateClock(sLeft,sTotal){
+  const m=Math.floor(sLeft/60),s=sLeft%60;
+  const clock=document.getElementById('countdown-clock');
+  const bar=document.getElementById('countdown-bar');
+  clock.textContent=m+':'+(s<10?'0':'')+s;
+  bar.style.width=Math.max(0,sLeft/sTotal*100)+'%';
+  const urgent=sLeft<=30;
+  clock.classList.toggle('urgent',urgent);
+  bar.classList.toggle('urgent',urgent);
+}
+
+function nextCard(){
+  if(!fcRunning) return;
+  const {range,op}=fcGetConfig();
+  document.getElementById('fc-feedback').textContent='';
+  document.getElementById('streak-burst').style.display='none';
+
+  const useOp=op==='both'?(Math.random()<0.5?'multiply':'divide'):op;
+  let a,display;
+  if(useOp==='multiply'){
+    const n1=Math.floor(Math.random()*range)+1;
+    const n2=Math.floor(Math.random()*range)+1;
+    a=n1*n2; display=n1+' × '+n2+' = ?';
+  } else {
+    const n2=Math.floor(Math.random()*(range-1))+2;
+    const quotient=Math.floor(Math.random()*range)+1;
+    const n1=n2*quotient;
+    a=quotient; display=n1+' ÷ '+n2+' = ?';
+  }
+
+  fcCurrentAnswer=a;
+  document.getElementById('fc-question').textContent=display;
+  document.getElementById('flashcard').classList.remove('pop');
+  void document.getElementById('flashcard').offsetWidth;
+  document.getElementById('flashcard').classList.add('pop');
+
+  const choices=new Set([a]);
+  while(choices.size<4){
+    const noise=Math.floor(Math.random()*10)-5;
+    const d=a+noise;
+    if(d>0&&d!==a) choices.add(d);
+  }
+  const shuffled=[...choices].sort(()=>Math.random()-0.5);
+  const answersEl=document.getElementById('fc-answers');
+  answersEl.innerHTML='';
+  shuffled.forEach(ch=>{
+    const btn=document.createElement('button');
+    btn.className='fc-answer';
+    btn.textContent=ch;
+    btn.onclick=()=>fcAnswer(ch,btn);
+    answersEl.appendChild(btn);
+  });
+}
+
+function fcAnswer(choice,btn){
+  if(!fcRunning) return;
+  const correct=choice===fcCurrentAnswer;
+  document.querySelectorAll('.fc-answer').forEach(b=>b.onclick=null);
+  if(correct){
+    btn.classList.add('correct');
+    fcCorrect++;
+    fcStreak++;
+    if(fcCorrect>fcBest) fcBest=fcCorrect;
+    document.getElementById('fc-feedback').textContent='✅ Correct!';
+    document.getElementById('fc-feedback').style.color='var(--green)';
+    if(fcStreak>=3){
+      const burst=document.getElementById('streak-burst');
+      burst.textContent=fcStreak>=10?'🔥🔥🔥 '+fcStreak+' in a row!':fcStreak>=5?'🔥🔥 '+fcStreak+' streak!':'🔥 '+fcStreak+' streak!';
+      burst.style.display='block';
+      void burst.offsetWidth;burst.style.animation='none';
+      void burst.offsetWidth;burst.style.animation='burstpop .5s ease forwards';
+    }
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.fc-answer').forEach(b=>{
+      if(parseInt(b.textContent)===fcCurrentAnswer) b.classList.add('correct');
+    });
+    fcWrong++;fcStreak=0;
+    document.getElementById('fc-feedback').textContent='❌ Answer: '+fcCurrentAnswer;
+    document.getElementById('fc-feedback').style.color='var(--red)';
+  }
+  updateFcStats();
+  setTimeout(nextCard,900);
+}
+
+function fcGameOver(){
+  fcRunning=false;
+  document.getElementById('fc-start-btn').disabled=false;
+  document.getElementById('fc-start-btn').textContent='▶ Start!';
+  document.getElementById('fc-play-area').style.display='none';
+  document.getElementById('fc-gameover').style.display='block';
+  document.getElementById('fc-gameover-correct').textContent=fcCorrect+' correct';
+  const total=fcCorrect+fcWrong;
+  const pct=total>0?Math.round(fcCorrect/total*100):0;
+  document.getElementById('fc-gameover-sub').textContent=
+    (fcCorrect>=fcBest&&fcCorrect>0?'🏆 New best! ':'')+
+    'Out of '+total+' questions — '+pct+'% correct.'+
+    (fcStreak>=3?' Best streak: '+fcStreak+' 🔥':'');
+  if(fcCorrect>0) launchConfetti();
+}
+
+function updateFcStats(){
+  document.getElementById('fc-correct').textContent=fcCorrect;
+  document.getElementById('fc-wrong').textContent=fcWrong;
+  document.getElementById('fc-streak').textContent=fcStreak;
+  document.getElementById('fc-best').textContent=fcBest;
+}
+// ══════════════════════════════════════════════════
+// SECTION 3 — MEMORY GAME
+// ══════════════════════════════════════════════════
+let memFlipped=[],memMatched=0,memMoves=0,memPairs=0;
+let memTimer=null,memSeconds=0,memBest=null,memLocked=false;
+
+function memStart(){
+  clearInterval(memTimer);
+  memFlipped=[];memMatched=0;memMoves=0;memSeconds=0;memLocked=false;
+  document.getElementById('mem-gameover').style.display='none';
+  document.getElementById('mem-moves').textContent='0';
+  document.getElementById('mem-matches').textContent='0';
+  document.getElementById('mem-time').textContent='0:00';
+
+  const range=parseInt(document.getElementById('mem-range').value);
+  memPairs=parseInt(document.getElementById('mem-pairs').value);
+
+  // Generate unique equation–answer pairs
+  const pool=[];
+  for(let a=1;a<=range;a++){
+    for(let b=1;b<=range;b++){
+      pool.push({eq:a+'×'+b,ans:a*b,display:a+' × '+b,color:DOT_COLORS[(a-1)%DOT_COLORS.length]});
+    }
+  }
+  // Shuffle and pick memPairs unique
+  pool.sort(()=>Math.random()-0.5);
+  const chosen=pool.slice(0,memPairs);
+
+  // Build card data: one card per equation, one per answer
+  let cards=[];
+  chosen.forEach((p,i)=>{
+    cards.push({id:i,type:'eq',text:p.display,color:p.color,pairId:i});
+    cards.push({id:i+memPairs,type:'ans',text:p.ans.toString(),color:p.color,pairId:i});
+  });
+  cards.sort(()=>Math.random()-0.5);
+
+  // Build grid
+  const grid=document.getElementById('mem-grid');
+  grid.innerHTML='';
+  const cols=Math.ceil(Math.sqrt(cards.length*2))-1;
+  const gridCols=Math.min(cols,6);
+  grid.style.gridTemplateColumns=`repeat(${gridCols},auto)`;
+
+  cards.forEach((c,idx)=>{
+    const cardEl=document.createElement('div');
+    cardEl.className='mem-card';
+    cardEl.dataset.idx=idx;
+    cardEl.dataset.pairId=c.pairId;
+    cardEl.dataset.type=c.type;
+
+    const inner=document.createElement('div');
+    inner.className='mem-card-inner';
+
+    const back=document.createElement('div');
+    back.className='mem-face mem-back';
+    back.textContent='⭐';
+
+    const front=document.createElement('div');
+    front.className='mem-face mem-front';
+    front.style.background=c.color;
+    front.style.fontSize=c.type==='eq'?'0.95rem':'1.4rem';
+    front.textContent=c.text;
+
+    inner.appendChild(back);
+    inner.appendChild(front);
+    cardEl.appendChild(inner);
+    cardEl.addEventListener('click',()=>memFlip(cardEl));
+    grid.appendChild(cardEl);
+  });
+
+  // Start timer
+  memTimer=setInterval(()=>{
+    memSeconds++;
+    const m=Math.floor(memSeconds/60), s=memSeconds%60;
+    document.getElementById('mem-time').textContent=m+':'+(s<10?'0':'')+s;
+  },1000);
+}
+
+function memFlip(cardEl){
+  if(memLocked) return;
+  if(cardEl.classList.contains('flipped')||cardEl.classList.contains('matched')) return;
+  if(memFlipped.length>=2) return;
+
+  cardEl.classList.add('flipped');
+  memFlipped.push(cardEl);
+
+  if(memFlipped.length===2){
+    memMoves++;
+    document.getElementById('mem-moves').textContent=memMoves;
+    memLocked=true;
+
+    const [a,b]=memFlipped;
+    const pairMatch=a.dataset.pairId===b.dataset.pairId && a.dataset.type!==b.dataset.type;
+
+    if(pairMatch){
+      a.classList.add('matched');b.classList.add('matched');
+      memMatched++;
+      document.getElementById('mem-matches').textContent=memMatched;
+      memFlipped=[];memLocked=false;
+      if(memMatched===memPairs) memWin();
+    } else {
+      setTimeout(()=>{
+        a.classList.remove('flipped');b.classList.remove('flipped');
+        memFlipped=[];memLocked=false;
+      },1000);
+    }
+  }
+}
+
+function memWin(){
+  clearInterval(memTimer);
+  const m=Math.floor(memSeconds/60), s=memSeconds%60;
+  const timeStr=m+':'+(s<10?'0':'')+s;
+  const isNew=memBest===null||memSeconds<memBest;
+  if(isNew) memBest=memSeconds;
+  const bm=Math.floor(memBest/60), bs=memBest%60;
+  document.getElementById('mem-best').textContent=bm+':'+(bs<10?'0':'')+bs;
+
+  document.getElementById('mem-final-time').textContent=timeStr;
+  document.getElementById('mem-final-msg').textContent=
+    isNew?'🏆 New best time! In '+memMoves+' moves.':'Finished in '+memMoves+' moves. Best is still '+bm+':'+(bs<10?'0':'')+bs+'!';
+  document.getElementById('mem-gameover').style.display='block';
+  launchConfetti();
+}
+
+// ══════════════════════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════════════════════
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const pieces=[];
+  const colors=['#FFD93D','#FF6B9D','#4ECDC4','#FF9F43','#6BCB77','#C084FC'];
+  for(let i=0;i<140;i++){
+    pieces.push({
+      x:Math.random()*canvas.width, y:-10-Math.random()*200,
+      w:8+Math.random()*8, h:5+Math.random()*5,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      r:Math.random()*Math.PI*2,
+      dr:(Math.random()-0.5)*0.2,
+      dy:3+Math.random()*4,
+      dx:(Math.random()-0.5)*2,
+    });
+  }
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+      p.y+=p.dy;p.x+=p.dx;p.r+=p.dr;
+    });
+    frame++;
+    if(frame<120) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
