@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Tutoring Resources</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e1220;
+    --bg-glow-1: rgba(88, 128, 255, 0.16);
+    --bg-glow-2: rgba(255, 120, 60, 0.12);
+    --card: #171d31;
+    --card-hover: #1e2540;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hover: rgba(140, 170, 255, 0.45);
+    --text: #eef1fa;
+    --text-dim: #97a0bd;
+    --accent: #ffc857;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f5f7fc;
+      --bg-glow-1: rgba(88, 128, 255, 0.12);
+      --bg-glow-2: rgba(255, 140, 60, 0.10);
+      --card: #ffffff;
+      --card-hover: #ffffff;
+      --border: rgba(20, 30, 60, 0.10);
+      --border-hover: rgba(60, 100, 220, 0.45);
+      --text: #16203a;
+      --text-dim: #5d6b8a;
+      --accent: #b9770e;
+    }
+  }
+
+  body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 15% 0%, var(--bg-glow-1) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 100%, var(--bg-glow-2) 0%, transparent 55%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 48px 20px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page { max-width: 900px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 40px; }
+
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
+
+  .tagline {
+    margin-top: 10px;
+    font-size: 1rem;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .filter-wrap { margin: 28px auto 0; max-width: 380px; }
+
+  #filter {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #filter::placeholder { color: var(--text-dim); font-weight: 500; }
+  #filter:focus {
+    outline: none;
+    border-color: var(--border-hover);
+    box-shadow: 0 0 0 3px rgba(110, 150, 255, 0.15);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 18px 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .15s ease, border-color .15s, background .15s, box-shadow .15s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-3px);
+    background: var(--card-hover);
+    border-color: var(--border-hover);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    outline: none;
+  }
+
+  .icon { font-size: 1.9rem; line-height: 1; flex-shrink: 0; }
+
+  .body { min-width: 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+
+  .name { font-size: 1.06rem; font-weight: 800; line-height: 1.25; }
+
+  .desc {
+    margin-top: 5px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    line-height: 1.45;
+  }
+
+  .card[hidden] { display: none; }
+
+  .empty {
+    text-align: center;
+    color: var(--text-dim);
+    font-weight: 600;
+    padding: 32px 0;
+  }
+  .empty[hidden] { display: none; }
+
+  footer {
+    margin-top: 44px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  footer a { color: inherit; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+    .card:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>🧮 Math Tutoring Resources</h1>
+    <p class="tagline">A collection of simple web apps for practicing math &amp; music.</p>
+    <div class="filter-wrap">
+      <input id="filter" type="search" placeholder="Search resources…" autocomplete="off" aria-label="Search resources">
+    </div>
+  </header>
+
+  <main class="grid" id="grid">
+
+    <a class="card" href="addition_and_subtraction/math-blocks-adventure.html">
+      <span class="icon" aria-hidden="true">🧱</span>
+      <span class="body">
+        <span class="tag">Addition &amp; Subtraction</span>
+        <span class="name">Math Blocks Adventure</span>
+        <span class="desc">Flash cards plus hands-on blocks — build the problem, then count it out.</span>
+      </span>
+    </a>
+
+    <a class="card" href="multiplication_and_division/math-adventure.html">
+      <span class="icon" aria-hidden="true">⚡</span>
+      <span class="body">
+        <span class="tag">Multiplication &amp; Division</span>
+        <span class="name">Math Adventure</span>
+        <span class="desc">Three ways to practice: visual models, speed round, and a matching game.</span>
+      </span>
+    </a>
+
+    <a class="card" href="fractions/fraction-ruler.html">
+      <span class="icon" aria-hidden="true">📏</span>
+      <span class="body">
+        <span class="tag">Fractions</span>
+        <span class="name">Fraction Number Line</span>
+        <span class="desc">Click anywhere on the ruler to see the fraction it lands on.</span>
+      </span>
+    </a>
+
+    <a class="card" href="fractions/fraction-shapes.html">
+      <span class="icon" aria-hidden="true">🔵</span>
+      <span class="body">
+        <span class="tag">Fractions</span>
+        <span class="name">Fraction Shapes</span>
+        <span class="desc">Click slices to select them and see the fraction of the whole.</span>
+      </span>
+    </a>
+
+    <a class="card" href="story_problems/two-step-math.html">
+      <span class="icon" aria-hidden="true">🐉</span>
+      <span class="body">
+        <span class="tag">Story Problems</span>
+        <span class="name">Dragon Hoard Math</span>
+        <span class="desc">Two-step word problems — help the dragon count its treasure, one step at a time.</span>
+      </span>
+    </a>
+
+    <a class="card" href="time/dragon-clock.html">
+      <span class="icon" aria-hidden="true">🕐</span>
+      <span class="body">
+        <span class="tag">Telling Time</span>
+        <span class="name">Dragon Clock</span>
+        <span class="desc">A Wings of Fire analog clock — drag the hands or nudge the hours and minutes.</span>
+      </span>
+    </a>
+
+    <a class="card" href="music_lessons/music-flashcards.html">
+      <span class="icon" aria-hidden="true">🎵</span>
+      <span class="body">
+        <span class="tag">Music</span>
+        <span class="name">Note Flashcards</span>
+        <span class="desc">Notes &amp; durations in both treble and bass clef.</span>
+      </span>
+    </a>
+
+  </main>
+
+  <p class="empty" id="empty" hidden>No resources match that search.</p>
+
+  <footer>
+    <a href="https://github.com/kevinchovanec/math_tutoring_resources">View on GitHub</a>
+  </footer>
+
+</div>
+
+<script>
+  const input = document.getElementById('filter');
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const empty = document.getElementById('empty');
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    for (const card of cards) {
+      const match = !q || card.textContent.toLowerCase().includes(q);
+      card.hidden = !match;
+      if (match) shown++;
+    }
+    empty.hidden = shown > 0;
+  });
+</script>
+</body>
+</html>
