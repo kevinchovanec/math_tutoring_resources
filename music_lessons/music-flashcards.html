@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Note Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --paper: #f5f0e8;
+    --cream: #ede7d5;
+    --gold: #c8962a;
+    --gold-light: #e8b84b;
+    --red: #b03a2e;
+    --staff: #2a2018;
+    --card-shadow: 0 8px 40px rgba(26,20,16,0.18), 0 2px 8px rgba(26,20,16,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(200,150,42,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(176,58,46,0.06) 0%, transparent 60%);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--paper);
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .subtitle {
+    color: var(--gold);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  /* Controls row */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .toggle {
+    background: transparent;
+    border: 1.5px solid rgba(245,240,232,0.25);
+    color: rgba(245,240,232,0.55);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .toggle.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+  .toggle:hover:not(.active) {
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+
+  /* Card */
+  .card-wrapper {
+    perspective: 1000px;
+    width: min(480px, 95vw);
+    height: 340px;
+    margin-bottom: 28px;
+    cursor: pointer;
+  }
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .card-face::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+    border-radius: 18px;
+  }
+  .card-back {
+    transform: rotateY(180deg);
+    background: var(--cream);
+  }
+
+  /* Corner label */
+  .corner-label {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(26,20,16,0.35);
+  }
+  .clef-badge {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(200,150,42,0.12);
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  /* Staff SVG */
+  .staff-container {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+  }
+  .staff-container svg { overflow: visible; }
+
+  /* Hint text */
+  .hint {
+    font-size: 0.65rem;
+    color: rgba(26,20,16,0.3);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  /* Answer face */
+  .answer-note {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.2rem;
+    color: var(--ink);
+    font-style: italic;
+  }
+  .answer-duration {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 6px;
+  }
+  .answer-beats {
+    font-size: 0.68rem;
+    color: rgba(26,20,16,0.45);
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+  }
+  .sound-btn {
+    margin-top: 18px;
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .sound-btn:hover { background: var(--gold); color: var(--ink); }
+  .sound-btn svg { width: 13px; height: 13px; }
+
+  /* Nav buttons */
+  .nav {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .nav-btn {
+    background: transparent;
+    border: 1.5px solid rgba(245,240,232,0.2);
+    color: var(--paper);
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .counter {
+    font-size: 0.7rem;
+    color: rgba(245,240,232,0.4);
+    letter-spacing: 0.12em;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width: min(480px, 95vw);
+    height: 3px;
+    background: rgba(245,240,232,0.1);
+    border-radius: 2px;
+    margin-top: 22px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Mode badge on front */
+  .duration-chip {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(26,20,16,0.28);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .duration-chip span { color: rgba(26,20,16,0.45); }
+</style>
+</head>
+<body>
+
+<h1>Music Flashcards</h1>
+<p class="subtitle">Notes &amp; Durations — Treble &amp; Bass Clef</p>
+
+<div class="controls">
+  <button class="toggle active" id="btn-treble" onclick="setClef('treble')">Treble Clef</button>
+  <button class="toggle" id="btn-bass" onclick="setClef('bass')">Bass Clef</button>
+  <button class="toggle active" id="btn-both" onclick="setClef('both')">Both</button>
+  <button class="toggle active" id="btn-shuffle" onclick="toggleShuffle()">⇌ Shuffle</button>
+</div>
+
+<div class="card-wrapper" id="cardWrapper" onclick="flipCard()">
+  <div class="card" id="card">
+    <div class="card-face card-front" id="cardFront">
+      <div class="corner-label">What note is this?</div>
+      <div class="clef-badge" id="clefBadge">Treble</div>
+      <div class="staff-container">
+        <svg id="staffSvg" viewBox="0 0 320 160" width="320" height="160"></svg>
+      </div>
+      <div class="duration-chip">Duration: <span id="durationHint">—</span></div>
+    </div>
+    <div class="card-face card-back" id="cardBack">
+      <div class="corner-label">Answer</div>
+      <div class="answer-note" id="answerNote">C4</div>
+      <div class="answer-duration" id="answerDuration">Whole Note</div>
+      <div class="answer-beats" id="answerBeats">4 beats</div>
+      <button class="sound-btn" id="soundBtn" onclick="playNote(event)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+        Play Sound
+      </button>
+      <div class="hint" style="margin-top:14px">tap card to flip back</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" onclick="prevCard()">←</button>
+  <div class="counter" id="counter">1 / 32</div>
+  <button class="nav-btn" onclick="nextCard()">→</button>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<script>
+// ─── Note Data ───────────────────────────────────────────────────────────────
+// pos = staff step from the TOP line of the staff.
+// Each step = half a LINE_GAP (one line-or-space unit).
+// pos 0 = top line, pos 2 = 2nd line, pos 4 = 3rd (middle) line,
+// pos 6 = 4th line, pos 8 = bottom line.
+// Spaces: pos 1 = top space, pos 3, 5, 7 = inner spaces, pos 9 = below bottom line.
+// Negative pos = above the staff; pos > 9 = below the staff.
+//
+// TREBLE CLEF (bottom→top lines: E4 G4 B4 D5 F5)
+//   Top line    (pos 0) = F5
+//   Top space   (pos 1) = E5
+//   Line 2      (pos 2) = D5
+//   Space 2     (pos 3) = C5
+//   Middle line (pos 4) = B4
+//   Space 3     (pos 5) = A4
+//   Line 4      (pos 6) = G4
+//   Space 4     (pos 7) = F4
+//   Bottom line (pos 8) = E4
+//   Below staff (pos 9) = D4   (space just below)
+//   Below staff (pos10) = C4   (ledger line = middle C)
+//   Below staff (pos11) = B3
+//
+// BASS CLEF (bottom→top lines: G2 B2 D3 F3 A3)
+//   Top line    (pos 0) = A3
+//   Top space   (pos 1) = G3
+//   Line 2      (pos 2) = F3
+//   Space 2     (pos 3) = E3
+//   Middle line (pos 4) = D3
+//   Space 3     (pos 5) = C3
+//   Line 4      (pos 6) = B2
+//   Space 4     (pos 7) = A2
+//   Bottom line (pos 8) = G2
+//   Below staff (pos 9) = F2   (space just below)
+//   Above staff (pos-1) = B3   (space above top line)
+//   Above staff (pos-2) = C4   (ledger line = middle C)
+
+const TREBLE_NOTES = [
+  { name:'C4', midi:60, pos:10, ledger:[10] }, // middle C, ledger line
+  { name:'D4', midi:62, pos:9  },
+  { name:'E4', midi:64, pos:8  },              // bottom line
+  { name:'F4', midi:65, pos:7  },
+  { name:'G4', midi:67, pos:6  },              // line 4
+  { name:'A4', midi:69, pos:5  },
+  { name:'B4', midi:71, pos:4  },              // middle line
+  { name:'C5', midi:72, pos:3  },
+  { name:'D5', midi:74, pos:2  },              // line 2
+  { name:'E5', midi:76, pos:1  },
+  { name:'F5', midi:77, pos:0  },              // top line
+  { name:'G5', midi:79, pos:-1 },
+  { name:'A5', midi:81, pos:-2, ledger:[-2] }, // ledger line above
+];
+
+const BASS_NOTES = [
+  { name:'G2', midi:43, pos:8  },              // bottom line
+  { name:'A2', midi:45, pos:7  },
+  { name:'B2', midi:47, pos:6  },              // line 4
+  { name:'C3', midi:48, pos:5  },
+  { name:'D3', midi:50, pos:4  },              // middle line
+  { name:'E3', midi:52, pos:3  },
+  { name:'F3', midi:53, pos:2  },              // line 2
+  { name:'G3', midi:55, pos:1  },
+  { name:'A3', midi:57, pos:0  },              // top line
+  { name:'B3', midi:59, pos:-1 },
+  { name:'C4', midi:60, pos:-2, ledger:[-2] }, // middle C, ledger line above
+];
+
+const DURATIONS = [
+  { name:'Whole Note',   beats:4, symbol:'whole'   },
+  { name:'Half Note',    beats:2, symbol:'half'    },
+  { name:'Quarter Note', beats:1, symbol:'quarter' },
+  { name:'Eighth Note',  beats:0.5, symbol:'eighth' },
+];
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let clefMode = 'both';   // 'treble','bass','both'
+let shuffle = true;
+let cards = [];
+let idx = 0;
+let isFlipped = false;
+let audioCtx = null;
+
+function buildDeck() {
+  let pool = [];
+  const addClef = (notes, clef) =>
+    notes.forEach(n => DURATIONS.forEach(d => pool.push({...n, clef, duration:d})));
+
+  if (clefMode === 'treble' || clefMode === 'both') addClef(TREBLE_NOTES, 'treble');
+  if (clefMode === 'bass'   || clefMode === 'both') addClef(BASS_NOTES,   'bass');
+
+  if (shuffle) {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  }
+  cards = pool;
+  idx = 0;
+}
+
+// ─── SVG Staff Drawing ───────────────────────────────────────────────────────
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const STAFF_LEFT = 30;
+const STAFF_RIGHT = 290;
+const STAFF_TOP = 40;      // y of line 0 (top line)
+const LINE_GAP = 16;       // px between staff lines
+const NOTE_X = 190;        // x center of note head
+
+function staffY(pos) {
+  // pos 0 = top staff line, pos 4 = bottom staff line
+  // negative = above staff, positive > 4 = below staff
+  return STAFF_TOP + pos * (LINE_GAP / 2);
+}
+
+function drawStaff(card) {
+  const svg = document.getElementById('staffSvg');
+  svg.innerHTML = '';
+
+  const isB = card.clef === 'bass';
+
+  // Staff lines (5 lines = positions 0,2,4,6,8)
+  for (let i = 0; i < 5; i++) {
+    const y = staffY(i * 2);
+    line(svg, STAFF_LEFT, y, STAFF_RIGHT, y, '#2a2018', 1.5);
+  }
+
+  // Clef symbol
+  if (!isB) drawTrebleClef(svg);
+  else drawBassClef(svg);
+
+  // Extra ledger lines
+  if (card.ledger) {
+    card.ledger.forEach(lp => {
+      const ly = staffY(lp);
+      line(svg, NOTE_X - 18, ly, NOTE_X + 18, ly, '#2a2018', 1.5);
+    });
+  }
+
+  // Note head
+  const ny = staffY(card.pos);
+  const dur = card.duration.symbol;
+
+  if (dur === 'whole') {
+    drawWhole(svg, NOTE_X, ny);
+  } else {
+    const filled = (dur === 'quarter' || dur === 'eighth');
+    const stemUp = card.pos >= 4; // stem down if note is low
+    drawNoteHead(svg, NOTE_X, ny, filled, stemUp, dur === 'eighth');
+  }
+}
+
+function line(svg, x1, y1, x2, y2, color, w) {
+  const el = document.createElementNS(SVG_NS, 'line');
+  el.setAttribute('x1', x1); el.setAttribute('y1', y1);
+  el.setAttribute('x2', x2); el.setAttribute('y2', y2);
+  el.setAttribute('stroke', color); el.setAttribute('stroke-width', w);
+  svg.appendChild(el);
+}
+
+function drawWhole(svg, cx, cy) {
+  const el = document.createElementNS(SVG_NS, 'ellipse');
+  el.setAttribute('cx', cx); el.setAttribute('cy', cy);
+  el.setAttribute('rx', 10); el.setAttribute('ry', 7);
+  el.setAttribute('fill', 'none');
+  el.setAttribute('stroke', '#1a1410');
+  el.setAttribute('stroke-width', 2.5);
+  svg.appendChild(el);
+  // inner cutout to make it look open
+  const cutout = document.createElementNS(SVG_NS, 'ellipse');
+  cutout.setAttribute('cx', cx); cutout.setAttribute('cy', cy);
+  cutout.setAttribute('rx', 5); cutout.setAttribute('ry', 3.5);
+  cutout.setAttribute('fill', '#f5f0e8');
+  cutout.setAttribute('transform', `rotate(-20, ${cx}, ${cy})`);
+  svg.appendChild(cutout);
+}
+
+function drawNoteHead(svg, cx, cy, filled, stemUp, hasFlag) {
+  const el = document.createElementNS(SVG_NS, 'ellipse');
+  el.setAttribute('cx', cx); el.setAttribute('cy', cy);
+  el.setAttribute('rx', 9); el.setAttribute('ry', 6.5);
+  el.setAttribute('fill', filled ? '#1a1410' : 'none');
+  el.setAttribute('stroke', '#1a1410');
+  el.setAttribute('stroke-width', 2);
+  el.setAttribute('transform', `rotate(-15, ${cx}, ${cy})`);
+  svg.appendChild(el);
+
+  if (!filled) {
+    // open head inner fill
+    const inner = document.createElementNS(SVG_NS, 'ellipse');
+    inner.setAttribute('cx', cx); inner.setAttribute('cy', cy);
+    inner.setAttribute('rx', 4); inner.setAttribute('ry', 2.5);
+    inner.setAttribute('fill', '#f5f0e8');
+    inner.setAttribute('transform', `rotate(-15, ${cx}, ${cy})`);
+    svg.appendChild(inner);
+  }
+
+  // Stem
+  const stemLen = 48;
+  if (stemUp) {
+    line(svg, cx + 8, cy, cx + 8, cy - stemLen, '#1a1410', 1.8);
+    if (hasFlag) drawFlag(svg, cx + 8, cy - stemLen, true);
+  } else {
+    line(svg, cx - 8, cy, cx - 8, cy + stemLen, '#1a1410', 1.8);
+    if (hasFlag) drawFlag(svg, cx - 8, cy + stemLen, false);
+  }
+}
+
+function drawFlag(svg, sx, sy, up) {
+  const path = document.createElementNS(SVG_NS, 'path');
+  if (up) {
+    path.setAttribute('d', `M${sx},${sy} C${sx+20},${sy+10} ${sx+18},${sy+26} ${sx+4},${sy+32}`);
+  } else {
+    path.setAttribute('d', `M${sx},${sy} C${sx+20},${sy-10} ${sx+18},${sy-26} ${sx+4},${sy-32}`);
+  }
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', '#1a1410');
+  path.setAttribute('stroke-width', 1.8);
+  svg.appendChild(path);
+}
+
+function drawTrebleClef(svg) {
+  const g = document.createElementNS(SVG_NS, 'text');
+  g.setAttribute('x', 38);
+  g.setAttribute('y', staffY(7)); // roughly centered
+  g.setAttribute('font-size', '68');
+  g.setAttribute('fill', '#1a1410');
+  g.setAttribute('font-family', 'serif');
+  g.textContent = '𝄞';
+  svg.appendChild(g);
+}
+
+function drawBassClef(svg) {
+  const g = document.createElementNS(SVG_NS, 'text');
+  g.setAttribute('x', 38);
+  g.setAttribute('y', staffY(4));
+  g.setAttribute('font-size', '42');
+  g.setAttribute('fill', '#1a1410');
+  g.setAttribute('font-family', 'serif');
+  g.textContent = '𝄢';
+  svg.appendChild(g);
+}
+
+// ─── Audio ───────────────────────────────────────────────────────────────────
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function playNote(e) {
+  e && e.stopPropagation();
+  const card = cards[idx];
+  const ctx = getAudioCtx();
+  const freq = midiToFreq(card.midi);
+  const beats = card.duration.beats;
+  const bpm = 72;
+  const duration = (beats / bpm) * 60;
+
+  // Sine + slight harmonics for a piano-like tone
+  const osc = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const gain2 = ctx.createGain();
+
+  osc.type = 'triangle';
+  osc.frequency.value = freq;
+  osc2.type = 'sine';
+  osc2.frequency.value = freq * 2;
+
+  gain.gain.setValueAtTime(0, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + Math.max(duration, 0.3));
+
+  gain2.gain.setValueAtTime(0, ctx.currentTime);
+  gain2.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.01);
+  gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + Math.max(duration * 0.5, 0.2));
+
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc2.connect(gain2); gain2.connect(ctx.destination);
+
+  osc.start(); osc2.start();
+  osc.stop(ctx.currentTime + duration + 0.05);
+  osc2.stop(ctx.currentTime + duration + 0.05);
+}
+
+// ─── Card rendering ──────────────────────────────────────────────────────────
+function renderCard() {
+  const card = cards[idx];
+  // Front
+  document.getElementById('clefBadge').textContent = card.clef === 'treble' ? 'Treble' : 'Bass';
+  document.getElementById('durationHint').textContent = card.duration.name;
+  drawStaff(card);
+  // Back
+  document.getElementById('answerNote').textContent = card.name;
+  document.getElementById('answerDuration').textContent = card.duration.name;
+  const b = card.duration.beats;
+  document.getElementById('answerBeats').textContent =
+    b === 0.5 ? '½ beat' : b === 1 ? '1 beat' : `${b} beats`;
+  // Counter
+  document.getElementById('counter').textContent = `${idx + 1} / ${cards.length}`;
+  const pct = ((idx + 1) / cards.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('card').classList.toggle('flipped', isFlipped);
+}
+
+function nextCard() {
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  idx = (idx + 1) % cards.length;
+  setTimeout(renderCard, 80);
+}
+
+function prevCard() {
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  idx = (idx - 1 + cards.length) % cards.length;
+  setTimeout(renderCard, 80);
+}
+
+// ─── Controls ─────────────────────────────────────────────────────────────────
+function setClef(mode) {
+  // toggle logic: if clicking active single clef, switch to 'both'
+  clefMode = mode;
+  document.getElementById('btn-treble').classList.toggle('active', mode === 'treble');
+  document.getElementById('btn-bass').classList.toggle('active', mode === 'bass');
+  document.getElementById('btn-both').classList.toggle('active', mode === 'both');
+  buildDeck();
+  renderCard();
+}
+
+function toggleShuffle() {
+  shuffle = !shuffle;
+  document.getElementById('btn-shuffle').classList.toggle('active', shuffle);
+  buildDeck();
+  renderCard();
+}
+
+// ─── Keyboard nav ────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextCard();
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevCard();
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  else if (e.key === 'p' || e.key === 'P') playNote();
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+buildDeck();
+renderCard();
+</script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Addition &amp; Subtraction Practice 🧱</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0F1729; --navy2:#1a2540; --navy3:#243052;
+  --yellow:#FFD93D; --pink:#FF6B9D; --teal:#4ECDC4; --orange:#FF9F43;
+  --green:#6BCB77; --purple:#C084FC; --red:#FF6B6B;
+  --white:#F0F4FF; --muted:#7A8BAD;
+  --card-r:18px; --shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--navy);color:var(--white);min-height:100vh;padding:0 0 30px;}
+
+/* ── HEADER ── */
+.app-header{text-align:center;padding:16px 16px 6px;}
+.app-title{
+  font-family:'Fredoka One',sans-serif;font-size:2rem;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--yellow),var(--pink),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.app-sub{font-size:0.85rem;color:var(--muted);margin-top:2px;font-weight:600;}
+
+/* ── LAYOUT ── */
+.layout{padding:12px;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:14px;}
+@media(min-width:780px){ .layout{grid-template-columns:1.05fr 0.95fr;align-items:start;} }
+
+/* ── CARDS ── */
+.card{background:var(--navy2);border-radius:var(--card-r);border:1px solid var(--navy3);
+  padding:18px;box-shadow:var(--shadow);}
+.card-title{font-family:'Fredoka One',sans-serif;font-size:1.25rem;color:var(--white);margin-bottom:2px;}
+.card-sub{font-size:0.8rem;color:var(--muted);font-weight:600;margin-bottom:14px;}
+
+.row-center{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;}
+
+/* ── INPUTS ── */
+.fancy-select{font-family:'Nunito',sans-serif;font-weight:700;font-size:0.9rem;
+  background:var(--navy3);color:var(--white);border:2px solid #2e3d6a;border-radius:10px;
+  padding:7px 10px;outline:none;cursor:pointer;transition:border-color .2s;}
+.fancy-select:hover,.fancy-select:focus{border-color:var(--yellow);}
+
+/* ── BUTTONS ── */
+.btn{font-family:'Nunito',sans-serif;font-weight:800;font-size:0.9rem;border:none;border-radius:11px;
+  padding:9px 18px;cursor:pointer;transition:all .15s;}
+.btn-yellow{background:var(--yellow);color:var(--navy);box-shadow:0 4px 0 #b89a00;}
+.btn-yellow:hover{transform:translateY(1px);box-shadow:0 3px 0 #b89a00;}
+.btn-yellow:active{transform:translateY(4px);box-shadow:none;}
+.btn-teal{background:var(--teal);color:var(--navy);box-shadow:0 4px 0 #2d8f89;}
+.btn-teal:hover{transform:translateY(1px);box-shadow:0 3px 0 #2d8f89;}
+.btn-teal:active{transform:translateY(4px);box-shadow:none;}
+.btn-pink{background:var(--pink);color:white;box-shadow:0 4px 0 #c0366a;}
+.btn-pink:hover{transform:translateY(1px);box-shadow:0 3px 0 #c0366a;}
+.btn-pink:active{transform:translateY(4px);box-shadow:none;}
+.btn-ghost{background:var(--navy3);color:var(--muted);border:2px solid #2e3d6a;}
+.btn-ghost:hover{color:var(--white);border-color:var(--muted);}
+
+/* ── OP TABS ── */
+.op-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;justify-content:center;}
+.op-tab{font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;
+  background:var(--navy3);color:var(--muted);border:2px solid #2e3d6a;border-radius:11px;
+  padding:7px 16px;cursor:pointer;transition:all .15s;}
+.op-tab.active{background:var(--yellow);color:var(--navy);border-color:var(--yellow);}
+
+/* ══════════════════════════════════════════
+   BLOCKS
+══════════════════════════════════════════ */
+.block{width:30px;height:30px;border-radius:8px;cursor:pointer;
+  box-shadow:0 3px 0 rgba(0,0,0,0.28);position:relative;
+  transition:transform .15s,opacity .25s;}
+.block:hover{transform:translateY(-3px) scale(1.08);}
+.block:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,0.28);}
+.block.appear{animation:blockpop .25s ease;}
+@keyframes blockpop{0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.block.taken{opacity:0.4;}
+.block.taken::after{content:'';position:absolute;inset:0;border-radius:8px;
+  background:linear-gradient(45deg,transparent 43%,var(--red) 43%,var(--red) 57%,transparent 57%);}
+
+.block-sm{width:20px;height:20px;border-radius:5px;box-shadow:0 2px 0 rgba(0,0,0,0.28);position:relative;}
+.block-sm.taken{opacity:0.4;}
+.block-sm.taken::after{content:'';position:absolute;inset:0;border-radius:5px;
+  background:linear-gradient(45deg,transparent 42%,var(--red) 42%,var(--red) 58%,transparent 58%);}
+
+/* ══════════════════════════════════════════
+   FLASH CARDS
+══════════════════════════════════════════ */
+.fc-settings{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:12px;}
+.fc-settings label{font-weight:700;font-size:0.82rem;color:var(--muted);}
+.stats-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
+.stat-chip{background:var(--navy3);border:1px solid #2e3d6a;border-radius:10px;padding:6px 12px;text-align:center;min-width:64px;}
+.stat-val{font-family:'Fredoka One',sans-serif;font-size:1.4rem;color:var(--yellow);}
+.stat-lbl{font-size:0.62rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+
+.countdown-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;}
+.countdown-clock{font-family:'Fredoka One',sans-serif;font-size:2rem;color:var(--teal);letter-spacing:1px;min-width:74px;text-align:center;transition:color .3s;}
+.countdown-clock.urgent{color:var(--red);animation:pulse .5s ease infinite alternate;}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.countdown-bar-wrap{flex:1;background:var(--navy3);border-radius:99px;height:9px;overflow:hidden;}
+.countdown-bar{height:100%;border-radius:99px;background:var(--teal);transition:width 1s linear,background .5s;}
+.countdown-bar.urgent{background:var(--red);}
+
+.flashcard-area{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.flashcard{width:100%;max-width:380px;background:var(--navy3);border-radius:20px;border:2px solid #2e3d6a;
+  padding:20px 18px;text-align:center;box-shadow:var(--shadow);}
+.flashcard.pop{animation:cardpop .25s ease;}
+@keyframes cardpop{0%{transform:scale(0.95)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.fc-blocks{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;min-height:26px;margin-bottom:14px;}
+.fc-blocks-op{font-family:'Fredoka One',sans-serif;font-size:1.3rem;color:var(--yellow);margin:0 3px;}
+.fc-question{font-family:'Fredoka One',sans-serif;font-size:2.2rem;color:var(--white);letter-spacing:1px;margin-bottom:16px;}
+.fc-answers{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;}
+.fc-answer{font-family:'Fredoka One',sans-serif;font-size:1.4rem;background:var(--navy2);color:var(--white);
+  border:2px solid #2e3d6a;border-radius:12px;padding:12px 18px;cursor:pointer;transition:all .15s;min-width:70px;}
+.fc-answer:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px);}
+.fc-answer.correct{background:#1a3d2a;border-color:var(--green);color:var(--green);}
+.fc-answer.wrong{background:#3d1a1a;border-color:var(--red);color:var(--red);animation:shake .3s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fc-feedback{font-family:'Fredoka One',sans-serif;font-size:1.2rem;min-height:30px;text-align:center;}
+.streak-burst{font-family:'Fredoka One',sans-serif;font-size:1rem;color:var(--orange);display:none;text-align:center;}
+@keyframes burstpop{0%{opacity:0;transform:scale(0.5)}60%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+
+.fc-gameover{display:none;text-align:center;padding:20px 12px;}
+.fc-gameover-title{font-family:'Fredoka One',sans-serif;font-size:1.8rem;color:var(--yellow);margin-bottom:4px;}
+.fc-gameover-correct{font-family:'Fredoka One',sans-serif;font-size:3.6rem;color:var(--green);line-height:1;}
+.fc-gameover-sub{color:var(--muted);font-weight:700;font-size:0.88rem;margin:6px 0 16px;}
+
+/* ══════════════════════════════════════════
+   BLOCK BUILDER
+══════════════════════════════════════════ */
+.bb-equation{font-family:'Fredoka One',sans-serif;font-size:2rem;text-align:center;
+  color:var(--yellow);margin:4px 0 14px;letter-spacing:2px;}
+.bb-palette-label{font-size:0.78rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:8px;}
+.bb-palette{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}
+.bb-swatch{width:32px;height:32px;border-radius:9px;cursor:pointer;border:3px solid transparent;
+  box-shadow:0 3px 0 rgba(0,0,0,0.28);transition:transform .12s,border-color .15s;}
+.bb-swatch:hover{transform:translateY(-2px) scale(1.1);}
+.bb-swatch:active{transform:translateY(1px);}
+.bb-swatch.sel{border-color:var(--white);}
+
+.bb-zones{display:flex;gap:10px;align-items:stretch;justify-content:center;margin-bottom:6px;}
+.bb-op-symbol{font-family:'Fredoka One',sans-serif;font-size:1.8rem;color:var(--yellow);display:flex;align-items:center;}
+.bb-zone{flex:1 1 0;min-height:96px;background:var(--navy3);border:2px dashed #2e3d6a;border-radius:14px;padding:10px;}
+.bb-zone.clickable{cursor:pointer;}
+.bb-zone.active{border-style:solid;border-color:var(--yellow);}
+.bb-zone.active .bb-zone-label{color:var(--yellow);}
+.bb-zone-label{font-size:0.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px;}
+.bb-zone-dots{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:34px;}
+.bb-hint{font-size:0.72rem;color:var(--muted);font-weight:600;text-align:center;margin-top:10px;font-style:italic;}
+
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+
+@media(max-width:500px){
+  .app-title{font-size:1.7rem;}
+  .fc-question{font-size:2rem;}
+  .bb-equation{font-size:1.8rem;}
+  .block{width:26px;height:26px;border-radius:7px;}
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-title">🧱 Math Blocks</div>
+  <div class="app-sub">Addition &amp; Subtraction — flash cards + hands-on blocks!</div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="layout">
+
+  <!-- ════════ FLASH CARDS ════════ -->
+  <div class="card">
+    <div class="card-title">⚡ Flash Cards</div>
+    <div class="card-sub">Answer fast — use the blocks to help you figure it out!</div>
+
+    <div class="fc-settings">
+      <label>Numbers:</label>
+      <select class="fancy-select" id="fc-range" onchange="fcReset()">
+        <option value="5">Up to 5</option>
+        <option value="8">Up to 8</option>
+        <option value="10" selected>Up to 10</option>
+      </select>
+      <label>Op:</label>
+      <select class="fancy-select" id="fc-op" onchange="fcReset()">
+        <option value="add">➕ Add</option>
+        <option value="sub">➖ Subtract</option>
+        <option value="both" selected>Both</option>
+      </select>
+      <label>Time:</label>
+      <select class="fancy-select" id="fc-time" onchange="fcReset()">
+        <option value="180">3 min</option>
+        <option value="300" selected>5 min</option>
+        <option value="600">10 min</option>
+      </select>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-chip"><div class="stat-val" id="fc-correct">0</div><div class="stat-lbl">✅ Right</div></div>
+      <div class="stat-chip"><div class="stat-val" id="fc-wrong">0</div><div class="stat-lbl">❌ Wrong</div></div>
+      <div class="stat-chip"><div class="stat-val" id="fc-streak">0</div><div class="stat-lbl">Streak 🔥</div></div>
+      <div class="stat-chip"><div class="stat-val" id="fc-best">0</div><div class="stat-lbl">Best ✅</div></div>
+    </div>
+
+    <div class="countdown-wrap">
+      <div class="countdown-clock" id="countdown-clock">5:00</div>
+      <div class="countdown-bar-wrap"><div class="countdown-bar" id="countdown-bar" style="width:100%"></div></div>
+    </div>
+
+    <div class="flashcard-area" id="fc-play-area">
+      <div class="flashcard" id="flashcard">
+        <div class="fc-blocks" id="fc-blocks"></div>
+        <div class="fc-question" id="fc-question">—</div>
+        <div class="fc-answers" id="fc-answers"></div>
+      </div>
+      <div class="fc-feedback" id="fc-feedback"></div>
+      <div class="streak-burst" id="streak-burst"></div>
+      <div class="row-center" style="margin-top:4px;">
+        <button class="btn btn-teal" id="fc-start-btn" onclick="fcStart()">▶ Start!</button>
+        <button class="btn btn-ghost" onclick="fcReset()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="fc-gameover" id="fc-gameover">
+      <div class="fc-gameover-title">⏰ Time's up!</div>
+      <div class="fc-gameover-correct" id="fc-gameover-correct">0</div>
+      <div class="fc-gameover-sub" id="fc-gameover-sub"></div>
+      <div class="row-center">
+        <button class="btn btn-yellow" onclick="fcStart()">▶ Play Again</button>
+        <button class="btn btn-ghost" onclick="fcReset()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ BLOCK BUILDER ════════ -->
+  <div class="card">
+    <div class="card-title">🧱 Block Builder</div>
+    <div class="card-sub">Build the problem with blocks, then count to find the answer.</div>
+
+    <div class="op-tabs">
+      <button class="op-tab active" id="bb-tab-add" onclick="bbSetMode('add',this)">➕ Add</button>
+      <button class="op-tab" id="bb-tab-sub" onclick="bbSetMode('sub',this)">➖ Subtract</button>
+    </div>
+
+    <div class="bb-equation" id="bb-equation">0 + 0</div>
+
+    <div class="bb-palette-label">🎨 Tap a color to add a block</div>
+    <div class="bb-palette" id="bb-palette"></div>
+
+    <div class="bb-zones" id="bb-zones">
+      <div class="bb-zone active clickable" id="bb-zone-a" onclick="bbZoneClick('A')">
+        <div class="bb-zone-label" id="bb-label-a">Group A</div>
+        <div class="bb-zone-dots" id="bb-dots-a"></div>
+      </div>
+      <div class="bb-op-symbol" id="bb-mid-symbol">+</div>
+      <div class="bb-zone clickable" id="bb-zone-b" onclick="bbZoneClick('B')">
+        <div class="bb-zone-label" id="bb-label-b">Group B</div>
+        <div class="bb-zone-dots" id="bb-dots-b"></div>
+      </div>
+    </div>
+
+    <div class="bb-hint" id="bb-hint">Tap a placed block to remove it.</div>
+
+    <div class="row-center" style="margin-top:12px;">
+      <button class="btn btn-pink" onclick="bbClear()">↺ Clear</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// BLOCK BUILDER  (palette: tap a color to add a block of that color)
+// ══════════════════════════════════════════════════
+const PALETTE = ['#FF6B6B','#FF9F43','#FFD93D','#6BCB77','#4ECDC4','#C084FC','#FF6B9D'];
+const BB_CAP  = 15;           // gentle max per group
+let bbBlocks  = [];           // {color, loc, _new}   loc: A | B | take
+let bbMode    = 'add';        // 'add' | 'sub'
+let bbActive  = 'A';
+let bbColorSel= PALETTE[4];   // teal default
+
+function bbBuildPalette(){
+  const wrap=document.getElementById('bb-palette');
+  wrap.innerHTML='';
+  PALETTE.forEach(c=>{
+    const sw=document.createElement('div');
+    sw.className='bb-swatch'+(c===bbColorSel?' sel':'');
+    sw.style.background=c;
+    sw.onclick=()=>bbAddColor(c);
+    wrap.appendChild(sw);
+  });
+}
+
+function bbAddColor(color){
+  bbColorSel=color;
+  const target=(bbMode==='add')?bbActive:'A';
+  const count=(bbMode==='add')
+    ? bbBlocks.filter(b=>b.loc===target).length
+    : bbBlocks.filter(b=>b.loc==='A'||b.loc==='take').length;
+  if(count<BB_CAP) bbBlocks.push({color, loc:target, _new:true});
+  bbBuildPalette();
+  bbRender();
+}
+
+function bbSetMode(mode, el){
+  bbMode=mode;
+  document.querySelectorAll('.op-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  bbBlocks=[]; bbActive='A';
+  const sym=document.getElementById('bb-mid-symbol');
+  const labA=document.getElementById('bb-label-a');
+  const labB=document.getElementById('bb-label-b');
+  const hint=document.getElementById('bb-hint');
+  const zA=document.getElementById('bb-zone-a');
+  const zB=document.getElementById('bb-zone-b');
+  if(mode==='add'){
+    sym.textContent='+';
+    labA.textContent='Group A'; labB.textContent='Group B';
+    hint.textContent='Tap a group to fill it, then tap colors. Tap a block to remove it.';
+    zA.classList.add('clickable'); zB.classList.add('clickable');
+    zA.classList.add('active'); zB.classList.remove('active');
+  } else {
+    sym.textContent='−';
+    labA.textContent='Start'; labB.textContent='Taken away';
+    hint.textContent='Tap a Start block to take it away → (tap a crossed one to bring it back).';
+    zA.classList.remove('clickable'); zB.classList.remove('clickable');
+    zA.classList.remove('active'); zB.classList.remove('active');
+  }
+  bbRender();
+}
+
+function bbZoneClick(group){
+  if(bbMode!=='add') return;   // only addition has two groups to choose between
+  bbSetActive(group);
+}
+
+function bbSetActive(group){
+  bbActive=group;
+  document.getElementById('bb-zone-a').classList.toggle('active', group==='A');
+  document.getElementById('bb-zone-b').classList.toggle('active', group==='B');
+}
+
+function bbClear(){ bbBlocks=[]; bbRender(); }
+
+function bbRemove(blk){ const i=bbBlocks.indexOf(blk); if(i>=0) bbBlocks.splice(i,1); bbRender(); }
+function bbTake(blk){ blk.loc='take'; blk._new=true; bbRender(); }
+function bbUntake(blk){ blk.loc='A'; blk._new=true; bbRender(); }
+
+function bbMakeBlock(blk, taken, onclick){
+  const el=document.createElement('div');
+  el.className='block'+(taken?' taken':'')+(blk._new?' appear':'');
+  el.style.background=blk.color;
+  el.onclick=(e)=>{ e.stopPropagation(); onclick(); };
+  blk._new=false;
+  return el;
+}
+
+function bbRender(){
+  const dotsA=document.getElementById('bb-dots-a');
+  const dotsB=document.getElementById('bb-dots-b');
+  dotsA.innerHTML=''; dotsB.innerHTML='';
+  bbBlocks.forEach(blk=>{
+    if(blk.loc==='A')
+      dotsA.appendChild(bbMakeBlock(blk,false, ()=> bbMode==='add'?bbRemove(blk):bbTake(blk)));
+    else if(blk.loc==='B')
+      dotsB.appendChild(bbMakeBlock(blk,false, ()=>bbRemove(blk)));
+    else if(blk.loc==='take')
+      dotsB.appendChild(bbMakeBlock(blk,true, ()=>bbUntake(blk)));
+  });
+  bbUpdateEquation();
+}
+
+function bbUpdateEquation(){
+  const A=bbBlocks.filter(b=>b.loc==='A').length;
+  const B=bbBlocks.filter(b=>b.loc==='B').length;
+  const T=bbBlocks.filter(b=>b.loc==='take').length;
+  // NOTE: problem only — the answer is intentionally NOT shown.
+  document.getElementById('bb-equation').textContent =
+    (bbMode==='add') ? `${A} + ${B}` : `${A+T} − ${T}`;
+}
+
+// ══════════════════════════════════════════════════
+// FLASH CARDS
+// ══════════════════════════════════════════════════
+let fcCorrect=0,fcWrong=0,fcStreak=0,fcBest=0;
+let fcGameInterval=null,fcSecondsLeft=0,fcRunning=false,fcCurrentAnswer=0;
+
+function fcGetConfig(){
+  return {
+    range:parseInt(document.getElementById('fc-range').value),
+    op:document.getElementById('fc-op').value,
+    totalTime:parseInt(document.getElementById('fc-time').value)
+  };
+}
+
+function fcReset(){
+  clearInterval(fcGameInterval); fcRunning=false;
+  fcCorrect=0;fcWrong=0;fcStreak=0; updateFcStats();
+  document.getElementById('fc-blocks').innerHTML='';
+  document.getElementById('fc-question').textContent='—';
+  document.getElementById('fc-answers').innerHTML='';
+  document.getElementById('fc-feedback').textContent='';
+  document.getElementById('fc-start-btn').textContent='▶ Start!';
+  document.getElementById('fc-start-btn').disabled=false;
+  document.getElementById('streak-burst').style.display='none';
+  document.getElementById('fc-gameover').style.display='none';
+  document.getElementById('fc-play-area').style.display='flex';
+  const {totalTime}=fcGetConfig(); fcSecondsLeft=totalTime; updateClock(totalTime,totalTime);
+}
+
+function fcStart(){
+  const {totalTime}=fcGetConfig();
+  fcCorrect=0;fcWrong=0;fcStreak=0; updateFcStats();
+  document.getElementById('fc-gameover').style.display='none';
+  document.getElementById('fc-play-area').style.display='flex';
+  document.getElementById('fc-start-btn').textContent='⏸ Running…';
+  document.getElementById('fc-start-btn').disabled=true;
+  fcSecondsLeft=totalTime; fcRunning=true; updateClock(fcSecondsLeft,totalTime);
+  clearInterval(fcGameInterval);
+  fcGameInterval=setInterval(()=>{
+    fcSecondsLeft--; updateClock(fcSecondsLeft,totalTime);
+    if(fcSecondsLeft<=0){ clearInterval(fcGameInterval); fcGameOver(); }
+  },1000);
+  nextCard();
+}
+
+function updateClock(sLeft,sTotal){
+  const m=Math.floor(sLeft/60),s=sLeft%60;
+  const clock=document.getElementById('countdown-clock');
+  const bar=document.getElementById('countdown-bar');
+  clock.textContent=m+':'+(s<10?'0':'')+s;
+  bar.style.width=Math.max(0,sLeft/sTotal*100)+'%';
+  const urgent=sLeft<=30;
+  clock.classList.toggle('urgent',urgent);
+  bar.classList.toggle('urgent',urgent);
+}
+
+function fcRenderBlocks(type,n1,n2){
+  const wrap=document.getElementById('fc-blocks'); wrap.innerHTML='';
+  if(type==='add'){
+    for(let i=0;i<n1;i++) wrap.appendChild(makeSmallBlock('var(--teal)',false));
+    if(n1>0&&n2>0){ const op=document.createElement('span');op.className='fc-blocks-op';op.textContent='+';wrap.appendChild(op); }
+    for(let i=0;i<n2;i++) wrap.appendChild(makeSmallBlock('var(--pink)',false));
+  } else {
+    for(let i=0;i<n1;i++) wrap.appendChild(makeSmallBlock('var(--teal)', i>=n1-n2)); // last n2 crossed
+  }
+}
+function makeSmallBlock(color,taken){
+  const b=document.createElement('div');
+  b.className='block-sm'+(taken?' taken':'');
+  b.style.background=color;
+  return b;
+}
+
+function nextCard(){
+  if(!fcRunning) return;
+  const {range,op}=fcGetConfig();
+  document.getElementById('fc-feedback').textContent='';
+  document.getElementById('streak-burst').style.display='none';
+
+  const useOp=op==='both'?(Math.random()<0.5?'add':'sub'):op;
+  let a,display,bType,b1,b2;
+  if(useOp==='add'){
+    b1=Math.floor(Math.random()*(range+1));
+    b2=Math.floor(Math.random()*(range+1));
+    a=b1+b2; display=b1+' + '+b2+' = ?'; bType='add';
+  } else {
+    const minuend=Math.floor(Math.random()*(range+1));
+    const subtrahend=Math.floor(Math.random()*(minuend+1));
+    a=minuend-subtrahend; display=minuend+' − '+subtrahend+' = ?';
+    bType='sub'; b1=minuend; b2=subtrahend;
+  }
+
+  fcCurrentAnswer=a;
+  fcRenderBlocks(bType,b1,b2);
+  document.getElementById('fc-question').textContent=display;
+  const fc=document.getElementById('flashcard');
+  fc.classList.remove('pop'); void fc.offsetWidth; fc.classList.add('pop');
+
+  const choices=new Set([a]); let guard=0;
+  while(choices.size<4 && guard<60){
+    const d=a+(Math.floor(Math.random()*9)-4);
+    if(d>=0 && d!==a) choices.add(d);
+    guard++;
+  }
+  let extra=0; while(choices.size<4){ if(!choices.has(extra)) choices.add(extra); extra++; }
+
+  const answersEl=document.getElementById('fc-answers'); answersEl.innerHTML='';
+  [...choices].sort(()=>Math.random()-0.5).forEach(ch=>{
+    const btn=document.createElement('button');
+    btn.className='fc-answer'; btn.textContent=ch;
+    btn.onclick=()=>fcAnswer(ch,btn);
+    answersEl.appendChild(btn);
+  });
+}
+
+function fcAnswer(choice,btn){
+  if(!fcRunning) return;
+  const correct=choice===fcCurrentAnswer;
+  document.querySelectorAll('.fc-answer').forEach(b=>b.onclick=null);
+  if(correct){
+    btn.classList.add('correct');
+    fcCorrect++; fcStreak++;
+    if(fcCorrect>fcBest) fcBest=fcCorrect;
+    document.getElementById('fc-feedback').textContent='✅ Correct!';
+    document.getElementById('fc-feedback').style.color='var(--green)';
+    if(fcStreak>=3){
+      const burst=document.getElementById('streak-burst');
+      burst.textContent=fcStreak>=10?'🔥🔥🔥 '+fcStreak+' in a row!':fcStreak>=5?'🔥🔥 '+fcStreak+' streak!':'🔥 '+fcStreak+' streak!';
+      burst.style.display='block';
+      burst.style.animation='none'; void burst.offsetWidth; burst.style.animation='burstpop .5s ease forwards';
+    }
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.fc-answer').forEach(b=>{ if(parseInt(b.textContent)===fcCurrentAnswer) b.classList.add('correct'); });
+    fcWrong++; fcStreak=0;
+    document.getElementById('fc-feedback').textContent='❌ Answer: '+fcCurrentAnswer;
+    document.getElementById('fc-feedback').style.color='var(--red)';
+  }
+  updateFcStats();
+  setTimeout(nextCard,900);
+}
+
+function fcGameOver(){
+  fcRunning=false;
+  document.getElementById('fc-start-btn').disabled=false;
+  document.getElementById('fc-start-btn').textContent='▶ Start!';
+  document.getElementById('fc-play-area').style.display='none';
+  document.getElementById('fc-gameover').style.display='block';
+  document.getElementById('fc-gameover-correct').textContent=fcCorrect+' correct';
+  const total=fcCorrect+fcWrong;
+  const pct=total>0?Math.round(fcCorrect/total*100):0;
+  document.getElementById('fc-gameover-sub').textContent=
+    (fcCorrect>=fcBest&&fcCorrect>0?'🏆 New best! ':'')+'Out of '+total+' questions — '+pct+'% correct.';
+  if(fcCorrect>0) launchConfetti();
+}
+
+function updateFcStats(){
+  document.getElementById('fc-correct').textContent=fcCorrect;
+  document.getElementById('fc-wrong').textContent=fcWrong;
+  document.getElementById('fc-streak').textContent=fcStreak;
+  document.getElementById('fc-best').textContent=fcBest;
+}
+
+// ══════════════════════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════════════════════
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const pieces=[]; const colors=['#FFD93D','#FF6B9D','#4ECDC4','#FF9F43','#6BCB77','#C084FC'];
+  for(let i=0;i<140;i++){
+    pieces.push({x:Math.random()*canvas.width,y:-10-Math.random()*200,
+      w:8+Math.random()*8,h:5+Math.random()*5,color:colors[Math.floor(Math.random()*colors.length)],
+      r:Math.random()*Math.PI*2,dr:(Math.random()-0.5)*0.2,dy:3+Math.random()*4,dx:(Math.random()-0.5)*2});
+  }
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+      p.y+=p.dy;p.x+=p.dx;p.r+=p.dr;});
+    frame++;
+    if(frame<120) requestAnimationFrame(draw); else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+// ── INIT ──
+bbBuildPalette();
+bbRender();
+fcReset();
+</script>
+</body>
+</html>
