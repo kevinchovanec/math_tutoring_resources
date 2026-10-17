@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Day Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow:#FFD93D; --red:#FF6B6B; --blue:#4ECDC4; --purple:#A78BFA;
+    --green:#6BCB77; --orange:#FF9F43;
+    --bg:#FFF8EE; --card:#FFFFFF; --text:#2D2D2D; --muted:#7a7a7a;
+    --line:#F0E8D8; --shadow:0 4px 20px rgba(0,0,0,0.10);
+    --right:#2f9e44; --right-bg:#e9f8ec; --wrong:#d9480f; --wrong-bg:#fff0e8;
+    --exam-navy:#203a63; --exam-blue:#2d6cdf; --exam-bg:#eef1f5; --exam-line:#cfd6e1;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:'Nunito Sans',sans-serif; background:var(--bg); color:var(--text);
+    min-height:100vh; padding:24px 16px 56px;
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(167,139,250,0.16) 0%, transparent 42%),
+      radial-gradient(circle at 88% 70%, rgba(78,205,196,0.15) 0%, transparent 42%),
+      radial-gradient(circle at 50% 96%, rgba(255,159,67,0.12) 0%, transparent 38%);
+  }
+  body.exam { background:var(--exam-bg); background-image:none; padding:0 0 40px; font-family:Arial, 'Nunito Sans', sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  body.exam .wrap { max-width:none; }
+  h1, h2, h3, .btn, .tab { font-family:'Nunito',sans-serif; }
+  button { font-family:inherit; }
+  .muted { color:var(--muted); }
+  .small { font-size:.85rem; }
+
+  /* ---------- buttons ---------- */
+  .btn { font-weight:800; font-size:.95rem; border:none; border-radius:12px; padding:11px 20px;
+         cursor:pointer; color:#fff; transition:transform .1s, box-shadow .1s; }
+  .btn:hover { transform:translateY(1px); }
+  .btn:active { transform:translateY(3px); box-shadow:none !important; }
+  .btn-purple { background:var(--purple); box-shadow:0 3px 0 #7c5fcf; }
+  .btn-blue { background:var(--blue); box-shadow:0 3px 0 #35a49c; }
+  .btn-green { background:var(--green); box-shadow:0 3px 0 #4ba557; }
+  .btn-orange { background:var(--orange); box-shadow:0 3px 0 #d97d26; }
+  .btn-red { background:var(--red); box-shadow:0 3px 0 #d94f4f; }
+  .btn-ghost { background:var(--card); color:var(--muted); border:2px solid #E0D8CC; box-shadow:none; }
+  .btn-ghost:hover { border-color:#BBAA99; color:var(--text); }
+  .btn[disabled] { opacity:.45; cursor:default; transform:none !important; }
+  .xbtn { font-family:Arial, sans-serif; font-weight:700; font-size:.95rem; border:1px solid var(--exam-line);
+          background:#fff; color:var(--exam-navy); border-radius:6px; padding:10px 18px; cursor:pointer; }
+  .xbtn:hover { background:#f3f6fb; }
+  .xbtn.primary { background:var(--exam-blue); color:#fff; border-color:var(--exam-blue); }
+  .xbtn.primary:hover { background:#2559bb; }
+  .xbtn[disabled] { opacity:.4; cursor:default; }
+
+  /* ---------- home ---------- */
+  .back { display:inline-block; color:var(--muted); font-weight:700; font-size:.88rem; text-decoration:none; margin-bottom:8px; }
+  .back:hover { color:var(--text); }
+  .hero { text-align:center; margin-bottom:18px; }
+  .hero h1 { font-size:2.1rem; font-weight:900; letter-spacing:-.5px; }
+  .subtitle { color:var(--muted); font-weight:600; margin-top:4px; line-height:1.5; }
+  .chip { display:inline-block; font-family:'Nunito',sans-serif; font-weight:800; font-size:.75rem; padding:3px 10px;
+          border-radius:99px; background:#efe9ff; color:#6a4fc4; vertical-align:middle; }
+  .tabs { display:flex; gap:10px; justify-content:center; margin-bottom:22px; flex-wrap:wrap; }
+  .tab { font-weight:800; font-size:.95rem; background:var(--card); color:var(--muted); border:2px solid #E0D8CC;
+         border-radius:12px; padding:10px 22px; cursor:pointer; transition:all .15s; }
+  .tab:hover { border-color:#BBAA99; color:var(--text); }
+  .tab.active { background:var(--purple); color:#fff; border-color:var(--purple); box-shadow:0 3px 0 #7c5fcf; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px; margin-bottom:20px; }
+  .mcard { display:flex; gap:14px; align-items:flex-start; text-align:left; background:var(--card); border:2px solid var(--line);
+           border-radius:20px; padding:18px; cursor:pointer; box-shadow:var(--shadow); transition:transform .15s, border-color .15s; color:inherit; }
+  .mcard:hover, .mcard:focus-visible { transform:translateY(-3px); border-color:var(--accent, var(--purple)); outline:none; }
+  .mcard .ic { font-size:2rem; line-height:1; width:52px; height:52px; border-radius:14px; display:flex; align-items:center;
+               justify-content:center; flex-shrink:0; background:var(--tint, #f3efff); }
+  .mcard .nm { font-family:'Nunito',sans-serif; font-weight:900; font-size:1.1rem; }
+  .mcard .ds { color:var(--muted); font-weight:600; font-size:.87rem; line-height:1.45; margin-top:3px; }
+  .panel { background:var(--card); border:2px solid var(--line); border-radius:22px; box-shadow:var(--shadow); padding:20px 22px; margin-bottom:18px; }
+  .panel h2 { font-size:.8rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+  .panel h3 { font-size:1rem; font-weight:900; margin:14px 0 6px; }
+  .steps { display:flex; flex-wrap:wrap; gap:8px; }
+  .step { display:flex; align-items:center; gap:8px; background:#f7f3ff; border:2px solid #e6dcff; border-radius:12px;
+          padding:7px 12px; font-family:'Nunito',sans-serif; font-weight:800; font-size:.9rem; }
+  .step b { background:var(--purple); color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex;
+            align-items:center; justify-content:center; font-size:.75rem; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; }
+  @media (max-width:700px) { .cols2 { grid-template-columns:1fr; } }
+  .panel ul { padding-left:20px; line-height:1.6; font-weight:600; }
+  .home-foot { text-align:center; margin-top:10px; }
+  .hold-btn { position:relative; overflow:hidden; font-family:'Nunito',sans-serif; font-weight:800; font-size:.88rem; color:var(--muted);
+              background:var(--card); border:2px solid #E0D8CC; border-radius:12px; padding:9px 18px; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none; }
+  .hold-btn::after { content:''; position:absolute; left:0; bottom:0; height:4px; width:0; background:var(--purple); }
+  .hold-btn.holding::after { width:100%; transition:width 1.2s linear; }
+
+  /* ---------- session chrome ---------- */
+  .sbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:var(--card); border:2px solid var(--line);
+          border-radius:16px; padding:10px 14px; margin-bottom:12px; box-shadow:var(--shadow); }
+  .sbar-mid { flex:1; font-family:'Nunito',sans-serif; font-weight:900; font-size:1rem; min-width:150px; }
+  .progress { height:8px; background:#f1ebe0; border-radius:99px; overflow:hidden; margin-top:5px; max-width:340px; }
+  .progress span { display:block; height:100%; background:var(--purple); border-radius:99px; transition:width .3s; }
+  .tools { display:flex; gap:6px; flex-wrap:wrap; }
+  .tool { font-weight:700; font-size:.85rem; border:2px solid #E0D8CC; background:var(--card); color:var(--text);
+          border-radius:10px; padding:6px 10px; cursor:pointer; }
+  .tool:hover { border-color:#BBAA99; }
+  .tool.on { background:#fff3c4; border-color:#e9c84a; }
+  body.exam .sbar { background:var(--exam-navy); color:#fff; border:none; border-radius:0; box-shadow:none; padding:10px 18px; margin-bottom:0; }
+  body.exam .tool { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:6px; }
+  body.exam .tool:hover { background:rgba(255,255,255,.1); }
+  body.exam .tool.on { background:#ffd84d; color:#1d2b44; border-color:#ffd84d; }
+  body.exam .progress { background:rgba(255,255,255,.2); }
+  body.exam .progress span { background:#8fb6ff; }
+  .quit { font-weight:800; font-size:.85rem; border:none; background:transparent; color:inherit; opacity:.7; cursor:pointer; padding:6px; }
+  .quit:hover { opacity:1; }
+
+  .planstrip { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:12px; }
+  .planstrip span { font-family:'Nunito',sans-serif; font-weight:800; font-size:.78rem; color:#6a4fc4; background:#f3efff;
+                    border-radius:99px; padding:4px 10px; }
+  .tipbox { background:#fff6d9; border:2px solid #f2e3a8; border-radius:14px; padding:10px 14px; font-weight:700;
+            font-size:.92rem; line-height:1.5; margin-bottom:12px; }
+
+  .stage { display:block; }
+  .stage.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; }
+  @media (max-width:900px) { .stage.split { grid-template-columns:1fr; } .stage.split .passage { max-height:46vh; } }
+  .passage, .qpanel { background:var(--card); border:2px solid var(--line); border-radius:20px; padding:20px 22px; box-shadow:var(--shadow); }
+  body.exam .stage { padding:16px 18px 0; }
+  body.exam .passage, body.exam .qpanel { border:1px solid var(--exam-line); border-radius:4px; box-shadow:none; }
+  .passage { max-height:72vh; overflow:auto; }
+  .passage h3 { font-family:'Nunito',sans-serif; font-size:1.2rem; font-weight:900; margin-bottom:4px; }
+  .passage .pmeta { font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:12px; }
+  .para { display:flex; gap:10px; margin-bottom:12px; line-height:1.7; font-size:1.02rem; }
+  .pnum { flex:0 0 22px; font-weight:800; font-size:.75rem; color:var(--muted); padding-top:4px; text-align:right; }
+  .passage.hl-on .sent { cursor:pointer; }
+  .passage.hl-on .sent:hover { background:#fff7cc; }
+  .sent.hl { background:#ffe766; }
+
+  .qtag { font-family:'Nunito',sans-serif; font-size:.7rem; font-weight:900; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+  .prompt { font-size:1.12rem; font-weight:700; line-height:1.6; margin-bottom:14px; }
+  .prompt.sub { font-size:1.02rem; margin-bottom:10px; }
+  .part { border-top:2px dashed var(--line); padding-top:12px; margin-top:12px; }
+  .part:first-child { border-top:none; margin-top:0; padding-top:0; }
+  .part-label { font-family:'Nunito',sans-serif; font-weight:900; font-size:.85rem; color:#6a4fc4; margin-bottom:4px; }
+  body.exam .part-label { color:var(--exam-navy); }
+
+  .snav { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:14px; }
+  body.exam .snav { padding:0 18px; }
+
+  .frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; font-size:.9em; margin:0 2px; }
+  .frac span:first-child { border-bottom:2px solid currentColor; padding:0 3px; }
+  .frac span:last-child { padding:0 3px; }
+  .mixed { white-space:nowrap; }
+
+  /* ---------- item types ---------- */
+  .opts { display:flex; flex-direction:column; gap:9px; }
+  .opt { display:flex; align-items:stretch; gap:6px; }
+  .opt-main { flex:1; display:flex; align-items:center; gap:12px; text-align:left; background:#fff; border:2px solid #e3dccf;
+              border-radius:14px; padding:10px 14px; cursor:pointer; font-size:1.02rem; font-weight:600; color:var(--text); line-height:1.45; }
+  .opt-main:hover:not([disabled]) { border-color:#bfb2a0; }
+  .letter { flex:0 0 30px; height:30px; border-radius:50%; border:2px solid #cfc5b5; display:flex; align-items:center; justify-content:center;
+            font-weight:800; font-size:.9rem; color:var(--muted); }
+  .opt.sel .opt-main { border-color:var(--purple); background:#f6f2ff; }
+  .opt.sel .letter { background:var(--purple); border-color:var(--purple); color:#fff; }
+  .opt.elim .opt-t { text-decoration:line-through; opacity:.45; }
+  .opt.elim .letter { opacity:.45; }
+  .elim-btn { flex:0 0 38px; border:2px solid #eee5d8; background:#fff; border-radius:12px; color:#b9ab98; cursor:pointer; font-weight:900; }
+  .elim-btn:hover { color:var(--wrong); border-color:#f3c2ab; }
+  .opt.elim .elim-btn { color:var(--wrong); background:var(--wrong-bg); }
+  .opt.right .opt-main { border-color:var(--right); background:var(--right-bg); }
+  .opt.wrong .opt-main { border-color:var(--wrong); background:var(--wrong-bg); }
+  .opt.missed .opt-main { border-style:dashed; border-color:var(--right); }
+  .opt.ms .letter { border-radius:7px; }
+  body.exam .opt-main { border-radius:4px; border-width:1px; }
+  body.exam .opt.sel .opt-main { border-color:var(--exam-blue); background:#eef4ff; border-width:2px; }
+  body.exam .opt.sel .letter { background:var(--exam-blue); border-color:var(--exam-blue); }
+  body.exam .elim-btn { border-radius:4px; border-width:1px; }
+  .counter { font-size:.85rem; font-weight:700; color:var(--muted); margin-top:8px; }
+
+  .short { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .short input { font-family:'Nunito',sans-serif; font-weight:800; font-size:1.3rem; padding:9px 12px; border:2px solid #d8cfc0;
+                 border-radius:12px; width:200px; outline:none; background:#fff; color:var(--text); }
+  .short input:focus { border-color:var(--purple); }
+  .fracin { display:inline-flex; flex-direction:column; align-items:center; gap:4px; }
+  .fracin input, .short .in-w { width:76px; text-align:center; }
+  .fracin .bar { width:84px; height:3px; background:var(--text); border-radius:2px; }
+  .short.right input { border-color:var(--right); background:var(--right-bg); }
+  .short.wrong input { border-color:var(--wrong); background:var(--wrong-bg); }
+  .unit { font-weight:800; color:var(--muted); }
+
+  .ddtext { font-size:1.15rem; font-weight:700; line-height:2.4; }
+  .ddtext select { font-family:'Nunito',sans-serif; font-weight:800; font-size:1rem; padding:6px 8px; border:2px solid #d8cfc0;
+                   border-radius:10px; background:#fff; color:var(--text); margin:0 4px; }
+  .ddtext select.right { border-color:var(--right); background:var(--right-bg); }
+  .ddtext select.wrong { border-color:var(--wrong); background:var(--wrong-bg); }
+
+  .dd-zones { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:10px; }
+  .dd-zones.row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .dd-zones.row .dz { flex:1 1 110px; }
+  .dd-zones.slots { grid-template-columns:1fr; }
+  .joiner { font-weight:900; font-size:1.5rem; color:var(--muted); }
+  .dz { border:2px dashed #d3c8b6; border-radius:14px; padding:8px; min-height:78px; background:#fffdf8; cursor:pointer; }
+  .dz.over { border-color:var(--purple); background:#f6f2ff; }
+  .dz.bank { border-style:solid; border-color:var(--line); background:#faf7f1; }
+  .dz-label { font-family:'Nunito',sans-serif; font-weight:900; font-size:.78rem; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.05em; }
+  .dz-body { display:flex; flex-wrap:wrap; gap:6px; min-height:36px; }
+  .tile { font-weight:700; font-size:.95rem; padding:7px 11px; border:2px solid #cdbfa8; border-radius:10px; background:#fff;
+          cursor:grab; color:var(--text); text-align:left; line-height:1.35; max-width:100%; }
+  .tile.picked { border-color:var(--purple); background:#efe9ff; box-shadow:0 0 0 3px rgba(167,139,250,.3); }
+  .tile.right { border-color:var(--right); background:var(--right-bg); }
+  .tile.wrong { border-color:var(--wrong); background:var(--wrong-bg); }
+  .tile[disabled] { cursor:default; color:var(--text); }
+
+  .svgbox { width:100%; max-width:640px; }
+  .svgbox svg { width:100%; height:auto; display:block; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .svgbox svg:focus { outline:3px solid #d7c9ff; outline-offset:2px; border-radius:8px; }
+  .nl-axis { stroke:var(--text); stroke-width:3; }
+  .nl-tick { stroke:var(--text); stroke-width:2.5; }
+  .svg-lbl { font-family:'Nunito',sans-serif; font-weight:800; font-size:18px; fill:var(--text); }
+  .svg-lbl.sm { font-size:13px; font-weight:700; fill:#666; }
+  .svg-lbl.halo { paint-order:stroke; stroke:#fff; stroke-width:5px; stroke-linejoin:round; }
+  .pt { fill:var(--purple); stroke:#fff; stroke-width:3; }
+  .pt.right { fill:var(--right); } .pt.wrong { fill:var(--wrong); }
+  .pt-ans { fill:none; stroke:var(--right); stroke-width:3; stroke-dasharray:4 3; }
+
+  .clock-wrap { display:flex; gap:18px; flex-wrap:wrap; align-items:center; }
+  .clock-wrap .svgbox { max-width:260px; }
+  .clock-ctl { display:flex; flex-direction:column; gap:10px; }
+  .seg { display:inline-flex; border:2px solid #d8cfc0; border-radius:12px; overflow:hidden; }
+  .seg button { border:none; background:#fff; padding:9px 12px; font-weight:800; cursor:pointer; color:var(--muted); }
+  .seg button.on { background:var(--purple); color:#fff; }
+  .nudge-row { display:flex; gap:8px; align-items:center; font-weight:700; color:var(--muted); font-size:.85rem; }
+  .nudge-row button { border:2px solid #d8cfc0; background:#fff; border-radius:10px; padding:6px 12px; cursor:pointer; font-weight:900; }
+
+  .lp { display:inline-block; max-width:100%; overflow-x:auto; vertical-align:top; }
+  .lp-cols { display:flex; min-width:min-content; border-bottom:3px solid var(--text); padding:0 10px; }
+  .lp-col { display:flex; flex-direction:column; align-items:center; width:92px; position:relative; }
+  .lp-stack { display:flex; flex-direction:column-reverse; align-items:center; justify-content:flex-start; gap:1px; }
+  .lp-x { font-weight:900; font-size:1.15rem; line-height:24px; height:24px; color:#5b45b8; }
+  .lp-col.right .lp-x { color:var(--right); } .lp-col.wrong .lp-x { color:var(--wrong); }
+  .lp-under { display:flex; padding:0 10px; min-width:min-content; }
+  .lp-under > div { width:92px; text-align:center; }
+  .lp-label { font-weight:800; margin-top:6px; min-height:34px; display:flex; align-items:center; justify-content:center; }
+  .lp-btns { display:flex; gap:4px; justify-content:center; }
+  .lp-btns button { width:32px; height:30px; border:2px solid #d8cfc0; border-radius:8px; background:#fff; font-weight:900; font-size:1rem; cursor:pointer; }
+
+  .hl-block { font-size:1.05rem; line-height:2; font-weight:600; background:#fffdf8; border:2px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .hl-s { padding:3px 2px; border-radius:4px; cursor:pointer; }
+  .hl-s:hover { background:#fff7cc; }
+  .hl-s.on { background:#ffe766; }
+  .hl-s.right { background:var(--right-bg); outline:2px solid var(--right); }
+  .hl-s.wrong { background:var(--wrong-bg); outline:2px solid var(--wrong); }
+
+  textarea.write { width:100%; font-family:'Nunito Sans',sans-serif; font-size:1.02rem; line-height:1.6; padding:12px; border:2px solid #d8cfc0;
+                   border-radius:12px; resize:vertical; outline:none; background:#fff; color:var(--text); }
+  textarea.write:focus { border-color:var(--purple); }
+  .wc { font-size:.85rem; font-weight:700; color:var(--muted); margin:6px 0 10px; }
+  .checklist { list-style:none; padding:0 !important; }
+  .checklist label { display:flex; gap:8px; align-items:flex-start; font-weight:700; font-size:.93rem; line-height:1.4; margin-bottom:6px; cursor:pointer; }
+  .checklist input { margin-top:3px; width:17px; height:17px; }
+
+  /* ---------- feedback, nudges ---------- */
+  .fb { border-radius:14px; padding:13px 16px; margin-top:14px; line-height:1.55; font-weight:600; }
+  .fb p { margin-top:6px; }
+  .fb.good { background:var(--right-bg); border:2px solid #b7e4c0; }
+  .fb.bad { background:var(--wrong-bg); border:2px solid #f6c9b3; }
+  .fb.note { background:#f3efff; border:2px solid #ddd2ff; }
+  .nudge { background:#e8f7ff; border:2px solid #b6defa; border-radius:14px; padding:11px 14px; margin-top:14px; font-weight:700; line-height:1.5; animation:pop .3s ease; }
+  body.exam .nudge { border-radius:4px; }
+  @keyframes pop { from { transform:scale(.97); opacity:0; } to { transform:none; opacity:1; } }
+
+  /* ---------- review / results ---------- */
+  .center-box { max-width:820px; margin:18px auto 0; padding:0 16px; }
+  .rev-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); gap:8px; margin:14px 0; }
+  .rev { border:1px solid var(--exam-line); background:#fff; border-radius:6px; padding:10px 6px; cursor:pointer; font-weight:800; font-size:1.05rem; color:var(--exam-navy); }
+  .rev small { display:block; font-weight:600; font-size:.72rem; color:#667; margin-top:2px; }
+  .rev.todo { background:#fff4e5; border-color:#f0b860; }
+  .rev.flag { box-shadow:inset 0 -4px 0 #ffcd3c; }
+  .score-big { font-family:'Nunito',sans-serif; font-size:3rem; font-weight:900; line-height:1; }
+  .res-list { list-style:none; }
+  .res-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--line); }
+  .res-row:last-child { border-bottom:none; }
+  .res-mark { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; flex-shrink:0; }
+  .res-mark.ok { background:var(--right); } .res-mark.no { background:var(--wrong); } .res-mark.na { background:#9aa; }
+  .res-main { flex:1; min-width:180px; font-weight:700; font-size:.92rem; }
+  .res-main .muted { font-weight:600; font-size:.8rem; }
+  .tags { display:flex; flex-wrap:wrap; gap:5px; width:100%; padding-left:40px; }
+  .tagbtn { border:2px solid #e3dccf; background:#fff; border-radius:99px; padding:4px 10px; font-weight:700; font-size:.8rem; cursor:pointer; color:var(--text); }
+  .tagbtn.on { background:#fff3c4; border-color:#e9c84a; }
+  .linkbtn { border:none; background:none; color:#5b45b8; font-weight:800; cursor:pointer; text-decoration:underline; font-size:.85rem; }
+
+  /* ---------- calm ---------- */
+  .calm { max-width:640px; margin:0 auto; text-align:center; }
+  .calm h2 { font-size:1.6rem; font-weight:900; margin-bottom:8px; }
+  .calm p { font-weight:600; line-height:1.6; color:#555; margin-bottom:14px; }
+  .calm textarea { width:100%; min-height:140px; font-size:1.05rem; padding:12px; border-radius:14px; border:2px solid #d8cfc0; font-family:inherit; transition:opacity .5s, transform .5s; }
+  .calm textarea.toss { opacity:0; transform:scale(.3) rotate(-25deg) translateY(80px); }
+  .breath-wrap { height:250px; display:flex; align-items:center; justify-content:center; }
+  .breath { width:200px; height:200px; border-radius:50%; background:radial-gradient(circle at 40% 35%, #bdf3ee, var(--blue));
+            display:flex; align-items:center; justify-content:center; font-family:'Nunito',sans-serif; font-weight:900; font-size:1.25rem; color:#11423e;
+            animation:breathe 8s ease-in-out infinite; box-shadow:0 10px 40px rgba(78,205,196,.4); }
+  @keyframes breathe { 0%,100% { transform:scale(.62); } 50% { transform:scale(1); } }
+  .dots { margin-top:6px; font-size:1.3rem; letter-spacing:6px; color:var(--blue); }
+  .ready-list { text-align:left; display:inline-block; margin:6px 0 16px; }
+  .btnrow { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+
+  /* ---------- modal, toast, calc ---------- */
+  #overlay { position:fixed; inset:0; background:rgba(20,20,40,.45); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  #overlay.show { display:flex; }
+  .modal { background:#fff; border-radius:20px; padding:22px 24px; max-width:560px; width:100%; max-height:90vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  .modal.wide { max-width:980px; }
+  .modal h2 { font-size:1.3rem; font-weight:900; margin-bottom:8px; }
+  .modal p { line-height:1.55; font-weight:600; margin-bottom:10px; }
+  .size-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 14px; }
+  .size-row button { border:2px solid #e3dccf; background:#fff; border-radius:14px; padding:12px 6px; cursor:pointer; font-weight:800; font-family:'Nunito',sans-serif; }
+  .size-row button small { display:block; font-weight:600; color:var(--muted); }
+  .size-row button.on { border-color:var(--purple); background:#f6f2ff; }
+  .check-line { display:flex; gap:8px; align-items:center; font-weight:700; margin-bottom:12px; cursor:pointer; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#2d2d2d; color:#fff; font-weight:700;
+           padding:11px 18px; border-radius:12px; opacity:0; pointer-events:none; transition:all .25s; z-index:60; max-width:90vw; text-align:center; }
+  #toast.show { opacity:1; transform:translateX(-50%); }
+  .calc { position:fixed; right:16px; bottom:16px; width:220px; background:#fff; border:1px solid var(--exam-line); border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:10px; z-index:40; }
+  .calc-top { display:flex; justify-content:space-between; font-weight:800; font-size:.8rem; margin-bottom:6px; }
+  .calc-disp { background:#f3f5f9; border-radius:6px; padding:8px; text-align:right; font-size:1.3rem; font-weight:700; margin-bottom:8px; overflow:hidden; }
+  .calc-keys { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+  .calc-keys button { padding:9px 0; border:1px solid var(--exam-line); background:#fff; border-radius:6px; font-weight:800; cursor:pointer; }
+
+  /* ---------- parent ---------- */
+  .pgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
+  .stat-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .stat { flex:1; min-width:96px; background:#faf7f1; border-radius:14px; padding:10px 12px; }
+  .stat .v { font-family:'Nunito',sans-serif; font-weight:900; font-size:1.6rem; line-height:1.1; }
+  .stat .l { font-size:.75rem; font-weight:700; color:var(--muted); }
+  .insight { background:#f3efff; border-radius:12px; padding:10px 12px; font-weight:600; font-size:.9rem; line-height:1.5; margin-top:8px; }
+  table.t { width:100%; border-collapse:collapse; font-size:.88rem; }
+  table.t th { text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding:6px 4px; border-bottom:2px solid var(--line); }
+  table.t td { padding:6px 4px; border-bottom:1px solid var(--line); font-weight:600; vertical-align:middle; }
+  .meter { display:inline-block; width:70px; height:8px; border-radius:99px; background:#eee6d8; overflow:hidden; vertical-align:middle; margin-right:6px; }
+  .meter span { display:block; height:100%; background:var(--purple); }
+  .phase { border:2px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:8px; }
+  .phase.now { border-color:var(--purple); background:#f9f6ff; }
+  .phase b { font-family:'Nunito',sans-serif; }
+  .wsample { border:2px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .wsample pre { white-space:pre-wrap; font-family:inherit; font-size:.92rem; line-height:1.5; margin-top:6px; }
+  details summary { cursor:pointer; font-weight:800; }
+  .panel a { color:#5b45b8; font-weight:700; }
+
+  body.zoom .qpanel, body.zoom .passage { font-size:1.18em; }
+  body.zoom .prompt { font-size:1.3rem; }
+  @media (prefers-reduced-motion: reduce) { .breath { animation-duration:16s; } .mcard, .btn { transition:none; } }
+  @media (max-width:600px) { .hero h1 { font-size:1.7rem; } .qpanel, .passage { padding:16px; } }
+</style>
+<script>
+  // Content packs register themselves here. See content/README.md.
+  window.TDT = { packs: {}, registerPack(p) { this.packs[p.grade] = p; } };
+</script>
+<!-- One script tag per grade. To add a grade: write content/gradeN.js and add a line here. -->
+<script src="content/grade4.js"></script>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="overlay"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="engine">
+'use strict';
+
+/* ================= constants ================= */
+const DAY = 86400000;
+const RUSH = { math: 12, ela: 11 };         // i-Ready's "rushing" flags: avg seconds per item
+const STALL = { play: 90, gym: 90, test: 120, climb: 90 };
+const LONG_SECS = 180;
+const COL = { right: '#2f9e44', wrong: '#d9480f', pick: '#7c5fcf' };
+const SUBJECTS = { math: 'Math', ela: 'Reading & Writing' };
+const MODES = {
+  play:  { label: 'Practice', feedback: true },
+  gym:   { label: 'Format Gym', feedback: true },
+  test:  { label: 'Test Mode', exam: true },
+  climb: { label: 'The Climb', exam: true },
+};
+const PLAN = {
+  math: ['Read it twice', 'What is it asking?', 'Estimate', 'Solve on paper', 'Cross out', 'Check it'],
+  ela: ['Read the questions first', 'Read the passage', 'Find proof', 'Cross out', 'Check with proof'],
+};
+const TEST_SIZES = {
+  short:  { label: 'Short',  note: 'about 10 min', math: 8,  ela: [1, 2] },
+  medium: { label: 'Medium', note: 'about 20 min', math: 15, ela: [2, 3] },
+  long:   { label: 'Long',   note: 'about 35 min', math: 25, ela: [3, 6] },
+};
+const MISS_TAGS = [
+  ['rushed', '⚡ I rushed'], ['didnt-know', '🤔 Didn’t know how'], ['tool', '🖱️ Tool was confusing'],
+  ['misread', '👀 Misread it'], ['stuck', '🧊 Got stuck & guessed'],
+];
+const PRAISE = ['Nice work!', 'You got it!', 'Yes! 🎉', 'Great thinking!', 'Nailed it!', 'Correct — awesome!'];
+const TYPE_INFO = {
+  mc:         { name: 'Multiple Choice', icon: '🔘', tip: 'Pick ONE answer. The wrong answers are built from common mistakes — so even if your answer is there, check it! Use ✕ to cross out answers you know are wrong.' },
+  ms:         { name: 'Choose More Than One', icon: '☑️', tip: 'Read how many to pick (“Select TWO”). Decide true or false for each choice on its own.' },
+  short:      { name: 'Type the Answer', icon: '⌨️', tip: 'Type just the number — the unit is already there. For fractions, use the top and bottom boxes.' },
+  dropdown:   { name: 'Drop-Down Menus', icon: '🔽', tip: 'Open each menu and choose. Then read the whole sentence again to make sure it makes sense.' },
+  drag:       { name: 'Drag and Drop', icon: '✋', tip: 'Tap a tile, then tap the box where it goes (or drag it). Tap a placed tile to send it back. Not every tile has to be used!' },
+  numberline: { name: 'Number Line', icon: '📍', tip: 'Count the jumps between whole numbers first — that tells you the size of each jump. Then click to place your point.' },
+  clock:      { name: 'Clock', icon: '🕒', tip: 'Pick a hand, then click or drag on the clock. Set the minute hand first. Use ◀ ▶ to nudge.' },
+  bargraph:   { name: 'Bar Graph', icon: '📊', tip: 'Click in a bar’s column at the right height (or drag). Check the scale — does each line count by 1, 2, or 5?' },
+  lineplot:   { name: 'Line Plot', icon: '✖️', tip: 'Use + and − to stack one X for each data value. Cross off each value on scratch paper as you plot it.' },
+  angle:      { name: 'Draw an Angle', icon: '📐', tip: 'Drag the dot to swing the ray. Read the protractor starting from 0 on the bottom ray.' },
+  highlight:  { name: 'Click the Sentence', icon: '🖍️', tip: 'Click a sentence to choose it; click again to unchoose. Check how many you need.' },
+  multipart:  { name: 'Part A / Part B', icon: '🧩', tip: 'Answer Part A first. Part B usually asks for proof — it should match your Part A answer.' },
+  write:      { name: 'Short Write', icon: '✏️', tip: 'Plan for one minute: main idea + two details from the text. Write a full paragraph, then reread it.' },
+};
+const PHASES = [
+  { months: [7, 8, 9, 10, 11], name: 'Fall — find the gap & learn the formats',
+    todo: ['Practice + Format Gym: 15 minutes, 2–3 times a week', 'One short Test Mode every two weeks — compare with Practice accuracy below', 'Calm Start before every Test Mode and Climb'] },
+  { months: [0, 1], name: 'Winter — strategies & mixed review',
+    todo: ['Mistake Detective once a week', 'Medium Test Mode every other week', 'Keep Practice short and frequent — missed questions come back automatically'] },
+  { months: [2, 3], name: 'Spring — stamina & dress rehearsal',
+    todo: ['Long Test Mode weekly (the real test is untimed, ~46–50 questions per subject)', 'Take the official DPI practice test 1–2 times in Chrome', 'Final week: light practice only, Calm Start routine, good sleep'] },
+  { months: [4, 5, 6], name: 'Summer — light & fun',
+    todo: ['Casual math talk and reading — no test prep needed', 'An occasional Climb keeps the format familiar'] },
+];
+
+/* ================= helpers ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function fmt(s) {
+  return String(s ?? '')
+    .replace(/\[\[(\d+)\s+(\d+)\/(\d+)\]\]/g, '<span class="mixed">$1<span class="frac"><span>$2</span><span>$3</span></span></span>')
+    .replace(/\[\[(\d+)\/(\d+)\]\]/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+}
+function plain(s) {
+  return String(s ?? '')
+    .replace(/\[\[(\d+)\s+(\d+)\/(\d+)\]\]/g, '$1 and $2/$3').replace(/\[\[(\d+)\/(\d+)\]\]/g, '$1/$2')
+    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\{\d+\}/g, ' blank ').replace(/\s+/g, ' ').trim();
+}
+const fracText = s => /\//.test(String(s)) ? fmt('[[' + s + ']]') : esc(s);
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const sameSet = (a, b) => { const x = [...a].map(Number).sort((p, q) => p - q), y = [...b].map(Number).sort((p, q) => p - q); return x.length === y.length && x.every((v, i) => v === y[i]); };
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+const pad2 = n => String(n).padStart(2, '0');
+const wordCount = t => (String(t || '').trim().match(/\S+/g) || []).length;
+const pct = (n, d) => d ? Math.round(100 * n / d) : null;
+function parseNum(s) {
+  s = String(s ?? '').replace(/[,$]/g, '').trim().replace(/\s+/g, ' ');
+  let m;
+  if ((m = s.match(/^(\d+) (\d+)\/(\d+)$/))) return +m[1] + (+m[2]) / (+m[3]);
+  if ((m = s.match(/^(-?\d+)\/(\d+)$/))) return (+m[1]) / (+m[2]);
+  if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return parseFloat(s);
+  return NaN;
+}
+function svgPt(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function speak(text) {
+  try {
+    if (!window.speechSynthesis) return toast('Read-aloud isn’t available on this device.');
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.rate = 0.92; speechSynthesis.speak(u);
+  } catch (e) { /* ignore */ }
+}
+function hush() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+let toastT = null;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function modal(html, bind, wide) {
+  const ov = document.getElementById('overlay');
+  ov.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  ov.classList.add('show');
+  ov.onclick = e => { if (e.target === ov) closeModal(); };
+  if (bind) bind(ov.firstElementChild);
+}
+function closeModal() { const ov = document.getElementById('overlay'); ov.classList.remove('show'); ov.innerHTML = ''; }
+
+/* ================= storage ================= */
+const Store = {
+  KEY: 'testDayTrainer.v1',
+  d: null,
+  load() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { d = null; }
+    this.d = Object.assign({ grade: 4, subject: 'math', attempts: [], sessions: [], review: {}, writing: [], calmCount: 0 }, d || {});
+  },
+  save() {
+    if (this.d.attempts.length > 5000) this.d.attempts = this.d.attempts.slice(-5000);
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.d)); } catch (e) { /* storage blocked: keep going */ }
+  },
+};
+
+/* ================= content access ================= */
+const pack = () => TDT.packs[Store.d.grade] || TDT.packs[Object.keys(TDT.packs)[0]];
+const itemsFor = subj => pack()[subj].items;
+const passageById = id => pack().ela.passages.find(p => p.id === id);
+const calcAllowed = it => !!pack().calculator && it.calc !== false;
+function attemptCounts() { const c = {}; for (const a of Store.d.attempts) c[a.id] = (c[a.id] || 0) + 1; return c; }
+function interleave(items) {
+  const pool = items.slice(), out = [];
+  while (pool.length) {
+    const prev = out[out.length - 1];
+    let k = prev ? pool.findIndex(x => x.domain !== prev.domain) : 0;
+    if (k < 0) k = 0;
+    out.push(pool.splice(k, 1)[0]);
+  }
+  return out;
+}
+function leastSeen(list, counts) { return shuffle(list).sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0)); }
+function pickMath(n, useReview) {
+  const all = itemsFor('math'), counts = attemptCounts();
+  const due = useReview ? shuffle(all.filter(i => Store.d.review[i.id] && Store.d.review[i.id] <= Date.now())).slice(0, 3) : [];
+  const rest = leastSeen(all.filter(i => !due.includes(i)), counts).slice(0, Math.max(0, n - due.length));
+  return interleave(shuffle(due.concat(rest)));
+}
+function pickEla(nPassages, nLang) {
+  const e = pack().ela, counts = attemptCounts();
+  const usage = pid => e.items.filter(i => i.passage === pid).reduce((s, i) => s + (counts[i.id] || 0), 0);
+  const passages = shuffle(e.passages).sort((a, b) => usage(a.id) - usage(b.id)).slice(0, nPassages);
+  const out = [];
+  for (const p of passages) out.push(...e.items.filter(i => i.passage === p.id));
+  const lang = leastSeen(e.items.filter(i => !i.passage && i.type !== 'write'), counts).slice(0, nLang);
+  // Long tests end with one stand-alone writing prompt, like the Forward Exam's short write.
+  if (nLang > 3) { const w = leastSeen(e.items.filter(i => !i.passage && i.type === 'write'), counts)[0]; if (w) lang.push(w); }
+  return out.concat(lang);
+}
+
+/* ================= item types =================
+   Each type: render(item, el, resp, opts), answered(item, resp), grade(item, resp),
+   optional answerText(item) and whyWrong(item, resp). opts = { reveal, locked, onChange, mode }. */
+const Types = {};
+
+Types.mc = {
+  visual: true,
+  render(item, el, r, o) {
+    if (!r.order) r.order = shuffle(item.options.map((_, i) => i));
+    r.elim = r.elim || [];
+    const lock = o.reveal || o.locked;
+    const draw = () => {
+      el.innerHTML = '<div class="opts">' + r.order.map((oi, k) => {
+        const op = item.options[oi], c = ['opt'];
+        if (r.sel === oi) c.push('sel');
+        if (r.elim.includes(oi)) c.push('elim');
+        if (o.reveal) { if (op.ok) c.push('right'); else if (r.sel === oi) c.push('wrong'); }
+        const L = 'ABCDEF'[k];
+        return `<div class="${c.join(' ')}"><button class="opt-main" data-oi="${oi}" ${lock ? 'disabled' : ''}><span class="letter">${L}</span><span class="opt-t">${fmt(op.t)}</span></button>` +
+          (lock ? '' : `<button class="elim-btn" data-x="${oi}" title="Cross out this answer" aria-label="Cross out answer ${L}">✕</button>`) + '</div>';
+      }).join('') + '</div>';
+      if (lock) return;
+      el.querySelectorAll('.opt-main').forEach(b => b.onclick = () => { const oi = +b.dataset.oi; r.sel = oi; r.elim = r.elim.filter(x => x !== oi); o.onChange(); draw(); });
+      el.querySelectorAll('.elim-btn').forEach(b => b.onclick = () => {
+        const oi = +b.dataset.x;
+        r.elim = r.elim.includes(oi) ? r.elim.filter(x => x !== oi) : r.elim.concat(oi);
+        if (r.sel === oi) r.sel = null;
+        o.onChange(); draw();
+      });
+    };
+    draw();
+  },
+  answered: (item, r) => r.sel != null,
+  grade: (item, r) => !!(item.options[r.sel] && item.options[r.sel].ok),
+  whyWrong: (item, r) => (r.sel != null && !item.options[r.sel].ok) ? item.options[r.sel].why : null,
+  answerText: item => fmt(item.options.find(op => op.ok).t),
+};
+
+Types.ms = {
+  visual: true,
+  render(item, el, r, o) {
+    if (!r.order) r.order = shuffle(item.options.map((_, i) => i));
+    r.sel = r.sel || [];
+    const lock = o.reveal || o.locked;
+    const draw = () => {
+      el.innerHTML = '<div class="opts">' + r.order.map(oi => {
+        const op = item.options[oi], on = r.sel.includes(oi), c = ['opt', 'ms'];
+        if (on) c.push('sel');
+        if (o.reveal) { if (op.ok && on) c.push('right'); else if (on) c.push('wrong'); else if (op.ok) c.push('missed'); }
+        return `<div class="${c.join(' ')}"><button class="opt-main" data-oi="${oi}" ${lock ? 'disabled' : ''} aria-pressed="${on}"><span class="letter">${on ? '✓' : ''}</span><span class="opt-t">${fmt(op.t)}</span></button></div>`;
+      }).join('') + '</div>' + (item.pick ? `<div class="counter">Selected ${r.sel.length} of ${item.pick}</div>` : '');
+      if (lock) return;
+      el.querySelectorAll('.opt-main').forEach(b => b.onclick = () => {
+        const oi = +b.dataset.oi;
+        r.sel = r.sel.includes(oi) ? r.sel.filter(x => x !== oi) : r.sel.concat(oi);
+        o.onChange(); draw();
+      });
+    };
+    draw();
+  },
+  answered: (item, r) => !!(r.sel && r.sel.length),
+  grade: (item, r) => sameSet(r.sel || [], item.options.map((op, i) => op.ok ? i : -1).filter(i => i >= 0)),
+  answerText: item => item.options.filter(op => op.ok).map(op => fmt(op.t)).join(' and '),
+};
+
+Types.short = {
+  render(item, el, r, o) {
+    const dis = (o.reveal || o.locked) ? 'disabled' : '';
+    const state = o.reveal ? (Types.short.grade(item, r) ? 'right' : 'wrong') : '';
+    const unit = item.unit ? `<span class="unit">${esc(item.unit)}</span>` : '';
+    if (item.format === 'fraction') {
+      el.innerHTML = `<div class="short ${state}">` +
+        (item.mixed ? `<input class="in-w" data-f="w" inputmode="numeric" value="${esc(r.w || '')}" ${dis} aria-label="whole number">` : '') +
+        `<span class="fracin"><input data-f="n" inputmode="numeric" value="${esc(r.n || '')}" ${dis} aria-label="numerator"><span class="bar"></span>` +
+        `<input data-f="d" inputmode="numeric" value="${esc(r.d || '')}" ${dis} aria-label="denominator"></span>${unit}</div>`;
+    } else {
+      el.innerHTML = `<div class="short ${state}"><input data-f="v" inputmode="${item.format === 'text' ? 'text' : 'decimal'}" value="${esc(r.v || '')}" ${dis} autocomplete="off" aria-label="Your answer">${unit}</div>`;
+    }
+    el.querySelectorAll('input').forEach(inp => inp.oninput = () => { r[inp.dataset.f] = inp.value; o.onChange(); });
+  },
+  answered: (item, r) => item.format === 'fraction' ? !!(String(r.n || '').trim() && String(r.d || '').trim()) : !!String(r.v || '').trim(),
+  grade(item, r) {
+    if (item.format === 'fraction') {
+      const v = (String(r.w || '').trim() ? parseNum(r.w) : 0) + parseNum(r.n) / parseNum(r.d);
+      return item.answer.some(a => near(v, parseNum(a)));
+    }
+    if (item.format === 'text') return item.answer.some(a => a.trim().toLowerCase() === String(r.v || '').trim().toLowerCase());
+    if (item.format === 'decimal' && !/\./.test(r.v || '')) return false;
+    const v = parseNum(r.v);
+    return item.answer.some(a => near(v, parseNum(a)));
+  },
+  answerText: item => fracText(item.answer[0]) + (item.unit ? ' ' + esc(item.unit) : ''),
+};
+
+Types.dropdown = {
+  render(item, el, r, o) {
+    r.sel = r.sel || item.menus.map(() => null);
+    const dis = (o.reveal || o.locked) ? 'disabled' : '';
+    el.innerHTML = '<div class="ddtext">' + fmt(item.text).replace(/\{(\d+)\}/g, (_, k) => {
+      const m = item.menus[k], v = r.sel[k];
+      const state = o.reveal ? (v === m.answer ? 'right' : 'wrong') : '';
+      return `<select data-k="${k}" class="${state}" ${dis} aria-label="Choice ${+k + 1}"><option value="">Select…</option>` +
+        m.options.map((op, j) => `<option value="${j}" ${v === j ? 'selected' : ''}>${esc(op)}</option>`).join('') + '</select>';
+    }) + '</div>';
+    el.querySelectorAll('select').forEach(s => s.onchange = () => { r.sel[+s.dataset.k] = s.value === '' ? null : +s.value; o.onChange(); });
+  },
+  answered: (item, r) => !!(r.sel && item.menus.every((_, k) => r.sel[k] != null)),
+  grade: (item, r) => item.menus.every((m, k) => r.sel && r.sel[k] === m.answer),
+  answerText: item => fmt(item.text).replace(/\{(\d+)\}/g, (_, k) => `<b><u>${esc(item.menus[k].options[item.menus[k].answer])}</u></b>`),
+};
+
+Types.drag = {
+  render(item, el, r, o) {
+    r.place = r.place || {};
+    if (!r.bank) r.bank = shuffle(item.tokens.map((_, i) => i));
+    const cap = item.cap || Infinity, lock = o.reveal || o.locked;
+    let pick = null;
+    const tile = ti => {
+      const c = ['tile'], placed = r.place[ti] != null;
+      if (pick === ti) c.push('picked');
+      if (o.reveal) {
+        const ok = (item.tokens[ti].zone ?? -1) === (r.place[ti] ?? -1);
+        if (placed) c.push(ok ? 'right' : 'wrong'); else if (item.tokens[ti].zone != null) c.push('wrong');
+      }
+      return `<button class="${c.join(' ')}" data-t="${ti}" draggable="${!lock}" ${lock ? 'disabled' : ''}>${fmt(item.tokens[ti].t)}</button>`;
+    };
+    const draw = () => {
+      const zones = item.zones.map((z, zi) =>
+        (zi > 0 && item.joiner ? `<span class="joiner">${esc(item.joiner)}</span>` : '') +
+        `<div class="dz" data-z="${zi}"><div class="dz-label">${fmt(z)}</div><div class="dz-body">${r.bank.filter(ti => r.place[ti] === zi).map(tile).join('')}</div></div>`
+      ).join('');
+      const bank = r.bank.filter(ti => r.place[ti] == null);
+      const cls = item.layout === 'row' ? 'row' : (item.cap === 1 && item.tokens[0].t.length > 25 ? 'slots' : '');
+      el.innerHTML = `<div class="dd-zones ${cls}">${zones}</div>` +
+        `<div class="dz bank" data-z="-1"><div class="dz-label">${lock ? 'Tiles not used' : 'Tiles — tap one, then tap a box (or drag)'}</div>` +
+        `<div class="dz-body">${bank.map(tile).join('') || '<span class="muted small">No tiles here</span>'}</div></div>`;
+      if (lock) return;
+      const place = (ti, zi) => {
+        if (zi < 0) delete r.place[ti];
+        else {
+          const occ = Object.keys(r.place).filter(k => r.place[k] === zi && +k !== ti);
+          if (occ.length >= cap) delete r.place[occ[0]];
+          r.place[ti] = zi;
+        }
+        pick = null; o.onChange(); draw();
+      };
+      el.querySelectorAll('.tile').forEach(b => {
+        b.onclick = e => {
+          e.stopPropagation();
+          const ti = +b.dataset.t;
+          if (pick === ti) { pick = null; draw(); return; }
+          if (r.place[ti] != null) { if (pick != null) place(pick, r.place[ti]); else place(ti, -1); return; }
+          pick = ti; draw();
+        };
+        b.ondragstart = e => { e.dataTransfer.setData('text/plain', b.dataset.t); e.dataTransfer.effectAllowed = 'move'; };
+      });
+      el.querySelectorAll('.dz').forEach(z => {
+        const zi = +z.dataset.z;
+        z.onclick = () => { if (pick != null) place(pick, zi); };
+        z.ondragover = e => { e.preventDefault(); z.classList.add('over'); };
+        z.ondragleave = () => z.classList.remove('over');
+        z.ondrop = e => { e.preventDefault(); const ti = parseInt(e.dataTransfer.getData('text/plain'), 10); if (!isNaN(ti)) place(ti, zi); };
+      });
+    };
+    draw();
+  },
+  answered: (item, r) => Object.keys(r.place || {}).length > 0,
+  grade: (item, r) => item.tokens.every((t, ti) => (t.zone ?? -1) === ((r.place || {})[ti] ?? -1)),
+  answerText: item => item.zones.map((z, zi) => `<b>${fmt(z)}:</b> ${item.tokens.filter(t => t.zone === zi).map(t => fmt(t.t)).join(', ')}`).join('<br>'),
+};
+
+Types.numberline = {
+  render(item, el, r, o) {
+    const W = 640, H = 110, x0 = 50, x1 = 590, y = 50, n = item.ticks, step = (item.max - item.min) / n;
+    const X = k => x0 + (x1 - x0) * k / n;
+    const labels = new Map((item.labels || [[item.min, String(item.min)], [item.max, String(item.max)]]).map(([v, t]) => [Math.round((v - item.min) / step), t]));
+    const ans = Math.round((item.answer - item.min) / step), lock = o.reveal || o.locked;
+    el.innerHTML = `<div class="svgbox"><svg viewBox="0 0 ${W} ${H}" ${lock ? '' : 'tabindex="0"'} role="img" aria-label="Number line from ${item.min} to ${item.max}. Use arrow keys or click to place a point."></svg></div>`;
+    const svg = el.querySelector('svg');
+    const draw = () => {
+      let s = `<line x1="${x0 - 30}" y1="${y}" x2="${x1 + 30}" y2="${y}" class="nl-axis"/>` +
+        `<polygon points="${x0 - 38},${y} ${x0 - 26},${y - 7} ${x0 - 26},${y + 7}" fill="currentColor"/>` +
+        `<polygon points="${x1 + 38},${y} ${x1 + 26},${y - 7} ${x1 + 26},${y + 7}" fill="currentColor"/>`;
+      for (let k = 0; k <= n; k++) {
+        const tall = labels.has(k);
+        s += `<line x1="${X(k)}" x2="${X(k)}" y1="${y - (tall ? 15 : 9)}" y2="${y + (tall ? 15 : 9)}" class="nl-tick"/>`;
+        if (tall) s += `<text x="${X(k)}" y="${y + 40}" text-anchor="middle" class="svg-lbl">${esc(labels.get(k))}</text>`;
+      }
+      if (o.reveal && r.idx !== ans) s += `<circle cx="${X(ans)}" cy="${y}" r="13" class="pt-ans"/>`;
+      if (r.idx != null) s += `<circle cx="${X(r.idx)}" cy="${y}" r="10" class="pt ${o.reveal ? (r.idx === ans ? 'right' : 'wrong') : ''}"/>`;
+      s += `<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+      svg.innerHTML = s;
+    };
+    draw();
+    if (lock) return;
+    const set = k => { r.idx = Math.max(0, Math.min(n, k)); o.onChange(); draw(); };
+    svg.onpointerdown = e => { const p = svgPt(svg, e); set(Math.round((p.x - x0) / (x1 - x0) * n)); };
+    svg.onkeydown = e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); set((r.idx ?? -1) + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); set((r.idx ?? 1) - 1); }
+    };
+  },
+  answered: (item, r) => r.idx != null,
+  grade: (item, r) => r.idx != null && near(item.min + r.idx * (item.max - item.min) / item.ticks, item.answer),
+  answerText: item => fracText(item.answerLabel || item.answer),
+};
+
+Types.clock = {
+  render(item, el, r, o) {
+    if (r.h == null) { r.h = 12; r.m = 0; }
+    r.hand = r.hand || 'm';
+    const C = 120, lock = o.reveal || o.locked;
+    el.innerHTML = `<div class="clock-wrap"><div class="svgbox"><svg viewBox="0 0 240 240" role="img" aria-label="Clock face"></svg></div>` +
+      (lock ? '' : `<div class="clock-ctl"><div class="seg"><button data-hand="h">Hour hand (short)</button><button data-hand="m">Minute hand (long)</button></div>` +
+        `<div class="nudge-row"><button data-step="-1" aria-label="Move back">◀</button>nudge<button data-step="1" aria-label="Move forward">▶</button></div>` +
+        `<p class="muted small">Pick a hand, then click or drag on the clock.</p></div>`) + '</div>';
+    const svg = el.querySelector('svg');
+    const hand = (deg, len, w, cls, dash) => `<line x1="${C}" y1="${C}" x2="${C}" y2="${C - len}" stroke-width="${w}" stroke-linecap="round" class="${cls}" ${dash ? 'stroke-dasharray="6 5"' : ''} transform="rotate(${deg} ${C} ${C})"/>`;
+    const draw = () => {
+      let s = `<circle cx="${C}" cy="${C}" r="112" fill="#fff" stroke="#2d2d2d" stroke-width="5"/>`;
+      for (let i = 0; i < 60; i++) {
+        const big = i % 5 === 0, a = i * 6 * Math.PI / 180, r1 = big ? 96 : 101, r2 = 107;
+        s += `<line x1="${C + r1 * Math.sin(a)}" y1="${C - r1 * Math.cos(a)}" x2="${C + r2 * Math.sin(a)}" y2="${C - r2 * Math.cos(a)}" stroke="#2d2d2d" stroke-width="${big ? 3 : 1.2}"/>`;
+      }
+      for (let n = 1; n <= 12; n++) { const a = n * 30 * Math.PI / 180; s += `<text x="${C + 80 * Math.sin(a)}" y="${C - 80 * Math.cos(a) + 7}" text-anchor="middle" class="svg-lbl">${n}</text>`; }
+      if (o.reveal && !Types.clock.grade(item, r)) {
+        const A = item.answer;
+        s += `<g stroke="${COL.right}">${hand((A.h % 12) * 30 + A.m * 0.5, 55, 6, '', true)}${hand(A.m * 6, 86, 4, '', true)}</g>`;
+      }
+      const colH = r.hand === 'h' && !lock ? '#7c5fcf' : '#2d2d2d', colM = r.hand === 'm' && !lock ? '#7c5fcf' : '#2d2d2d';
+      s += `<g stroke="${colH}">${hand((r.h % 12) * 30 + r.m * 0.5, 55, 8, '')}</g><g stroke="${colM}">${hand(r.m * 6, 86, 5, '')}</g>`;
+      s += `<circle cx="${C}" cy="${C}" r="7" fill="#2d2d2d"/>`;
+      svg.innerHTML = s;
+      el.querySelectorAll('[data-hand]').forEach(b => b.classList.toggle('on', b.dataset.hand === r.hand));
+    };
+    draw();
+    if (lock) return;
+    const touch = () => { r.touched = true; o.onChange(); draw(); };
+    const setFrom = e => {
+      const p = svgPt(svg, e), ang = (Math.atan2(p.x - C, -(p.y - C)) * 180 / Math.PI + 360) % 360;
+      if (r.hand === 'm') r.m = Math.round(ang / 6) % 60;
+      else { let h = Math.round((ang - r.m * 0.5) / 30); h = ((h % 12) + 12) % 12; r.h = h === 0 ? 12 : h; }
+      touch();
+    };
+    let dragging = false;
+    svg.onpointerdown = e => { dragging = true; svg.setPointerCapture(e.pointerId); setFrom(e); };
+    svg.onpointermove = e => { if (dragging) setFrom(e); };
+    svg.onpointerup = svg.onpointercancel = () => { dragging = false; };
+    el.querySelectorAll('[data-hand]').forEach(b => b.onclick = () => { r.hand = b.dataset.hand; draw(); });
+    el.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+      const d = +b.dataset.step;
+      if (r.hand === 'm') {
+        const m = r.m + d;
+        if (m > 59) r.h = r.h % 12 + 1; if (m < 0) r.h = (r.h + 10) % 12 + 1;
+        r.m = (m + 60) % 60;
+      } else r.h = ((r.h - 1 + d + 12) % 12) + 1;
+      touch();
+    });
+  },
+  answered: (item, r) => !!r.touched,
+  grade: (item, r) => !!r.touched && (r.h % 12) === (item.answer.h % 12) && r.m === item.answer.m,
+  answerText: item => `${item.answer.h}:${pad2(item.answer.m)}`,
+};
+
+Types.bargraph = {
+  render(item, el, r, o) {
+    r.vals = r.vals || item.categories.map(() => 0);
+    const W = 560, H = 320, L = 70, T = 44, B = 262, R = 545, n = item.categories.length, slot = (R - L) / n, bw = slot * 0.56;
+    const Y = v => B - (B - T) * v / item.max, snap = item.snap || 1, lock = o.reveal || o.locked;
+    el.innerHTML = `<div class="svgbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar graph: ${esc(item.title || '')}"></svg></div>`;
+    const svg = el.querySelector('svg');
+    const draw = () => {
+      let s = `<text x="${(L + R) / 2}" y="24" text-anchor="middle" class="svg-lbl">${esc(item.title || '')}</text>`;
+      for (let v = 0; v <= item.max; v += item.step) s += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd" stroke-width="1.5"/><text x="${L - 10}" y="${Y(v) + 5}" text-anchor="end" class="svg-lbl sm">${v}</text>`;
+      s += `<text transform="translate(18 ${(T + B) / 2}) rotate(-90)" text-anchor="middle" class="svg-lbl sm">${esc(item.yLabel || '')}</text>`;
+      item.categories.forEach((c, i) => {
+        const cx = L + slot * i + slot / 2, v = r.vals[i];
+        let fill = '#A78BFA';
+        if (o.reveal) fill = v === item.answer[i] ? COL.right : COL.wrong;
+        if (v > 0) s += `<rect x="${cx - bw / 2}" y="${Y(v)}" width="${bw}" height="${B - Y(v)}" fill="${fill}" rx="3"/>`;
+        if (o.reveal && v !== item.answer[i]) s += `<rect x="${cx - bw / 2}" y="${Y(item.answer[i])}" width="${bw}" height="${B - Y(item.answer[i])}" fill="none" stroke="${COL.right}" stroke-width="3" stroke-dasharray="6 4"/>`;
+        s += `<text x="${cx}" y="${B + 26}" text-anchor="middle" class="svg-lbl sm">${esc(c)}</text>`;
+      });
+      s += `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#2d2d2d" stroke-width="3"/><line x1="${L}" x2="${L}" y1="${T - 6}" y2="${B}" stroke="#2d2d2d" stroke-width="3"/>`;
+      s += `<rect x="${L}" y="${T - 10}" width="${R - L}" height="${B - T + 14}" fill="transparent"/>`;
+      svg.innerHTML = s;
+    };
+    draw();
+    if (lock) return;
+    const setFrom = e => {
+      const p = svgPt(svg, e), i = Math.floor((p.x - L) / slot);
+      if (i < 0 || i >= n) return;
+      let v = Math.round((B - p.y) / (B - T) * item.max / snap) * snap;
+      r.vals[i] = Math.max(0, Math.min(item.max, v)); r.touched = true; o.onChange(); draw();
+    };
+    let dragging = false;
+    svg.onpointerdown = e => { dragging = true; svg.setPointerCapture(e.pointerId); setFrom(e); };
+    svg.onpointermove = e => { if (dragging) setFrom(e); };
+    svg.onpointerup = svg.onpointercancel = () => { dragging = false; };
+  },
+  answered: (item, r) => !!r.touched,
+  grade: (item, r) => !!r.vals && item.answer.every((v, i) => r.vals[i] === v),
+  answerText: item => item.categories.map((c, i) => `${esc(c)} ${item.answer[i]}`).join(', '),
+};
+
+Types.lineplot = {
+  render(item, el, r, o) {
+    r.counts = r.counts || item.values.map(() => 0);
+    const max = item.max || 6, lock = o.reveal || o.locked;
+    const draw = () => {
+      el.innerHTML = `<div class="lp"><div class="lp-cols">` + item.values.map((v, i) => {
+        const c = o.reveal ? (r.counts[i] === item.answer[i] ? 'right' : 'wrong') : '';
+        return `<div class="lp-col ${c}"><div class="lp-stack" style="height:${max * 25}px">${'<span class="lp-x">✕</span>'.repeat(r.counts[i])}</div></div>`;
+      }).join('') + `</div><div class="lp-under">` + item.values.map((v, i) =>
+        `<div><div class="lp-label">${fmt(v)}</div>${lock ? '' : `<div class="lp-btns"><button data-i="${i}" data-d="-1" aria-label="Remove an X">−</button><button data-i="${i}" data-d="1" aria-label="Add an X">+</button></div>`}</div>`
+      ).join('') + `</div></div>`;
+      if (lock) return;
+      el.querySelectorAll('.lp-btns button').forEach(b => b.onclick = () => {
+        const i = +b.dataset.i; r.counts[i] = Math.max(0, Math.min(max, r.counts[i] + (+b.dataset.d)));
+        o.onChange(); draw();
+      });
+    };
+    draw();
+  },
+  answered: (item, r) => !!r.counts && r.counts.some(c => c > 0),
+  grade: (item, r) => !!r.counts && item.answer.every((v, i) => r.counts[i] === v),
+  answerText: item => item.values.map((v, i) => `${fmt(v)}: ${item.answer[i]}`).join(' · '),
+};
+
+Types.angle = {
+  render(item, el, r, o) {
+    if (r.deg == null) r.deg = 20;
+    const W = 420, H = 235, vx = 210, vy = 205, RAY = 185, PR = 150, lock = o.reveal || o.locked;
+    el.innerHTML = `<div class="svgbox" style="max-width:480px"><svg viewBox="0 0 ${W} ${H}" ${lock ? '' : 'tabindex="0"'} role="img" aria-label="Angle tool with protractor. Drag the dot or use arrow keys."></svg></div>`;
+    const svg = el.querySelector('svg');
+    const pt = (deg, rad) => [vx + rad * Math.cos(deg * Math.PI / 180), vy - rad * Math.sin(deg * Math.PI / 180)];
+    const draw = () => {
+      let s = `<path d="M ${vx + PR} ${vy} A ${PR} ${PR} 0 0 0 ${vx - PR} ${vy}" fill="#f6f2ff" stroke="#c9b8ff" stroke-width="2"/>`;
+      for (let d = 0; d <= 180; d += 10) {
+        const [ax, ay] = pt(d, PR), [bx, by] = pt(d, PR - (d % 30 === 0 ? 14 : 8));
+        s += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#9d86e9" stroke-width="${d % 30 === 0 ? 2 : 1}"/>`;
+      }
+      s += `<line x1="${vx}" y1="${vy}" x2="${vx + RAY}" y2="${vy}" stroke="#2d2d2d" stroke-width="4" stroke-linecap="round"/>`;
+      if (o.reveal && !Types.angle.grade(item, r)) { const [cx, cy] = pt(item.answer, RAY); s += `<line x1="${vx}" y1="${vy}" x2="${cx}" y2="${cy}" stroke="${COL.right}" stroke-width="4" stroke-dasharray="8 6"/>`; }
+      const [ex, ey] = pt(r.deg, RAY), col = o.reveal ? (Types.angle.grade(item, r) ? COL.right : COL.wrong) : COL.pick;
+      s += `<line x1="${vx}" y1="${vy}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+      for (let d = 0; d <= 180; d += 30) { const [tx, ty] = pt(d, PR - 30); s += `<text x="${tx}" y="${ty + (d === 0 || d === 180 ? -8 : 5)}" text-anchor="middle" class="svg-lbl sm halo">${d}</text>`; }
+      s += `<circle cx="${vx}" cy="${vy}" r="6" fill="#2d2d2d"/>`;
+      if (!lock) s += `<circle cx="${ex}" cy="${ey}" r="13" fill="${col}" stroke="#fff" stroke-width="3" style="cursor:grab"/>`;
+      s += `<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+      svg.innerHTML = s;
+    };
+    draw();
+    if (lock) return;
+    const set = d => { r.deg = Math.max(0, Math.min(180, d)); r.touched = true; o.onChange(); draw(); };
+    const setFrom = e => {
+      const p = svgPt(svg, e); let a = Math.atan2(vy - p.y, p.x - vx) * 180 / Math.PI;
+      if (a < 0) a = a < -90 ? 180 : 0;
+      set(Math.round(a / 5) * 5);
+    };
+    let dragging = false;
+    svg.onpointerdown = e => { dragging = true; svg.setPointerCapture(e.pointerId); setFrom(e); };
+    svg.onpointermove = e => { if (dragging) setFrom(e); };
+    svg.onpointerup = svg.onpointercancel = () => { dragging = false; };
+    svg.onkeydown = e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); set(r.deg + 5); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); set(r.deg - 5); }
+    };
+  },
+  answered: (item, r) => !!r.touched,
+  grade: (item, r) => !!r.touched && Math.abs(r.deg - item.answer) <= (item.tol || 0),
+  answerText: item => `${item.answer}°`,
+};
+
+Types.highlight = {
+  visual: true,
+  render(item, el, r, o) {
+    r.sel = r.sel || [];
+    const lock = o.reveal || o.locked;
+    const draw = () => {
+      el.innerHTML = '<div class="hl-block">' + item.sentences.map((s, i) => {
+        const c = ['hl-s'];
+        if (r.sel.includes(i)) c.push('on');
+        if (o.reveal) { if (item.answer.includes(i)) c.push('right'); else if (r.sel.includes(i)) c.push('wrong'); }
+        return `<span class="${c.join(' ')}" data-i="${i}" ${lock ? '' : 'tabindex="0" role="button"'} aria-pressed="${r.sel.includes(i)}">${esc(s)}</span>`;
+      }).join(' ') + '</div>' + (item.pick ? `<div class="counter">Selected ${r.sel.length} of ${item.pick}</div>` : '');
+      if (lock) return;
+      el.querySelectorAll('.hl-s').forEach(sp => {
+        const toggle = () => { const i = +sp.dataset.i; r.sel = r.sel.includes(i) ? r.sel.filter(x => x !== i) : r.sel.concat(i); o.onChange(); draw(); };
+        sp.onclick = toggle;
+        sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+      });
+    };
+    draw();
+  },
+  answered: (item, r) => !!(r.sel && r.sel.length),
+  grade: (item, r) => sameSet(r.sel || [], item.answer),
+  answerText: item => item.answer.map(i => '“' + esc(item.sentences[i]) + '”').join('<br>'),
+};
+
+Types.multipart = {
+  render(item, el, r, o) {
+    r.parts = r.parts || item.parts.map(() => ({}));
+    el.innerHTML = item.parts.map((p, k) => `<div class="part"><div class="part-label">Part ${'ABCD'[k]}</div><div class="prompt sub">${fmt(p.prompt)}</div><div class="part-body"></div></div>`).join('');
+    el.querySelectorAll('.part-body').forEach((b, k) => Types[item.parts[k].type].render(item.parts[k], b, r.parts[k], o));
+  },
+  answered: (item, r) => item.parts.every((p, k) => Types[p.type].answered(p, (r.parts || [])[k] || {})),
+  grade: (item, r) => item.parts.every((p, k) => Types[p.type].grade(p, (r.parts || [])[k] || {})),
+  whyWrong(item, r) {
+    for (let k = 0; k < item.parts.length; k++) {
+      const p = item.parts[k], w = Types[p.type].whyWrong && Types[p.type].whyWrong(p, (r.parts || [])[k] || {});
+      if (w) return `Part ${'ABCD'[k]}: ${w}`;
+    }
+    return null;
+  },
+  answerText(item, r) {
+    return item.parts.map((p, k) => {
+      if (Types[p.type].visual || !Types[p.type].answerText) return '';
+      if (r && Types[p.type].grade(p, (r.parts || [])[k] || {})) return '';
+      return `Part ${'ABCD'[k]}: ${Types[p.type].answerText(p)}`;
+    }).filter(Boolean).join('<br>');
+  },
+};
+
+Types.write = {
+  render(item, el, r, o) {
+    r.text = r.text || ''; r.checks = r.checks || [];
+    const lock = o.reveal || o.locked, showList = o.mode !== 'test' && o.mode !== 'climb' || o.reveal;
+    el.innerHTML = `<textarea class="write" rows="8" ${lock ? 'disabled' : ''} placeholder="Type your paragraph here…" aria-label="Your writing">${esc(r.text)}</textarea>` +
+      `<div class="wc"><span class="wcn">${wordCount(r.text)}</span> words${item.minWords ? ` · aim for ${item.minWords} or more` : ''}</div>` +
+      (showList && item.checklist ? `<div class="small muted" style="font-weight:800;margin-bottom:6px">Check your writing:</div><ul class="checklist">${item.checklist.map((c, i) =>
+        `<li><label><input type="checkbox" data-i="${i}" ${r.checks.includes(i) ? 'checked' : ''}> ${esc(c)}</label></li>`).join('')}</ul>` : '');
+    const ta = el.querySelector('textarea');
+    ta.oninput = () => { r.text = ta.value; el.querySelector('.wcn').textContent = wordCount(r.text); o.onChange(); };
+    el.querySelectorAll('.checklist input').forEach(cb => cb.onchange = () => {
+      const i = +cb.dataset.i; r.checks = cb.checked ? r.checks.concat(i) : r.checks.filter(x => x !== i);
+    });
+  },
+  answered: (item, r) => wordCount(r.text) > 0,
+  grade: () => null,
+};
+
+const answered = (it, r) => Types[it.type].answered(it, r || {});
+const gradeItem = (it, r) => it.type === 'write' ? null : Types[it.type].grade(it, r || {});
+function answerTextFor(it, r) {
+  const T = Types[it.type];
+  if (!T.answerText) return '';
+  if (it.type === 'multipart') return T.answerText(it, r);
+  return T.answerText(it);
+}
+function speechFor(it) {
+  let t = plain(it.prompt);
+  const add = p => {
+    if (p.type === 'dropdown') t += '. ' + plain(p.text);
+    if (p.type === 'mc' || p.type === 'ms') t += '. ' + (p.options.map(op => plain(op.t)).join('. '));
+    if (p.type === 'highlight') t += '. ' + p.sentences.join(' ');
+  };
+  if (it.type === 'multipart') it.parts.forEach((p, k) => { t += `. Part ${'ABCD'[k]}. ` + plain(p.prompt); add(p); });
+  else add(it);
+  return t;
+}
+
+/* ================= app state ================= */
+let app = null;
+let S = null;          // current session
+let D = null;          // current detective game
+const Tools = { hl: false };
+let calcOpen = false;
+
+function clearTimers() { if (S && S.nudgeT) clearTimeout(S.nudgeT); }
+
+/* ================= home ================= */
+function renderHome() {
+  hush(); clearTimers(); closeCalc();
+  document.body.className = ''; window.scrollTo(0, 0);
+  const p = pack(), subj = Store.d.subject in SUBJECTS ? Store.d.subject : 'math';
+  const card = (act, ic, nm, ds, tint, accent) =>
+    `<button class="mcard" data-act="${act}" style="--tint:${tint};--accent:${accent}"><span class="ic">${ic}</span><span><span class="nm">${nm}</span><span class="ds" style="display:block">${ds}</span></span></button>`;
+  app.innerHTML = `
+    <a class="back" href="../index.html">← All resources</a>
+    <header class="hero">
+      <h1>🎯 Test Day Trainer</h1>
+      <p class="subtitle">Practice the test — the questions, the tools, and the calm. <span class="chip">Grade ${p.grade}</span></p>
+    </header>
+    <div class="tabs" role="tablist">${Object.entries(SUBJECTS).map(([k, v]) =>
+      `<button class="tab ${k === subj ? 'active' : ''}" data-subj="${k}" role="tab" aria-selected="${k === subj}">${k === 'math' ? '🔢' : '📖'} ${v}</button>`).join('')}</div>
+    <div class="cards">
+      ${card('calm', '🌬️', 'Calm Start', 'Two minutes to empty your worries and power up your brain.', '#e0f7f5', '#4ECDC4')}
+      ${card('play', '🎯', 'Practice', 'Mixed questions with hints and feedback. Missed ones come back later.', '#f3efff', '#A78BFA')}
+      ${card('gym', '🏋️', 'Format Gym', 'Learn every kind of test question: drag, click, graph, type, and more.', '#fff0e0', '#FF9F43')}
+      ${card('test', '📝', 'Test Mode', 'Feels like the real test. Flag questions, review, and finish strong.', '#e6f6e8', '#6BCB77')}
+      ${card('detective', '🔎', 'Mistake Detective', 'Wrong answers are built from mistakes. Can you figure out which one?', '#ffe8e8', '#FF6B6B')}
+      ${card('climb', '🧗', 'The Climb', 'Like i-Ready: questions get harder when you get them right. Hard means you’re climbing!', '#fff8d6', '#e2b500')}
+    </div>
+    <section class="panel">
+      <h2>My Test Plan — ${SUBJECTS[subj]}</h2>
+      <div class="steps">${PLAN[subj].map((s, i) => `<span class="step"><b>${i + 1}</b>${s}</span>`).join('')}</div>
+      <div class="cols2">
+        <div><h3>🧊 If I freeze or feel stuck</h3><ul>
+          <li>Take 3 slow breaths.</li><li>Reread just the question.</li>
+          <li>Cross out answers I know are wrong.</li><li>Make my best guess, flag it, and move on. I can come back!</li></ul></div>
+        <div><h3>⚡ If I feel like rushing</h3><ul>
+          <li>The test has no timer — there’s no prize for finishing first.</li><li>Read it twice before I answer.</li>
+          <li>Ask: does my answer make sense?</li><li>Hard questions are normal. They mean I’m doing well.</li></ul></div>
+      </div>
+    </section>
+    <footer class="home-foot"><button class="hold-btn" id="grownups">🔒 Grown-ups <small>(press &amp; hold)</small></button></footer>`;
+  app.querySelectorAll('[data-subj]').forEach(b => b.onclick = () => { Store.d.subject = b.dataset.subj; Store.save(); renderHome(); });
+  app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const act = b.dataset.act;
+    if (act === 'calm') renderCalm(renderHome);
+    if (act === 'play') startPlay(subj);
+    if (act === 'gym') renderGym(subj);
+    if (act === 'test') setupModal('test', subj);
+    if (act === 'climb') setupModal('climb', subj);
+    if (act === 'detective') startDetective(subj);
+  });
+  bindHold(document.getElementById('grownups'), 1200, renderParent);
+}
+
+function bindHold(btn, ms, fn) {
+  let t = null;
+  const stop = () => { clearTimeout(t); btn.classList.remove('holding'); };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.classList.add('holding'); t = setTimeout(() => { stop(); fn(); }, ms); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function setupModal(mode, subj) {
+  let size = 'short', calm = true;
+  const isTest = mode === 'test';
+  const html = () => `<h2>${isTest ? '📝 Test Mode' : '🧗 The Climb'} — ${SUBJECTS[subj]}</h2>
+    <p>${isTest
+      ? 'This works like the real test: no hints and no right/wrong until the end. You can go back, flag questions, and review before you submit. There’s no timer.'
+      : 'Like i-Ready: get one right and the next is harder; miss one and the next is easier. You can’t go back. If it starts feeling hard — that means you’re climbing high!'}</p>
+    ${isTest ? `<div class="size-row">${Object.entries(TEST_SIZES).map(([k, v]) => `<button data-size="${k}" class="${k === size ? 'on' : ''}">${v.label}<small>${v.note}</small></button>`).join('')}</div>` : ''}
+    <label class="check-line"><input type="checkbox" id="calm-first" ${calm ? 'checked' : ''}> Start with Calm Start (2 min)</label>
+    <p class="small muted">✏️ Get scratch paper and a pencil — the real test gives you some.</p>
+    <div class="btnrow"><button class="btn btn-ghost" id="m-cancel">Cancel</button><button class="btn btn-green" id="m-go">Start</button></div>`;
+  const bind = m => {
+    m.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { size = b.dataset.size; m.innerHTML = html(); bind(m); });
+    m.querySelector('#calm-first').onchange = e => { calm = e.target.checked; };
+    m.querySelector('#m-cancel').onclick = closeModal;
+    m.querySelector('#m-go').onclick = () => {
+      closeModal();
+      const go = () => isTest ? startTest(subj, size) : startClimb(subj);
+      calm ? renderCalm(go) : go();
+    };
+  };
+  modal(html(), bind);
+}
+
+/* ================= calm start ================= */
+function renderCalm(after) {
+  hush(); clearTimers(); document.body.className = ''; window.scrollTo(0, 0);
+  let timer = null;
+  const finish = () => { clearInterval(timer); Store.d.calmCount++; Store.save(); after(); };
+  const step1 = () => {
+    app.innerHTML = `<div class="calm panel">
+      <h2>🗑️ Worry Dump</h2>
+      <p>Tests can make anyone nervous — even grown-ups. Write down any worries you have, about the test or anything else.
+      <b>Nobody will read this.</b> When you press the button, it disappears for good.</p>
+      <textarea id="worry" placeholder="I’m worried that…" aria-label="Write your worries"></textarea>
+      <div class="btnrow"><button class="btn btn-ghost" id="skip">Skip</button><button class="btn btn-blue" id="toss">Toss it! 🗑️</button></div></div>`;
+    document.getElementById('skip').onclick = step2;
+    document.getElementById('toss').onclick = () => {
+      const ta = document.getElementById('worry'); ta.classList.add('toss');
+      setTimeout(() => { ta.value = ''; step2(); }, 550);
+    };
+  };
+  const step2 = () => {
+    app.innerHTML = `<div class="calm panel">
+      <h2>🌬️ Three Slow Breaths</h2>
+      <p>Breathe in while the circle grows. Breathe out while it shrinks.</p>
+      <div class="breath-wrap"><div class="breath" id="breath">Breathe in</div></div>
+      <div class="dots" id="dots">○○○</div>
+      <div class="btnrow"><button class="btn btn-ghost" id="skip">Skip</button></div></div>`;
+    let t = 0;
+    const b = document.getElementById('breath'), dots = document.getElementById('dots');
+    document.getElementById('skip').onclick = () => { clearInterval(timer); step3(); };
+    timer = setInterval(() => {
+      t++;
+      const phase = t % 8;
+      b.textContent = phase < 4 ? 'Breathe in' : 'Breathe out';
+      const done = Math.floor(t / 8);
+      dots.textContent = '●'.repeat(Math.min(done, 3)) + '○'.repeat(Math.max(0, 3 - done));
+      if (t >= 24) { clearInterval(timer); setTimeout(step3, 400); }
+    }, 1000);
+  };
+  const step3 = () => {
+    app.innerHTML = `<div class="calm panel">
+      <h2>⚡ Power Up</h2>
+      <p>That fluttery feeling in your tummy? That’s your brain <b>getting ready</b> — just like an athlete before a big game.
+      It means you care, and it gives you energy.</p>
+      <p style="font-size:1.25rem;color:var(--text)"><b>Say it out loud: “I’m ready.”</b></p>
+      <div class="ready-list"><label class="check-line"><input type="checkbox"> ✏️ Scratch paper and pencil ready</label>
+      <label class="check-line"><input type="checkbox"> 🤫 I’m in a quiet spot</label>
+      <label class="check-line"><input type="checkbox"> 🐢 I’ll take my time — there’s no timer</label></div>
+      <div class="btnrow"><button class="btn btn-green" id="go">Let’s go! →</button></div></div>`;
+    document.getElementById('go').onclick = finish;
+  };
+  step1();
+}
+
+/* ================= format gym ================= */
+function renderGym(subj) {
+  hush(); document.body.className = ''; window.scrollTo(0, 0);
+  const items = itemsFor(subj), types = [...new Set(items.map(i => i.type))];
+  app.innerHTML = `<a class="back" href="#" id="home">← Back</a>
+    <header class="hero"><h1>🏋️ Format Gym</h1><p class="subtitle">${SUBJECTS[subj]}: try each kind of question the test uses. The questions start easy so you can focus on the tools.</p></header>
+    <div class="cards">${types.map(t => {
+      const n = items.filter(i => i.type === t).length, info = TYPE_INFO[t];
+      return `<button class="mcard" data-type="${t}"><span class="ic">${info.icon}</span><span><span class="nm">${info.name}</span><span class="ds" style="display:block">${info.tip}</span><span class="ds" style="display:block;margin-top:6px;font-weight:800">${n} to try</span></span></button>`;
+    }).join('')}</div>`;
+  document.getElementById('home').onclick = e => { e.preventDefault(); renderHome(); };
+  app.querySelectorAll('[data-type]').forEach(b => b.onclick = () => {
+    const t = b.dataset.type;
+    const list = shuffle(items.filter(i => i.type === t)).sort((a, c) => a.level - c.level).slice(0, 3);
+    startSession('gym', subj, list, { gymType: t });
+  });
+}
+
+/* ================= sessions ================= */
+function startSession(mode, subj, items, extra) {
+  hush(); clearTimers(); Tools.hl = false;
+  S = Object.assign({ mode, subject: subj, items, i: 0, resp: [], time: [], flags: [], checked: [], results: [], rushOk: [], att: [], hl: {}, startedAt: Date.now() }, extra || {});
+  if (items.length) renderSession();
+}
+function startPlay(subj) {
+  const items = subj === 'math' ? pickMath(8, true) : pickEla(1, 2);
+  startSession('play', subj, items);
+}
+function startTest(subj, size) {
+  const z = TEST_SIZES[size];
+  const items = subj === 'math' ? interleave(shuffle(itemsFor('math'))).slice(0, z.math) : pickEla(z.ela[0], z.ela[1]);
+  startSession('test', subj, items, { size });
+}
+function startClimb(subj) {
+  startSession('climb', subj, [], { climb: { level: 2, path: [], N: subj === 'math' ? 12 : 10, used: new Set() } });
+  const first = climbPick();
+  if (!first) { toast('Not enough questions for a climb yet.'); return renderHome(); }
+  S.items.push(first); renderSession();
+}
+function climbPick() {
+  const pool = itemsFor(S.subject).filter(i => i.type !== 'write' && !S.climb.used.has(i.id));
+  for (const d of [0, -1, 1, -2, 2]) {
+    const c = pool.filter(i => i.level === S.climb.level + d);
+    if (c.length) { const it = c[Math.floor(Math.random() * c.length)]; S.climb.used.add(it.id); return it; }
+  }
+  return null;
+}
+
+function stamp() {
+  if (S.enteredAt && !S.checked[S.i]) S.time[S.i] = (S.time[S.i] || 0) + (Date.now() - S.enteredAt);
+  S.enteredAt = null;
+}
+const secsOn = i => ((S.time[i] || 0) + (i === S.i && S.enteredAt && !S.checked[i] ? Date.now() - S.enteredAt : 0)) / 1000;
+
+function renderPassage(ps, marks) {
+  if (!marks) marks = S.hl[ps.id] || (S.hl[ps.id] = {});
+  return `<h3>${esc(ps.title)}</h3><div class="pmeta">${esc(ps.genre)} · ${ps.poem ? 'Stanzas' : 'Paragraphs'} are numbered</div>` +
+    ps.paragraphs.map((para, pi) => {
+      const parts = ps.poem ? para.split('\n') : (para.match(/[^.!?]+[.!?]+["”’']*\s*|[^.!?]+$/g) || [para]);
+      return `<div class="para"><span class="pnum">${pi + 1}</span><p>${parts.map((s, si) =>
+        `<span class="sent ${marks[pi + '-' + si] ? 'hl' : ''}" data-k="${pi}-${si}">${esc(s)}</span>`).join(ps.poem ? '<br>' : '')}</p></div>`;
+    }).join('');
+}
+
+function renderSession() {
+  clearTimers();
+  const it = S.items[S.i], cfg = MODES[S.mode], r = S.resp[S.i] || (S.resp[S.i] = {});
+  const passage = it.passage ? passageById(it.passage) : null;
+  const total = S.mode === 'climb' ? S.climb.N : S.items.length;
+  const checked = !!S.checked[S.i];
+  document.body.className = cfg.exam ? 'exam' : '';
+  window.scrollTo(0, 0);
+  const info = TYPE_INFO[it.type];
+  app.innerHTML = `
+    <div class="sbar">
+      <button class="quit" id="quit" aria-label="Quit">✕ Quit</button>
+      <div class="sbar-mid">${cfg.label} · ${SUBJECTS[S.subject]} — Question ${S.i + 1} of ${total}
+        <div class="progress"><span style="width:${100 * (S.i + (checked ? 1 : 0)) / total}%"></span></div></div>
+      <div class="tools">
+        <button class="tool" id="t-tts" title="Read the question aloud">🔊 Read</button>
+        <button class="tool ${document.body.classList.contains('zoom') ? 'on' : ''}" id="t-zoom" title="Make text bigger">🔍 Zoom</button>
+        ${passage ? `<button class="tool ${Tools.hl ? 'on' : ''}" id="t-hl" title="Highlight sentences in the passage">🖍 Highlighter</button>` : ''}
+        ${calcAllowed(it) ? `<button class="tool" id="t-calc">🧮 Calculator</button>` : ''}
+        ${S.mode === 'test' ? `<button class="tool ${S.flags[S.i] ? 'on' : ''}" id="t-flag" title="Flag this question to come back to">⚑ ${S.flags[S.i] ? 'Flagged' : 'Flag'}</button>` : ''}
+      </div>
+    </div>
+    ${cfg.exam ? '' : `<div class="planstrip">${PLAN[S.subject].map((s, k) => `<span>${k + 1}. ${s}</span>`).join('')}</div>`}
+    ${S.mode === 'gym' ? `<div class="tipbox">${info.icon} <b>${info.name}:</b> ${info.tip}</div>` : ''}
+    <div class="stage ${passage ? 'split' : ''}">
+      ${passage ? `<section class="passage ${Tools.hl ? 'hl-on' : ''}" id="passage" aria-label="Reading passage">${renderPassage(passage)}</section>` : ''}
+      <section class="qpanel">
+        ${cfg.exam ? '' : `<div class="qtag">${info.icon} ${info.name}</div>`}
+        <div class="prompt">${fmt(it.prompt)}</div>
+        <div id="item-body"></div>
+        <div id="nudge"></div>
+        <div id="feedback"></div>
+      </section>
+    </div>
+    <div class="snav" id="snav"></div>`;
+  const reveal = checked && cfg.feedback;
+  Types[it.type].render(it, document.getElementById('item-body'), r, { reveal, locked: checked, mode: S.mode, onChange: () => { } });
+  if (reveal) document.getElementById('feedback').innerHTML = feedbackHTML(it, r, S.results[S.i]);
+  renderNav();
+  bindSessionTools(it, passage);
+  if (!checked) {
+    S.enteredAt = Date.now();
+    const wait = Math.max(5, STALL[S.mode] - secsOn(S.i)) * 1000;
+    S.nudgeT = setTimeout(showNudge, wait);
+  }
+}
+
+function bindSessionTools(it, passage) {
+  document.getElementById('quit').onclick = quitSession;
+  document.getElementById('t-tts').onclick = () => speak(speechFor(it));
+  document.getElementById('t-zoom').onclick = e => { document.body.classList.toggle('zoom'); e.currentTarget.classList.toggle('on'); };
+  const flag = document.getElementById('t-flag');
+  if (flag) flag.onclick = () => { S.flags[S.i] = !S.flags[S.i]; flag.classList.toggle('on', S.flags[S.i]); flag.textContent = S.flags[S.i] ? '⚑ Flagged' : '⚑ Flag'; };
+  const calc = document.getElementById('t-calc');
+  if (calc) calc.onclick = toggleCalc;
+  if (passage) {
+    const hl = document.getElementById('t-hl'), pEl = document.getElementById('passage');
+    hl.onclick = () => { Tools.hl = !Tools.hl; hl.classList.toggle('on', Tools.hl); pEl.classList.toggle('hl-on', Tools.hl); if (Tools.hl) toast('Highlighter on: tap sentences in the passage.'); };
+    pEl.onclick = e => {
+      const sp = e.target.closest('.sent');
+      if (!sp || !Tools.hl) return;
+      const marks = S.hl[passage.id];
+      marks[sp.dataset.k] = !marks[sp.dataset.k];
+      sp.classList.toggle('hl', marks[sp.dataset.k]);
+    };
+  }
+}
+
+function renderNav() {
+  const nav = document.getElementById('snav'), last = S.i + 1 >= S.items.length, it = S.items[S.i];
+  if (S.mode === 'play' || S.mode === 'gym') {
+    nav.innerHTML = !S.checked[S.i]
+      ? `${it.hint ? '<button class="btn btn-ghost" id="b-hint">💡 Hint</button>' : ''}<button class="btn btn-purple" id="b-check">Check ✓</button>`
+      : `<button class="btn btn-green" id="b-next">${last ? 'Finish 🎉' : 'Next →'}</button>`;
+    const hint = document.getElementById('b-hint');
+    if (hint) hint.onclick = () => { S.hinted = S.hinted || {}; S.hinted[S.i] = true; document.getElementById('nudge').innerHTML = `<div class="nudge">💡 ${fmt(it.hint)}</div>`; };
+    const chk = document.getElementById('b-check');
+    if (chk) chk.onclick = checkAnswer;
+    const nx = document.getElementById('b-next');
+    if (nx) nx.onclick = () => { if (last) finishPlay(); else { S.i++; renderSession(); } };
+  } else if (S.mode === 'test') {
+    nav.innerHTML = `<button class="xbtn" id="b-back" ${S.i === 0 ? 'disabled' : ''}>◀ Back</button>
+      <button class="xbtn" id="b-review">Review</button>
+      <button class="xbtn primary" id="b-next">${last ? 'Review &amp; Submit ▶' : 'Next ▶'}</button>`;
+    document.getElementById('b-back').onclick = () => { stamp(); S.i--; renderSession(); };
+    document.getElementById('b-review').onclick = renderReview;
+    document.getElementById('b-next').onclick = () => { if (last) renderReview(); else { stamp(); S.i++; renderSession(); } };
+  } else {
+    nav.innerHTML = `<button class="xbtn primary" id="b-next">Next ▶</button>`;
+    document.getElementById('b-next').onclick = climbNext;
+  }
+}
+
+function showNudge() {
+  if (!S || S.checked[S.i]) return;
+  const el = document.getElementById('nudge');
+  if (!el) return;
+  const msg = {
+    play: '🧊 Stuck? That’s OK. Try one: reread the question · cross out an answer you know is wrong · make your best guess and press Check.',
+    gym: '🧊 Stuck? Reread the tip at the top, or press 💡 Hint.',
+    test: '⏳ You’ve been on this one a while. It’s OK to ⚑ flag it, pick your best guess, and come back later.',
+    climb: '🧗 Not sure? Make your best guess. The Climb is <b>supposed</b> to get tricky — that means you’re doing well.',
+  }[S.mode];
+  el.innerHTML = `<div class="nudge">${msg}</div>`;
+}
+
+function quitSession() {
+  const anyDone = S.checked.some(Boolean);
+  if (S.mode === 'play' || S.mode === 'gym') { if (anyDone) recordSession(); return renderHome(); }
+  modal(`<h2>Quit?</h2><p>Your answers in this ${MODES[S.mode].label} won’t be saved.</p>
+    <div class="btnrow"><button class="btn btn-ghost" id="q-no">Keep going</button><button class="btn btn-red" id="q-yes">Quit</button></div>`, m => {
+    m.querySelector('#q-no').onclick = closeModal;
+    m.querySelector('#q-yes').onclick = () => { closeModal(); renderHome(); };
+  });
+}
+
+function checkAnswer() {
+  const it = S.items[S.i], r = S.resp[S.i];
+  if (!answered(it, r)) return toast('Answer first — even a smart guess is fine!');
+  if (!S.rushOk[S.i] && it.type !== 'write' && secsOn(S.i) < RUSH[S.subject]) {
+    S.rushOk[S.i] = true;
+    return modal(`<h2>⚡ That was quick!</h2><p>Speedy answers are where sneaky mistakes hide. Want to read it one more time before you check?</p>
+      <div class="btnrow"><button class="btn btn-blue" id="r-look">Let me double-check</button><button class="btn btn-ghost" id="r-go">I’m sure — check it</button></div>`, m => {
+      m.querySelector('#r-look').onclick = closeModal;
+      m.querySelector('#r-go').onclick = () => { closeModal(); checkAnswer(); };
+    });
+  }
+  stamp();
+  const ok = gradeItem(it, r);
+  S.checked[S.i] = true; S.results[S.i] = ok;
+  record(it, S.i, ok);
+  Store.save();
+  renderSession();
+}
+
+function feedbackHTML(it, r, ok) {
+  if (ok === null) return `<div class="fb note"><b>✏️ Saved for your grown-up to read.</b><p>Use the checklist to check your own writing. On the real test, a scorer gives 0–3 points for a paragraph like this.</p></div>`;
+  const ex = it.explain ? `<p>${fmt(it.explain)}</p>` : '';
+  if (ok) return `<div class="fb good"><b>${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</b>${ex}</div>`;
+  const why = Types[it.type].whyWrong ? Types[it.type].whyWrong(it, r) : null;
+  const ans = Types[it.type].visual ? '' : answerTextFor(it, r);
+  return `<div class="fb bad"><b>Not this time — that’s how brains learn.</b>
+    ${why ? `<p>🔎 <b>What probably happened:</b> ${fmt(why)}</p>` : ''}
+    ${ans ? `<p><b>Correct answer:</b> ${ans}</p>` : ''}${ex}
+    ${S.mode === 'play' ? '<p class="small muted">This one will come back in a couple of days.</p>' : ''}</div>`;
+}
+
+function record(it, i, ok) {
+  const a = { t: Date.now(), id: it.id, s: S.subject, m: S.mode, ok, ms: Math.round(S.time[i] || 0), ty: it.type, d: it.domain, g: pack().grade, lv: it.level };
+  const r = S.resp[i] || {};
+  if (r.skipped) a.skip = true;
+  if (S.hinted && S.hinted[i]) a.hint = true;
+  Store.d.attempts.push(a); S.att[i] = a;
+  if (it.type === 'write' && wordCount(r.text)) Store.d.writing.push({ t: a.t, id: it.id, g: a.g, prompt: plain(it.prompt), text: r.text, checks: (r.checks || []).length, score: null });
+  if (ok === false && S.mode !== 'climb') Store.d.review[it.id] = Date.now() + 2 * DAY;
+  if (ok === true && Store.d.review[it.id] && Store.d.review[it.id] <= Date.now()) delete Store.d.review[it.id];
+}
+function recordSession() {
+  const sc = S.results.filter(x => x === true || x === false);
+  Store.d.sessions.push({ t: S.startedAt, s: S.subject, m: S.mode, n: sc.length, right: sc.filter(Boolean).length, ms: Date.now() - S.startedAt, g: pack().grade, peak: S.climb ? Math.max(...S.climb.path) : undefined, size: S.size });
+  Store.save();
+}
+function finishPlay() { S.done = true; recordSession(); renderResults(); }
+
+function climbNext() {
+  const it = S.items[S.i], r = S.resp[S.i];
+  if (!answered(it, r)) return toast('Choose an answer — a smart guess is OK!');
+  stamp();
+  const ok = gradeItem(it, r);
+  S.results[S.i] = ok;
+  record(it, S.i, ok);
+  S.climb.path.push(it.level);
+  S.climb.level = Math.max(1, Math.min(3, S.climb.level + (ok ? 1 : -1)));
+  Store.save();
+  const nx = S.i + 1 < S.climb.N ? climbPick() : null;
+  if (!nx) { S.done = true; recordSession(); return renderResults(); }
+  S.items.push(nx); S.i++; renderSession();
+}
+
+function renderReview() {
+  stamp(); clearTimers(); hush();
+  document.body.className = 'exam'; window.scrollTo(0, 0);
+  const todo = S.items.filter((it, i) => !answered(it, S.resp[i])).length;
+  app.innerHTML = `<div class="sbar"><div class="sbar-mid">Review Your Answers — ${SUBJECTS[S.subject]}</div></div>
+    <div class="center-box"><div class="qpanel">
+      <p style="font-weight:700;line-height:1.6">Click a number to go back to that question. Orange = not answered. A yellow line = flagged ⚑.</p>
+      <div class="rev-grid">${S.items.map((it, i) => {
+        const done = answered(it, S.resp[i]);
+        return `<button class="rev ${done ? '' : 'todo'} ${S.flags[i] ? 'flag' : ''}" data-i="${i}">${i + 1}${S.flags[i] ? ' ⚑' : ''}<small>${done ? 'Answered' : 'Not answered'}</small></button>`;
+      }).join('')}</div>
+      <p class="small muted">${todo ? `${todo} question${todo > 1 ? 's' : ''} not answered yet. A best guess is always better than a blank!` : 'Every question has an answer. Look over any flagged ones, then submit.'}</p>
+    </div>
+    <div class="snav"><button class="xbtn" id="rv-back">◀ Back to questions</button><button class="xbtn primary" id="rv-submit">Submit Test ✓</button></div></div>`;
+  app.querySelectorAll('.rev').forEach(b => b.onclick = () => { S.i = +b.dataset.i; renderSession(); });
+  document.getElementById('rv-back').onclick = () => renderSession();
+  document.getElementById('rv-submit').onclick = () => {
+    if (!todo) return submitTest();
+    modal(`<h2>Submit with ${todo} blank?</h2><p>A blank is always wrong, but a best guess might be right. Want to go back and guess?</p>
+      <div class="btnrow"><button class="btn btn-blue" id="s-back">Go back</button><button class="btn btn-ghost" id="s-go">Submit anyway</button></div>`, m => {
+      m.querySelector('#s-back').onclick = () => { closeModal(); const k = S.items.findIndex((it, i) => !answered(it, S.resp[i])); S.i = k; renderSession(); };
+      m.querySelector('#s-go').onclick = () => { closeModal(); submitTest(); };
+    });
+  };
+}
+
+function submitTest() {
+  S.items.forEach((it, i) => {
+    const r = S.resp[i] || (S.resp[i] = {}), done = answered(it, r);
+    if (!done) r.skipped = true;
+    S.results[i] = done ? gradeItem(it, r) : (it.type === 'write' ? null : false);
+    record(it, i, S.results[i]);
+  });
+  S.done = true; recordSession(); renderResults();
+}
+
+/* ================= results ================= */
+function renderResults() {
+  hush(); clearTimers(); closeCalc();
+  document.body.className = ''; window.scrollTo(0, 0);
+  const rows = S.items.map((it, i) => ({ it, i, ok: S.results[i] }));
+  const scored = rows.filter(x => x.ok === true || x.ok === false), right = scored.filter(x => x.ok).length;
+  const timed = rows.filter(x => x.it.type !== 'write' && !(S.resp[x.i] && S.resp[x.i].skipped));
+  const rushed = timed.filter(x => secsOn(x.i) < RUSH[S.subject]).length;
+  const long = timed.filter(x => secsOn(x.i) > LONG_SECS).length;
+  const mins = Math.max(1, Math.round((Date.now() - S.startedAt) / 60000));
+  const tagging = S.mode === 'test' || S.mode === 'climb';
+  let pace = '';
+  if (S.mode !== 'gym') {
+    if (rushed >= 3) pace = `⚡ <b>${rushed} answers were super quick</b> (under ${RUSH[S.subject]} seconds). Next time, try “read it twice” before answering.`;
+    else if (long >= 2) pace = `🧊 <b>${long} questions took over 3 minutes.</b> When you’re stuck, it’s OK to guess, flag it, and come back.`;
+    else pace = '🐢 Nice pacing — you took your time without getting stuck.';
+  }
+  let climbHtml = '';
+  if (S.mode === 'climb') {
+    const path = S.climb.path, peak = Math.max(...path);
+    const w = 300, h = 90, pts = path.map((lv, k) => `${10 + k * (w - 20) / Math.max(1, path.length - 1)},${h - 12 - (lv - 1) * 30}`).join(' ');
+    climbHtml = `<div style="text-align:center;margin:10px 0"><svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:360px">
+      ${[1, 2, 3].map(lv => `<line x1="0" x2="${w}" y1="${h - 12 - (lv - 1) * 30}" y2="${h - 12 - (lv - 1) * 30}" stroke="#eee"/>`).join('')}
+      <polyline points="${pts}" fill="none" stroke="#e2b500" stroke-width="4" stroke-linejoin="round"/></svg>
+      <p style="font-weight:800">You climbed to <b>Level ${peak} of 3</b>. ${peak === 3 ? 'That’s the top level — the hardest questions! Missing some up there is exactly how the climb works.' : 'Every climb finds your edge. That’s where learning happens!'}</p></div>`;
+  }
+  app.innerHTML = `<div class="center-box" style="padding:0">
+    <div class="panel" style="text-align:center">
+      <h2>${MODES[S.mode].label} complete · ${SUBJECTS[S.subject]}</h2>
+      <div class="score-big">${right} / ${scored.length}</div>
+      <p class="muted" style="font-weight:700;margin-top:6px">${mins} minute${mins > 1 ? 's' : ''}${rows.length > scored.length ? ' · writing saved for your grown-up' : ''}</p>
+      ${climbHtml}
+      ${pace ? `<p style="margin-top:12px;font-weight:600;line-height:1.5">${pace}</p>` : ''}
+    </div>
+    <div class="panel">
+      <h2>Question by question</h2>
+      ${tagging && scored.some(x => !x.ok) ? '<p class="small" style="font-weight:700;margin-bottom:6px">For each miss, tap what happened. Be honest — it helps you and your grown-up know what to practice!</p>' : ''}
+      <ul class="res-list">${rows.map(({ it, i, ok }) => {
+        const mark = ok === true ? '<span class="res-mark ok">✓</span>' : ok === false ? '<span class="res-mark no">✗</span>' : '<span class="res-mark na">✎</span>';
+        const tag = S.att[i] && S.att[i].tag;
+        return `<li class="res-row">${mark}<div class="res-main">${i + 1}. ${TYPE_INFO[it.type].icon} ${TYPE_INFO[it.type].name} <span class="muted">· ${Math.round(secsOn(i))} sec${S.resp[i] && S.resp[i].skipped ? ' · left blank' : ''}</span></div>
+          <button class="linkbtn" data-see="${i}">See it</button>
+          ${tagging && ok === false ? `<div class="tags">${MISS_TAGS.map(([k, l]) => `<button class="tagbtn ${tag === k ? 'on' : ''}" data-i="${i}" data-tag="${k}">${l}</button>`).join('')}</div>` : ''}</li>`;
+      }).join('')}</ul>
+    </div>
+    <div class="btnrow"><button class="btn btn-ghost" id="r-home">Home</button><button class="btn btn-purple" id="r-again">Go again</button></div></div>`;
+  app.querySelectorAll('.tagbtn').forEach(b => b.onclick = () => {
+    const a = S.att[+b.dataset.i]; if (!a) return;
+    a.tag = a.tag === b.dataset.tag ? undefined : b.dataset.tag; Store.save();
+    b.parentNode.querySelectorAll('.tagbtn').forEach(x => x.classList.toggle('on', x.dataset.tag === a.tag));
+  });
+  app.querySelectorAll('[data-see]').forEach(b => b.onclick = () => showItemModal(+b.dataset.see));
+  document.getElementById('r-home').onclick = renderHome;
+  document.getElementById('r-again').onclick = () => {
+    const subj = S.subject;
+    if (S.mode === 'play') startPlay(subj);
+    else if (S.mode === 'test') startTest(subj, S.size);
+    else if (S.mode === 'climb') startClimb(subj);
+    else renderGym(subj);
+  };
+}
+
+function showItemModal(i) {
+  const it = S.items[i], r = S.resp[i] || {}, ok = S.results[i];
+  const ps = it.passage ? passageById(it.passage) : null;
+  modal(`${ps ? `<details style="margin-bottom:10px"><summary>📄 Show the passage: ${esc(ps.title)}</summary><div class="passage" style="max-height:40vh;margin-top:8px">${renderPassage(ps, {})}</div></details>` : ''}
+    <div class="prompt">${fmt(it.prompt)}</div><div id="m-body"></div><div id="m-fb"></div>
+    <div class="btnrow"><button class="btn btn-purple" id="m-close">Close</button></div>`, m => {
+    Types[it.type].render(it, m.querySelector('#m-body'), r, { reveal: true, locked: true, mode: 'review', onChange: () => { } });
+    m.querySelector('#m-fb').innerHTML = feedbackHTML(it, r, ok);
+    m.querySelector('#m-close').onclick = closeModal;
+  }, true);
+}
+
+/* ================= mistake detective ================= */
+function startDetective(subj) {
+  const pool = itemsFor(subj).filter(i => i.type === 'mc' && i.options.filter(op => !op.ok && op.why).length >= 2);
+  if (!pool.length) return toast('No detective cases for this subject yet.');
+  const rounds = shuffle(pool).slice(0, 6).map(it => {
+    const wrong = it.options.map((op, i) => i).filter(i => !it.options[i].ok && it.options[i].why);
+    return { it, sam: wrong[Math.floor(Math.random() * wrong.length)], choices: shuffle(wrong), order: shuffle(it.options.map((_, i) => i)) };
+  });
+  D = { subj, rounds, i: 0, score: 0, picked: null };
+  renderDetective();
+}
+function renderDetective() {
+  hush(); document.body.className = ''; window.scrollTo(0, 0);
+  if (D.i >= D.rounds.length) {
+    app.innerHTML = `<div class="center-box"><div class="panel" style="text-align:center"><h2>Case closed! 🔎</h2>
+      <div class="score-big">${D.score} / ${D.rounds.length}</div>
+      <p style="margin-top:10px;font-weight:600;line-height:1.6">Real test questions have wrong answers made from these exact mistakes. Now that you know the tricks, you can catch them in your own work!</p>
+      <div class="btnrow"><button class="btn btn-ghost" id="d-home">Home</button><button class="btn btn-red" id="d-again">New cases</button></div></div></div>`;
+    document.getElementById('d-home').onclick = renderHome;
+    document.getElementById('d-again').onclick = () => startDetective(D.subj);
+    return;
+  }
+  const R = D.rounds[D.i], it = R.it, ps = it.passage ? passageById(it.passage) : null, done = D.picked != null;
+  const samT = it.options[R.sam].t;
+  app.innerHTML = `
+    <div class="sbar"><button class="quit" id="quit">✕ Quit</button><div class="sbar-mid">🔎 Mistake Detective — Case ${D.i + 1} of ${D.rounds.length}
+      <div class="progress"><span style="width:${100 * (D.i + (done ? 1 : 0)) / D.rounds.length}%"></span></div></div>
+      <div class="tools"><button class="tool" id="t-tts">🔊 Read</button></div></div>
+    <div class="stage ${ps ? 'split' : ''}">
+      ${ps ? `<section class="passage">${renderPassage(ps, {})}</section>` : ''}
+      <section class="qpanel">
+        <div class="prompt">${fmt(it.prompt)}</div>
+        <div class="opts">${R.order.map((oi, k) => {
+          const op = it.options[oi], c = ['opt'];
+          if (oi === R.sam) c.push('sel');
+          if (done && op.ok) c.push('right');
+          return `<div class="${c.join(' ')}"><div class="opt-main"><span class="letter">${'ABCD'[k]}</span><span class="opt-t">${fmt(op.t)}</span>${oi === R.sam ? '<span class="chip" style="margin-left:auto">Sam’s answer 🙋</span>' : ''}</div></div>`;
+        }).join('')}</div>
+        <div class="tipbox" style="margin-top:16px">Sam picked <b>${fmt(samT)}</b>. What mistake did Sam most likely make?</div>
+        <div class="opts">${R.choices.map(ci => {
+          const c = ['opt'];
+          if (done && ci === R.sam) c.push('right'); else if (done && ci === D.picked) c.push('wrong');
+          return `<div class="${c.join(' ')}"><button class="opt-main" data-ci="${ci}" ${done ? 'disabled' : ''}>${fmt(it.options[ci].why)}</button></div>`;
+        }).join('')}</div>
+        ${done ? `<div class="fb ${D.picked === R.sam ? 'good' : 'bad'}"><b>${D.picked === R.sam ? 'Case solved! 🕵️' : 'Not quite — look at Sam’s answer again.'}</b>
+          <p>The correct answer is <b>${fmt(it.options.find(op => op.ok).t)}</b>.</p>${it.explain ? `<p>${fmt(it.explain)}</p>` : ''}</div>` : ''}
+      </section>
+    </div>
+    <div class="snav">${done ? `<button class="btn btn-green" id="d-next">${D.i + 1 < D.rounds.length ? 'Next case →' : 'Finish'}</button>` : ''}</div>`;
+  document.getElementById('quit').onclick = renderHome;
+  document.getElementById('t-tts').onclick = () => speak(plain(it.prompt) + '. Sam picked ' + plain(samT) + '. What mistake did Sam make? ' + R.choices.map(ci => plain(it.options[ci].why)).join('. '));
+  app.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => {
+    D.picked = +b.dataset.ci;
+    if (D.picked === R.sam) D.score++;
+    Store.d.attempts.push({ t: Date.now(), id: it.id, s: D.subj, m: 'detective', ok: D.picked === R.sam, ms: 0, ty: 'detective', d: it.domain, g: pack().grade });
+    Store.save(); renderDetective();
+  });
+  const nx = document.getElementById('d-next');
+  if (nx) nx.onclick = () => { D.i++; D.picked = null; renderDetective(); };
+}
+
+/* ================= calculator (grades 6+) ================= */
+function toggleCalc() { calcOpen ? closeCalc() : openCalc(); }
+function closeCalc() { const c = document.getElementById('calc'); if (c) c.remove(); calcOpen = false; }
+function openCalc() {
+  calcOpen = true;
+  let cur = '0', acc = null, op = null, fresh = true;
+  const el = document.createElement('div'); el.className = 'calc'; el.id = 'calc';
+  el.innerHTML = `<div class="calc-top">Calculator <button class="linkbtn" id="c-x">close</button></div><div class="calc-disp" id="c-d">0</div>
+    <div class="calc-keys">${['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+', 'C'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>`;
+  document.body.appendChild(el);
+  const disp = el.querySelector('#c-d');
+  const apply = () => {
+    const a = acc, b = parseFloat(cur);
+    const v = op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : op === '÷' ? (b === 0 ? NaN : a / b) : b;
+    return Math.round(v * 1e9) / 1e9;
+  };
+  el.querySelector('#c-x').onclick = closeCalc;
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (/[0-9]/.test(k)) { cur = fresh ? k : (cur === '0' ? k : cur + k); fresh = false; }
+    else if (k === '.') { if (fresh) { cur = '0.'; fresh = false; } else if (!cur.includes('.')) cur += '.'; }
+    else if (k === 'C') { cur = '0'; acc = null; op = null; fresh = true; }
+    else if (k === '=') { if (op != null) { cur = String(apply()); acc = null; op = null; fresh = true; } }
+    else { if (op != null && !fresh) cur = String(apply()); acc = parseFloat(cur); op = k; fresh = true; }
+    disp.textContent = cur === 'NaN' ? 'Error' : cur;
+  });
+}
+
+/* ================= grown-ups dashboard ================= */
+function renderParent() {
+  hush(); clearTimers(); document.body.className = ''; window.scrollTo(0, 0);
+  const d = Store.d, g = pack().grade;
+  const A = d.attempts.filter(a => a.g === g);
+  const scored = f => A.filter(a => (a.ok === true || a.ok === false) && f(a));
+  const acc = list => pct(list.filter(a => a.ok).length, list.length);
+  const meter = v => v == null ? '<span class="muted">—</span>' : `<span class="meter"><span style="width:${v}%"></span></span>${v}%`;
+  const month = new Date().getMonth();
+
+  const subjectPanel = s => {
+    const play = scored(a => a.s === s && (a.m === 'play' || a.m === 'gym'));
+    const test = scored(a => a.s === s && a.m === 'test');
+    const climb = scored(a => a.s === s && a.m === 'climb');
+    const pa = acc(play), ta = acc(test), gap = pa != null && ta != null ? pa - ta : null;
+    let gapMsg = 'Do a few Practice sessions and at least one Test Mode to measure the gap.';
+    if (play.length >= 10 && test.length >= 10) {
+      if (gap >= 15) gapMsg = `<b>Big gap (${gap} points).</b> She knows more than test conditions let her show. Prioritize Calm Start, Test Mode, and the stuck/rushing routines over new content.`;
+      else if (gap >= 5) gapMsg = `<b>Moderate gap (${gap} points).</b> Test conditions cost some points. Keep pairing Calm Start with Test Mode, and check the pace section below.`;
+      else gapMsg = `<b>Small gap (${gap} points).</b> Test conditions aren’t costing much right now — focus on the content areas with the lowest accuracy.`;
+    } else if (play.length || test.length) gapMsg = `Need at least 10 Practice and 10 Test Mode answers for a reliable comparison (have ${play.length} and ${test.length}).`;
+
+    const P = scored(a => a.s === s && (a.m === 'test' || a.m === 'climb') && a.ty !== 'write' && !a.skip);
+    const rushed = P.filter(a => a.ms / 1000 < RUSH[s]), stalled = P.filter(a => a.ms / 1000 > LONG_SECS);
+    const normal = P.filter(a => a.ms / 1000 >= RUSH[s] && a.ms / 1000 <= LONG_SECS);
+    const avg = P.length ? Math.round(P.reduce((t, a) => t + a.ms, 0) / P.length / 1000) : null;
+    const notes = [];
+    if (rushed.length >= 3) {
+      const cmp = normal.length >= 3;
+      notes.push(`<b>Rushing:</b> ${rushed.length} of ${P.length} test answers came in under ${RUSH[s]} s, at ${acc(rushed)}% accuracy${cmp ? ` vs ${acc(normal)}% for answers she took more time on` : ''}.${cmp && acc(rushed) < acc(normal) - 10 ? ' Fast answers are costing points — reinforce “read it twice.” Practice mode already asks her to double-check fast answers.' : ''}`);
+    }
+    if (stalled.length >= 2) notes.push(`<b>Freezing:</b> ${stalled.length} answers took over 3 minutes, at ${acc(stalled)}% accuracy. Practice the “guess, flag, move on” routine in Test Mode.`);
+    if (!notes.length && P.length >= 10) notes.push('Pacing looks healthy — few very fast or very slow answers.');
+
+    const byDomain = Object.entries(pack()[s].domains).map(([k, name]) => {
+      const pl = scored(a => a.s === s && a.d === k && (a.m === 'play' || a.m === 'gym')), te = scored(a => a.s === s && a.d === k && (a.m === 'test' || a.m === 'climb'));
+      return `<tr><td>${esc(name)}</td><td>${meter(acc(pl))} <span class="muted small">(${pl.length})</span></td><td>${meter(acc(te))} <span class="muted small">(${te.length})</span></td></tr>`;
+    }).join('');
+    const types = [...new Set(itemsFor(s).map(i => i.type))].filter(t => t !== 'write');
+    const byType = types.map(t => {
+      const pl = scored(a => a.s === s && a.ty === t && (a.m === 'play' || a.m === 'gym')), te = scored(a => a.s === s && a.ty === t && (a.m === 'test' || a.m === 'climb'));
+      return `<tr><td>${TYPE_INFO[t].icon} ${TYPE_INFO[t].name}</td><td>${meter(acc(pl))} <span class="muted small">(${pl.length})</span></td><td>${meter(acc(te))} <span class="muted small">(${te.length})</span></td></tr>`;
+    }).join('');
+    const tags = MISS_TAGS.map(([k, l]) => [l, A.filter(a => a.s === s && a.tag === k).length]).filter(x => x[1]);
+    const det = A.filter(a => a.s === s && a.m === 'detective');
+
+    return `<section class="panel"><h2>${SUBJECTS[s]}</h2>
+      <div class="stat-row">
+        <div class="stat"><div class="v">${pa ?? '—'}${pa != null ? '%' : ''}</div><div class="l">Practice accuracy (${play.length})</div></div>
+        <div class="stat"><div class="v">${ta ?? '—'}${ta != null ? '%' : ''}</div><div class="l">Test Mode accuracy (${test.length})</div></div>
+        <div class="stat"><div class="v">${gap != null ? (gap > 0 ? '−' : '+') + Math.abs(gap) : '—'}</div><div class="l">Test vs practice</div></div>
+        <div class="stat"><div class="v">${acc(climb) ?? '—'}${acc(climb) != null ? '%' : ''}</div><div class="l">Climb (adaptive) (${climb.length})</div></div>
+      </div>
+      <div class="insight">${gapMsg}</div>
+      <h3>Pace in Test Mode &amp; Climb</h3>
+      <div class="stat-row">
+        <div class="stat"><div class="v">${avg ?? '—'}${avg != null ? 's' : ''}</div><div class="l">Avg per question</div></div>
+        <div class="stat"><div class="v">${P.length ? pct(rushed.length, P.length) + '%' : '—'}</div><div class="l">Rushed (&lt;${RUSH[s]}s)</div></div>
+        <div class="stat"><div class="v">${P.length ? pct(stalled.length, P.length) + '%' : '—'}</div><div class="l">Stalled (&gt;3 min)</div></div>
+      </div>
+      ${notes.map(n => `<div class="insight">${n}</div>`).join('')}
+      ${tags.length ? `<h3>What she said happened on misses</h3><div class="stat-row">${tags.map(([l, n]) => `<div class="stat"><div class="v">${n}</div><div class="l">${l}</div></div>`).join('')}</div>` : ''}
+      <h3>By skill area</h3><table class="t"><tr><th>Area</th><th>Practice</th><th>Test / Climb</th></tr>${byDomain}</table>
+      <h3>By question format</h3><p class="small muted" style="margin-bottom:4px">A format that is much lower than the others points to a tool problem, not a math or reading problem → Format Gym.</p>
+      <table class="t"><tr><th>Format</th><th>Practice</th><th>Test / Climb</th></tr>${byType}</table>
+      ${det.length ? `<p class="small" style="margin-top:10px"><b>Mistake Detective:</b> ${acc(det)}% of ${det.length} cases solved.</p>` : ''}
+    </section>`;
+  };
+
+  const W = d.writing.filter(w => w.g === g).slice(-6).reverse();
+  const sessions = d.sessions.filter(x => x.g === g).slice(-12).reverse();
+  const due = Object.values(d.review).filter(t => t <= Date.now()).length;
+
+  app.innerHTML = `<a class="back" href="#" id="home">← Back to the kid screen</a>
+    <header class="hero"><h1>👪 Grown-ups</h1><p class="subtitle">Progress, pacing, and the plan. Everything is stored only in this browser.</p></header>
+    <section class="panel"><h2>Settings</h2>
+      <label style="font-weight:800">Grade content:
+        <select id="grade-sel" style="font-size:1rem;padding:5px 8px;border-radius:8px;margin-left:6px">${Object.keys(TDT.packs).map(k => `<option value="${k}" ${+k === g ? 'selected' : ''}>Grade ${k}</option>`).join('')}</select></label>
+      <p class="small muted" style="margin-top:8px">Calm Starts completed: <b>${d.calmCount}</b> · Review questions waiting: <b>${due}</b> · Total answers recorded: <b>${A.length}</b></p>
+    </section>
+    <div class="pgrid">${subjectPanel('math')}${subjectPanel('ela')}</div>
+    <section class="panel"><h2>The plan</h2>
+      ${PHASES.map(p => `<div class="phase ${p.months.includes(month) ? 'now' : ''}"><b>${p.name}</b>${p.months.includes(month) ? ' <span class="chip">now</span>' : ''}<ul>${p.todo.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}
+      <h3>How you can help</h3><ul>
+        <li>Keep sessions short (10–20 min) and frequent. Spacing practice out beats cramming.</li>
+        <li>Praise the routine (“you estimated first!”, “you flagged it and moved on!”) more than the score.</li>
+        <li>Stay relaxed about math yourself. Kids pick up adults’ math anxiety, especially during homework help.</li>
+        <li>Ask her to tag her misses honestly on the results screen. Those tags are the best clue to <i>why</i> points are lost.</li>
+      </ul>
+      <h3>Official resources</h3><ul>
+        <li><a href="https://portal.te.drcedirect.com/WI/wiott" target="_blank" rel="noopener">Forward Exam online practice test</a> (use Chrome; free, unscored, take as often as you like)</li>
+        <li><a href="https://dpi.wi.gov/assessment/forward/sample-items" target="_blank" rel="noopener">DPI sample items &amp; PDF practice tests with answer keys</a></li>
+        <li><a href="https://dpi.wi.gov/assessment/forward/calendar" target="_blank" rel="noopener">Forward Exam testing calendar</a></li>
+      </ul>
+      <details style="margin-top:10px"><summary>Why the app works this way (research notes)</summary><ul style="margin-top:8px">
+        <li><b>Mixed practice spread over time</b> (interleaving and spacing) has strong evidence. In one randomized trial, mixed math practice beat blocked practice 61% to 38% on a surprise test a month later.</li>
+        <li><b>Directly teaching test-taking skills</b> modestly raises standardized scores. Just doing practice tests shows little effect, so practice here is paired with strategies.</li>
+        <li><b>Writing down worries before a test</b> helped highly anxious students in studies by Ramirez &amp; Beilock (high school and college). It’s quick and low-risk for kids.</li>
+        <li><b>Thinking of nerves as “getting ready”</b> reliably makes people feel better. The effect on scores is mixed.</li>
+        <li><b>Forward Exam facts:</b> untimed, no calculator in grades 3–5, text-to-speech available to all students, ~46–50 questions per subject. i-Ready flags average answer times under ~12 s (math) or ~11 s (reading) as rushing.</li>
+      </ul></details>
+    </section>
+    <section class="panel"><h2>Writing samples</h2>
+      ${W.length ? W.map((w, k) => `<div class="wsample"><div class="small muted"><b>${new Date(w.t).toLocaleDateString()}</b> · ${esc(w.prompt.slice(0, 110))}${w.prompt.length > 110 ? '…' : ''}</div>
+        <pre>${esc(w.text)}</pre><div class="small" style="margin-top:6px">${wordCount(w.text)} words · self-check ${w.checks}/5 ·
+        <label>Your score (0–3): <select data-w="${d.writing.indexOf(w)}">${['', '0', '1', '2', '3'].map(v => `<option ${String(w.score ?? '') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div></div>`).join('')
+        : '<p class="muted small">No writing yet. Short Write questions appear in Reading &amp; Writing practice and tests.</p>'}
+      <p class="small muted">Forward Exam short writes are scored 0–3: a clear focus, support from the text, organization, and conventions.</p>
+    </section>
+    <section class="panel"><h2>Recent sessions</h2>
+      ${sessions.length ? `<table class="t"><tr><th>Date</th><th>Activity</th><th>Score</th><th>Minutes</th></tr>${sessions.map(x =>
+        `<tr><td>${new Date(x.t).toLocaleDateString()}</td><td>${MODES[x.m] ? MODES[x.m].label : x.m}${x.size ? ' (' + x.size + ')' : ''} · ${SUBJECTS[x.s]}${x.peak ? ' · peak L' + x.peak : ''}</td><td>${x.right}/${x.n}</td><td>${Math.max(1, Math.round(x.ms / 60000))}</td></tr>`).join('')}</table>`
+        : '<p class="muted small">No sessions yet.</p>'}
+    </section>
+    <section class="panel"><h2>Data</h2>
+      <div class="btnrow" style="justify-content:flex-start"><button class="btn btn-blue" id="export">Download data (JSON)</button><button class="btn btn-ghost" id="reset">Reset all data…</button></div>
+    </section>`;
+  document.getElementById('home').onclick = e => { e.preventDefault(); renderHome(); };
+  document.getElementById('grade-sel').onchange = e => { Store.d.grade = +e.target.value; Store.save(); renderParent(); };
+  app.querySelectorAll('[data-w]').forEach(s => s.onchange = () => { const w = Store.d.writing[+s.dataset.w]; w.score = s.value === '' ? null : +s.value; Store.save(); });
+  document.getElementById('export').onclick = () => {
+    const blob = new Blob([JSON.stringify(Store.d, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `test-day-trainer-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  document.getElementById('reset').onclick = () => modal(`<h2>Reset all data?</h2><p>This permanently erases every answer, session, and writing sample in this browser.</p>
+    <div class="btnrow"><button class="btn btn-ghost" id="x-no">Cancel</button><button class="btn btn-red" id="x-yes">Erase everything</button></div>`, m => {
+    m.querySelector('#x-no').onclick = closeModal;
+    m.querySelector('#x-yes').onclick = () => { const gr = Store.d.grade; Store.d = null; try { localStorage.removeItem(Store.KEY); } catch (e) { /* ignore */ } Store.load(); Store.d.grade = gr; Store.save(); closeModal(); renderParent(); };
+  });
+}
+
+/* ================= boot ================= */
+function init() {
+  app = document.getElementById('app');
+  if (!Object.keys(TDT.packs).length) { app.innerHTML = '<p class="panel">No content packs loaded. Check the content/ folder.</p>'; return; }
+  Store.load();
+  if (!TDT.packs[Store.d.grade]) Store.d.grade = +Object.keys(TDT.packs)[0];
+  renderHome();
+}
+window.TDTEngine = { Types, gradeItem, answered, parseNum, TYPE_INFO };
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
