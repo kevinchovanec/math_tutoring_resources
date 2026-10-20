@@ -7,6 +7,40 @@ TDT.registerPack({
   grade: 4,
   calculator: false, // Forward Exam: no calculator in grades 3–5
 
+  // Skills drive the Study Coach. "tool" links a related app elsewhere in this repo.
+  skills: {
+    'mult-compare': { subject: 'math', name: 'Times as many (comparing)', tool: 'multdiv' },
+    'word-problems': { subject: 'math', name: 'Multi-step word problems', tool: 'story' },
+    'factors': { subject: 'math', name: 'Factors, multiples & primes', tool: 'multdiv' },
+    'remainders': { subject: 'math', name: 'Division with remainders', tool: 'multdiv' },
+    'patterns': { subject: 'math', name: 'Number patterns' },
+    'place-value': { subject: 'math', name: 'Place value & big numbers', tool: 'telescope' },
+    'rounding': { subject: 'math', name: 'Rounding & estimating', tool: 'telescope' },
+    'add-sub': { subject: 'math', name: 'Adding & subtracting big numbers', tool: 'blocks' },
+    'multiply': { subject: 'math', name: 'Multi-digit multiplication', tool: 'multdiv' },
+    'divide': { subject: 'math', name: 'Multi-digit division', tool: 'multdiv' },
+    'equiv-fractions': { subject: 'math', name: 'Equivalent fractions', tool: 'fracshapes' },
+    'compare-fractions': { subject: 'math', name: 'Comparing fractions', tool: 'fracline' },
+    'fraction-line': { subject: 'math', name: 'Fractions on a number line', tool: 'fracline' },
+    'fraction-ops': { subject: 'math', name: 'Adding, subtracting & multiplying fractions', tool: 'fracshapes' },
+    'decimals': { subject: 'math', name: 'Decimals' },
+    'units': { subject: 'math', name: 'Measurement units & converting' },
+    'area-perimeter': { subject: 'math', name: 'Area & perimeter' },
+    'time': { subject: 'math', name: 'Time & elapsed time', tool: 'clock' },
+    'data': { subject: 'math', name: 'Bar graphs & line plots' },
+    'angles': { subject: 'math', name: 'Angles' },
+    'shapes': { subject: 'math', name: 'Shapes, lines & symmetry' },
+    'key-details': { subject: 'ela', name: 'Finding key details' },
+    'main-idea': { subject: 'ela', name: 'Main idea, theme & lesson' },
+    'character': { subject: 'ela', name: 'Characters & how they change' },
+    'figurative': { subject: 'ela', name: 'Figurative language & poems' },
+    'structure': { subject: 'ela', name: 'Order of events & text structure' },
+    'word-meaning': { subject: 'ela', name: 'Word meanings' },
+    'grammar': { subject: 'ela', name: 'Grammar & usage' },
+    'punctuation': { subject: 'ela', name: 'Capitals & punctuation' },
+    'writing': { subject: 'ela', name: 'Writing paragraphs' },
+  },
+
   math: {
     domains: {
       OA: 'Operations & Algebraic Thinking',
@@ -18,7 +52,7 @@ TDT.registerPack({
     items: [
       // ---------- Operations & Algebraic Thinking ----------
       {
-        id: 'm4-oa-01', type: 'mc', domain: 'OA', level: 1,
+        id: 'm4-oa-01', type: 'mc', domain: 'OA', skill: 'mult-compare', level: 1,
         prompt: 'Maya has 6 stickers. Leo has 4 times as many stickers as Maya. How many stickers does Leo have?',
         options: [
           { t: '24', ok: true },
@@ -30,7 +64,7 @@ TDT.registerPack({
         explain: '6 × 4 = 24 stickers.',
       },
       {
-        id: 'm4-oa-02', type: 'dropdown', domain: 'OA', level: 2,
+        id: 'm4-oa-02', type: 'dropdown', domain: 'OA', skill: 'mult-compare', level: 2,
         prompt: 'Complete the equation that matches this comparison: <b>35 is 5 times as many as 7.</b>',
         text: '{0} = {1} × 7',
         menus: [
@@ -41,13 +75,13 @@ TDT.registerPack({
         explain: '35 = 5 × 7. The bigger amount (35) equals 5 groups of 7.',
       },
       {
-        id: 'm4-oa-03', type: 'short', domain: 'OA', level: 2, format: 'number', answer: ['117'], unit: 'pencils',
+        id: 'm4-oa-03', type: 'short', domain: 'OA', skill: 'word-problems', level: 2, format: 'number', answer: ['117'], unit: 'pencils',
         prompt: 'A school ordered 8 boxes of pencils. Each box has 24 pencils. The teachers handed out 75 pencils. How many pencils are left?',
         hint: 'Two steps: first find how many pencils in all, then take away the ones handed out.',
         explain: '8 × 24 = 192 pencils. 192 − 75 = 117 pencils left.',
       },
       {
-        id: 'm4-oa-04', type: 'ms', domain: 'OA', level: 2, pick: 3,
+        id: 'm4-oa-04', type: 'ms', domain: 'OA', skill: 'factors', level: 2, pick: 3,
         prompt: 'Select the <b>THREE</b> numbers that are factors of 24.',
         options: [
           { t: '5' }, { t: '6', ok: true }, { t: '9' },
@@ -57,7 +91,7 @@ TDT.registerPack({
         explain: '6 × 4 = 24, 8 × 3 = 24, and 12 × 2 = 24. 5, 9, and 14 leave remainders.',
       },
       {
-        id: 'm4-oa-05', type: 'mc', domain: 'OA', level: 2,
+        id: 'm4-oa-05', type: 'mc', domain: 'OA', skill: 'factors', level: 2,
         prompt: 'Which number is a <b>prime</b> number?',
         options: [
           { t: '21', why: 'Didn\'t test 3 as a factor: 21 = 3 × 7, so it has more than two factors.' },
@@ -69,7 +103,7 @@ TDT.registerPack({
         explain: '29 can only be made by 1 × 29, so it is prime.',
       },
       {
-        id: 'm4-oa-06', type: 'mc', domain: 'OA', level: 3,
+        id: 'm4-oa-06', type: 'mc', domain: 'OA', skill: 'remainders', level: 3,
         prompt: '93 students are going on a field trip. Each van holds 8 students. What is the fewest number of vans needed so every student can go?',
         options: [
           { t: '12', ok: true },
@@ -81,13 +115,13 @@ TDT.registerPack({
         explain: '93 ÷ 8 = 11 R5. Eleven vans are full, and 5 more students need one more van: 12 vans.',
       },
       {
-        id: 'm4-oa-07', type: 'short', domain: 'OA', level: 1, format: 'number', answer: ['29'],
+        id: 'm4-oa-07', type: 'short', domain: 'OA', skill: 'patterns', level: 1, format: 'number', answer: ['29'],
         prompt: 'A pattern starts at 5. The rule is <b>add 6</b>. What is the <b>5th</b> number in the pattern?',
         hint: 'Write the numbers out: 5, 11, …  Count carefully — 5 is the 1st number.',
         explain: '5, 11, 17, 23, 29. The 5th number is 29.',
       },
       {
-        id: 'm4-oa-08', type: 'mc', domain: 'OA', level: 3,
+        id: 'm4-oa-08', type: 'mc', domain: 'OA', skill: 'word-problems', level: 3,
         prompt: 'Jada had 52 trading cards. She kept 12 cards and shared the rest equally among 5 friends. Which equation can be used to find <i>n</i>, the number of cards each friend got?',
         options: [
           { t: '(52 − 12) ÷ 5 = <i>n</i>', ok: true },
@@ -99,7 +133,7 @@ TDT.registerPack({
         explain: 'First take away the 12 she kept (52 − 12 = 40), then share by 5: 40 ÷ 5 = 8.',
       },
       {
-        id: 'm4-oa-09', type: 'multipart', domain: 'OA', level: 3,
+        id: 'm4-oa-09', type: 'multipart', domain: 'OA', skill: 'word-problems', level: 3,
         prompt: 'At the fair, hot dogs cost $3 each and drinks cost $2 each. A family buys 4 hot dogs and 5 drinks.',
         parts: [
           {
@@ -120,7 +154,7 @@ TDT.registerPack({
         explain: '4 × $3 = $12 and 5 × $2 = $10, so $22 total. $50 − $22 = $28 change.',
       },
       {
-        id: 'm4-oa-10', type: 'mc', domain: 'OA', level: 3,
+        id: 'm4-oa-10', type: 'mc', domain: 'OA', skill: 'mult-compare', level: 3,
         prompt: 'A blue whale is 98 feet long. It is 7 times as long as a dolphin. How long is the dolphin?',
         options: [
           { t: '14 feet', ok: true },
@@ -134,7 +168,7 @@ TDT.registerPack({
 
       // ---------- Number & Operations in Base Ten ----------
       {
-        id: 'm4-nbt-01', type: 'mc', domain: 'NBT', level: 1,
+        id: 'm4-nbt-01', type: 'mc', domain: 'NBT', skill: 'place-value', level: 1,
         prompt: 'What is the value of the 7 in <b>472,615</b>?',
         options: [
           { t: '70,000', ok: true },
@@ -146,7 +180,7 @@ TDT.registerPack({
         explain: 'The 7 is in the ten thousands place, so its value is 70,000.',
       },
       {
-        id: 'm4-nbt-02', type: 'dropdown', domain: 'NBT', level: 1,
+        id: 'm4-nbt-02', type: 'dropdown', domain: 'NBT', skill: 'place-value', level: 1,
         prompt: 'Choose the symbol that makes the comparison true.',
         text: '305,412 {0} 350,124',
         menus: [{ options: ['<', '>', '='], answer: 0 }],
@@ -154,7 +188,7 @@ TDT.registerPack({
         explain: 'Both have 3 hundred thousands. Then 0 ten thousands < 5 ten thousands, so 305,412 < 350,124.',
       },
       {
-        id: 'm4-nbt-03', type: 'mc', domain: 'NBT', level: 2,
+        id: 'm4-nbt-03', type: 'mc', domain: 'NBT', skill: 'rounding', level: 2,
         prompt: 'Round <b>648,291</b> to the nearest <b>thousand</b>.',
         options: [
           { t: '648,000', ok: true },
@@ -166,19 +200,19 @@ TDT.registerPack({
         explain: 'The thousands digit is 8. The next digit is 2, which is less than 5, so it rounds to 648,000.',
       },
       {
-        id: 'm4-nbt-04', type: 'short', domain: 'NBT', level: 2, format: 'number', answer: ['57657'],
+        id: 'm4-nbt-04', type: 'short', domain: 'NBT', skill: 'add-sub', level: 2, format: 'number', answer: ['57657'],
         prompt: 'Subtract: <b>60,005 − 2,348</b>',
         hint: 'Regrouping across zeros: 60,005 = 59,99<i>15</i>… go slowly and check by adding back.',
         explain: '60,005 − 2,348 = 57,657. Check: 57,657 + 2,348 = 60,005.',
       },
       {
-        id: 'm4-nbt-05', type: 'short', domain: 'NBT', level: 2, format: 'number', answer: ['12824'],
+        id: 'm4-nbt-05', type: 'short', domain: 'NBT', skill: 'multiply', level: 2, format: 'number', answer: ['12824'],
         prompt: 'Multiply: <b>3,206 × 4</b>',
         hint: 'Estimate first: 3,000 × 4 = 12,000. Your answer should be a little more.',
         explain: '3,206 × 4 = 12,824.',
       },
       {
-        id: 'm4-nbt-06', type: 'mc', domain: 'NBT', level: 2,
+        id: 'm4-nbt-06', type: 'mc', domain: 'NBT', skill: 'multiply', level: 2,
         prompt: 'What is <b>36 × 47</b>?',
         options: [
           { t: '1,692', ok: true },
@@ -190,13 +224,13 @@ TDT.registerPack({
         explain: '36 × 40 = 1,440 and 36 × 7 = 252. 1,440 + 252 = 1,692.',
       },
       {
-        id: 'm4-nbt-07', type: 'short', domain: 'NBT', level: 3, format: 'number', answer: ['408'],
+        id: 'm4-nbt-07', type: 'short', domain: 'NBT', skill: 'divide', level: 3, format: 'number', answer: ['408'],
         prompt: 'Divide: <b>2,856 ÷ 7</b>',
         hint: 'Watch for the zero in the quotient! Check by multiplying your answer by 7.',
         explain: '2,856 ÷ 7 = 408. Check: 408 × 7 = 2,856.',
       },
       {
-        id: 'm4-nbt-08', type: 'drag', domain: 'NBT', level: 1, cap: 1, layout: 'row',
+        id: 'm4-nbt-08', type: 'drag', domain: 'NBT', skill: 'place-value', level: 1, cap: 1, layout: 'row',
         prompt: 'Drag numbers into the boxes to write <b>50,309</b> in expanded form. Not every number will be used.',
         zones: ['Box 1', 'Box 2', 'Box 3'],
         joiner: '+',
@@ -208,7 +242,7 @@ TDT.registerPack({
         explain: '50,309 = 50,000 + 300 + 9.',
       },
       {
-        id: 'm4-nbt-09', type: 'ms', domain: 'NBT', level: 2, pick: 2,
+        id: 'm4-nbt-09', type: 'ms', domain: 'NBT', skill: 'multiply', level: 2, pick: 2,
         prompt: 'Select the <b>TWO</b> expressions that are equal to <b>6 × 140</b>.',
         options: [
           { t: '6 × 14 × 10', ok: true },
@@ -221,7 +255,7 @@ TDT.registerPack({
         explain: '6 × 140 = 840. 6 × 14 × 10 = 840 and 600 + 240 = 840.',
       },
       {
-        id: 'm4-nbt-10', type: 'multipart', domain: 'NBT', level: 2,
+        id: 'm4-nbt-10', type: 'multipart', domain: 'NBT', skill: 'remainders', level: 2,
         prompt: 'Coach Ruiz has 75 tennis balls. She puts 6 balls in each can.',
         parts: [
           { type: 'short', format: 'number', answer: ['12'], unit: 'cans', prompt: 'How many cans can she fill completely?' },
@@ -231,7 +265,7 @@ TDT.registerPack({
         explain: '6 × 12 = 72, and 75 − 72 = 3. So 12 full cans with 3 balls left over.',
       },
       {
-        id: 'm4-nbt-11', type: 'short', domain: 'NBT', level: 1, format: 'number', answer: ['2400'],
+        id: 'm4-nbt-11', type: 'short', domain: 'NBT', skill: 'multiply', level: 1, format: 'number', answer: ['2400'],
         prompt: 'Multiply: <b>400 × 6</b>',
         hint: '4 hundreds × 6 = 24 hundreds.',
         explain: '4 × 6 = 24, so 4 hundreds × 6 = 24 hundreds = 2,400.',
@@ -239,7 +273,7 @@ TDT.registerPack({
 
       // ---------- Fractions & Decimals ----------
       {
-        id: 'm4-nf-01', type: 'mc', domain: 'NF', level: 1,
+        id: 'm4-nf-01', type: 'mc', domain: 'NF', skill: 'equiv-fractions', level: 1,
         prompt: 'Which fraction is equivalent to [[2/3]]?',
         options: [
           { t: '[[4/6]]', ok: true },
@@ -251,7 +285,7 @@ TDT.registerPack({
         explain: '2 × 2 = 4 and 3 × 2 = 6, so [[2/3]] = [[4/6]].',
       },
       {
-        id: 'm4-nf-02', type: 'dropdown', domain: 'NF', level: 2,
+        id: 'm4-nf-02', type: 'dropdown', domain: 'NF', skill: 'compare-fractions', level: 2,
         prompt: 'Choose the symbol that makes each comparison true.',
         text: '[[3/8]] {0} [[1/2]] &nbsp;&nbsp;&nbsp; and &nbsp;&nbsp;&nbsp; [[5/6]] {1} [[3/4]]',
         menus: [
@@ -262,14 +296,14 @@ TDT.registerPack({
         explain: '[[3/8]] is less than [[4/8]] = [[1/2]]. [[5/6]] = [[10/12]] and [[3/4]] = [[9/12]], so [[5/6]] > [[3/4]].',
       },
       {
-        id: 'm4-nf-03', type: 'numberline', domain: 'NF', level: 1,
+        id: 'm4-nf-03', type: 'numberline', domain: 'NF', skill: 'fraction-line', level: 1,
         prompt: 'Click to place a point at [[3/4]] on the number line.',
         min: 0, max: 1, ticks: 4, answer: 0.75, answerLabel: '3/4',
         hint: 'How many equal jumps are between 0 and 1? Each jump is one fourth.',
         explain: 'The line is split into fourths. Count 3 jumps from 0.',
       },
       {
-        id: 'm4-nf-04', type: 'numberline', domain: 'NF', level: 2,
+        id: 'm4-nf-04', type: 'numberline', domain: 'NF', skill: 'fraction-line', level: 2,
         prompt: 'Click to place a point at [[1 3/8]] on the number line.',
         min: 0, max: 2, ticks: 16, answer: 1.375, answerLabel: '1 3/8',
         labels: [[0, '0'], [1, '1'], [2, '2']],
@@ -277,13 +311,13 @@ TDT.registerPack({
         explain: 'There are 8 jumps between each whole number, so each jump is [[1/8]]. Go to 1, then 3 more jumps.',
       },
       {
-        id: 'm4-nf-05', type: 'short', domain: 'NF', level: 1, format: 'fraction', answer: ['5/8'],
+        id: 'm4-nf-05', type: 'short', domain: 'NF', skill: 'fraction-ops', level: 1, format: 'fraction', answer: ['5/8'],
         prompt: 'Add: [[3/8]] + [[2/8]] = ?',
         hint: 'When the denominators match, add the numerators. The size of the pieces stays the same.',
         explain: '3 eighths + 2 eighths = 5 eighths = [[5/8]].',
       },
       {
-        id: 'm4-nf-06', type: 'mc', domain: 'NF', level: 2,
+        id: 'm4-nf-06', type: 'mc', domain: 'NF', skill: 'fraction-ops', level: 2,
         prompt: 'Subtract: [[2 1/5]] − [[4/5]]',
         options: [
           { t: '[[1 2/5]]', ok: true },
@@ -295,7 +329,7 @@ TDT.registerPack({
         explain: '[[2 1/5]] = [[1 6/5]]. [[1 6/5]] − [[4/5]] = [[1 2/5]].',
       },
       {
-        id: 'm4-nf-07', type: 'ms', domain: 'NF', level: 2, pick: 2,
+        id: 'm4-nf-07', type: 'ms', domain: 'NF', skill: 'equiv-fractions', level: 2, pick: 2,
         prompt: 'Select the <b>TWO</b> fractions that are equivalent to [[6/10]].',
         options: [
           { t: '[[3/5]]', ok: true }, { t: '[[60/100]]', ok: true },
@@ -305,7 +339,7 @@ TDT.registerPack({
         explain: '6 ÷ 2 = 3 and 10 ÷ 2 = 5, so [[3/5]]. 6 × 10 = 60 and 10 × 10 = 100, so [[60/100]].',
       },
       {
-        id: 'm4-nf-08', type: 'mc', domain: 'NF', level: 2,
+        id: 'm4-nf-08', type: 'mc', domain: 'NF', skill: 'fraction-ops', level: 2,
         prompt: 'A recipe uses [[3/4]] cup of milk. Hana makes the recipe 5 times. How much milk does she use?',
         options: [
           { t: '[[15/4]] cups', ok: true },
@@ -317,13 +351,13 @@ TDT.registerPack({
         explain: '5 × 3 fourths = 15 fourths = [[15/4]] cups (that\'s [[3 3/4]] cups).',
       },
       {
-        id: 'm4-nf-09', type: 'short', domain: 'NF', level: 1, format: 'decimal', answer: ['0.7'],
+        id: 'm4-nf-09', type: 'short', domain: 'NF', skill: 'decimals', level: 1, format: 'decimal', answer: ['0.7'],
         prompt: 'Write [[7/10]] as a decimal.',
         hint: 'Tenths go in the first place to the right of the decimal point.',
         explain: '7 tenths = 0.7',
       },
       {
-        id: 'm4-nf-10', type: 'mc', domain: 'NF', level: 2,
+        id: 'm4-nf-10', type: 'mc', domain: 'NF', skill: 'decimals', level: 2,
         prompt: 'Which fraction is equal to <b>0.45</b>?',
         options: [
           { t: '[[45/100]]', ok: true },
@@ -335,7 +369,7 @@ TDT.registerPack({
         explain: '0.45 is read "forty-five hundredths," which is [[45/100]].',
       },
       {
-        id: 'm4-nf-11', type: 'dropdown', domain: 'NF', level: 2,
+        id: 'm4-nf-11', type: 'dropdown', domain: 'NF', skill: 'decimals', level: 2,
         prompt: 'Choose the symbol that makes each comparison true.',
         text: '0.6 {0} 0.58 &nbsp;&nbsp;&nbsp; and &nbsp;&nbsp;&nbsp; 0.09 {1} 0.1',
         menus: [
@@ -346,7 +380,7 @@ TDT.registerPack({
         explain: '0.60 > 0.58 (60 hundredths vs 58 hundredths). 0.09 < 0.10 (9 hundredths vs 10 hundredths).',
       },
       {
-        id: 'm4-nf-12', type: 'multipart', domain: 'NF', level: 3,
+        id: 'm4-nf-12', type: 'multipart', domain: 'NF', skill: 'fraction-ops', level: 3,
         prompt: 'Ty ran [[2/6]] mile on Monday and [[3/6]] mile on Tuesday.',
         parts: [
           { type: 'short', format: 'fraction', answer: ['5/6'], prompt: 'How far did Ty run in all? (mile)' },
@@ -364,7 +398,7 @@ TDT.registerPack({
         explain: '[[2/6]] + [[3/6]] = [[5/6]] mile. [[3/6]] − [[2/6]] = [[1/6]] mile.',
       },
       {
-        id: 'm4-nf-13', type: 'numberline', domain: 'NF', level: 1,
+        id: 'm4-nf-13', type: 'numberline', domain: 'NF', skill: 'decimals', level: 1,
         prompt: 'Click to place a point at <b>0.7</b> on the number line.',
         min: 0, max: 1, ticks: 10, answer: 0.7, answerLabel: '0.7',
         hint: 'How many jumps between 0 and 1? Each one is a tenth.',
@@ -373,7 +407,7 @@ TDT.registerPack({
 
       // ---------- Measurement & Data ----------
       {
-        id: 'm4-md-01', type: 'mc', domain: 'MD', level: 1,
+        id: 'm4-md-01', type: 'mc', domain: 'MD', skill: 'units', level: 1,
         prompt: 'How many inches are in 4 feet?',
         options: [
           { t: '48', ok: true },
@@ -385,13 +419,13 @@ TDT.registerPack({
         explain: '4 × 12 = 48 inches.',
       },
       {
-        id: 'm4-md-02', type: 'short', domain: 'MD', level: 2, format: 'number', answer: ['30'], unit: 'cm',
+        id: 'm4-md-02', type: 'short', domain: 'MD', skill: 'area-perimeter', level: 2, format: 'number', answer: ['30'], unit: 'cm',
         prompt: 'A rectangle is 9 cm long and 6 cm wide. What is its <b>perimeter</b>?',
         hint: 'Perimeter is the distance all the way around — add all 4 sides.',
         explain: '9 + 6 + 9 + 6 = 30 cm.',
       },
       {
-        id: 'm4-md-03', type: 'mc', domain: 'MD', level: 2,
+        id: 'm4-md-03', type: 'mc', domain: 'MD', skill: 'area-perimeter', level: 2,
         prompt: 'A rectangular rug has an area of 72 square feet. It is 8 feet wide. How long is the rug?',
         options: [
           { t: '9 feet', ok: true },
@@ -403,21 +437,21 @@ TDT.registerPack({
         explain: '8 × 9 = 72, so the rug is 9 feet long.',
       },
       {
-        id: 'm4-md-04', type: 'clock', domain: 'MD', level: 1,
+        id: 'm4-md-04', type: 'clock', domain: 'MD', skill: 'time', level: 1,
         prompt: 'Set the clock to show <b>7:20</b>.',
         answer: { h: 7, m: 20 },
         hint: 'The minute hand points to the 4 for 20 minutes (count by 5s).',
         explain: 'The minute hand points at the 4 (20 minutes). The hour hand is a little past the 7.',
       },
       {
-        id: 'm4-md-05', type: 'clock', domain: 'MD', level: 2,
+        id: 'm4-md-05', type: 'clock', domain: 'MD', skill: 'time', level: 2,
         prompt: 'Rosa started reading at <b>2:50</b>. She read for <b>35 minutes</b>. Set the clock to show the time she stopped.',
         answer: { h: 3, m: 25 },
         hint: 'Jump to the next hour first: 2:50 → 3:00 is 10 minutes. How many minutes are left?',
         explain: '2:50 + 10 min = 3:00. 35 − 10 = 25 more minutes → 3:25.',
       },
       {
-        id: 'm4-md-06', type: 'mc', domain: 'MD', level: 2,
+        id: 'm4-md-06', type: 'mc', domain: 'MD', skill: 'time', level: 2,
         prompt: 'A movie started at 6:40 p.m. and ended at 8:15 p.m. How long was the movie?',
         options: [
           { t: '1 hour 35 minutes', ok: true },
@@ -429,7 +463,7 @@ TDT.registerPack({
         explain: '6:40 → 7:00 is 20 min, 7:00 → 8:00 is 1 hour, 8:00 → 8:15 is 15 min. 1 hour 35 minutes.',
       },
       {
-        id: 'm4-md-07', type: 'lineplot', domain: 'MD', level: 2,
+        id: 'm4-md-07', type: 'lineplot', domain: 'MD', skill: 'data', level: 2,
         prompt: 'Students measured their pencils in inches: <b>[[5 1/4]], [[5 1/2]], [[5 1/4]], [[5 3/4]], [[5 1/2]], [[5 1/4]]</b>. Make a line plot of the data.',
         values: ['5', '[[5 1/4]]', '[[5 1/2]]', '[[5 3/4]]', '6'],
         answer: [0, 3, 2, 1, 0], max: 6,
@@ -437,7 +471,7 @@ TDT.registerPack({
         explain: '[[5 1/4]] appears 3 times, [[5 1/2]] twice, and [[5 3/4]] once.',
       },
       {
-        id: 'm4-md-08', type: 'bargraph', domain: 'MD', level: 1,
+        id: 'm4-md-08', type: 'bargraph', domain: 'MD', skill: 'data', level: 1,
         prompt: 'Make a bar graph of the class\'s favorite fruits: <b>Apple 6, Banana 3, Grape 8, Orange 5</b>.',
         title: 'Favorite Fruit', yLabel: 'Students',
         categories: ['Apple', 'Banana', 'Grape', 'Orange'],
@@ -446,7 +480,7 @@ TDT.registerPack({
         explain: 'Each bar reaches its number on the scale.',
       },
       {
-        id: 'm4-md-09', type: 'bargraph', domain: 'MD', level: 2,
+        id: 'm4-md-09', type: 'bargraph', domain: 'MD', skill: 'data', level: 2,
         prompt: 'Make a bar graph of the votes: <b>Soccer 8, Hockey 4, Baseball 6, Swimming 10</b>. Look carefully at the scale!',
         title: 'Favorite Sport', yLabel: 'Votes',
         categories: ['Soccer', 'Hockey', 'Baseball', 'Swimming'],
@@ -455,21 +489,21 @@ TDT.registerPack({
         explain: 'Counting by 2s: Soccer reaches 8, Hockey 4, Baseball 6, Swimming 10.',
       },
       {
-        id: 'm4-md-10', type: 'angle', domain: 'MD', level: 1,
+        id: 'm4-md-10', type: 'angle', domain: 'MD', skill: 'angles', level: 1,
         prompt: 'Drag the dot to draw a <b>right angle</b> (90°).',
         answer: 90,
         hint: 'A right angle looks like the corner of a square.',
         explain: 'A right angle measures exactly 90°.',
       },
       {
-        id: 'm4-md-11', type: 'angle', domain: 'MD', level: 2,
+        id: 'm4-md-11', type: 'angle', domain: 'MD', skill: 'angles', level: 2,
         prompt: 'Drag the dot to draw an angle that measures <b>135°</b>.',
         answer: 135,
         hint: 'Start at 0 on the bottom ray. 135° is more than a right angle.',
         explain: '135° is a right angle (90°) plus 45° more.',
       },
       {
-        id: 'm4-md-12', type: 'mc', domain: 'MD', level: 2,
+        id: 'm4-md-12', type: 'mc', domain: 'MD', skill: 'angles', level: 2,
         prompt: 'Angle ABC is split into two smaller angles. One measures 35° and the other measures 50°. What is the measure of angle ABC?',
         options: [
           { t: '85°', ok: true },
@@ -483,7 +517,7 @@ TDT.registerPack({
 
       // ---------- Geometry ----------
       {
-        id: 'm4-g-01', type: 'mc', domain: 'G', level: 1,
+        id: 'm4-g-01', type: 'mc', domain: 'G', skill: 'shapes', level: 1,
         prompt: 'Which shape <b>always</b> has exactly one pair of parallel sides?',
         options: [
           { t: 'trapezoid', ok: true },
@@ -495,7 +529,7 @@ TDT.registerPack({
         explain: 'A trapezoid has exactly one pair of parallel sides.',
       },
       {
-        id: 'm4-g-02', type: 'ms', domain: 'G', level: 2, pick: 3,
+        id: 'm4-g-02', type: 'ms', domain: 'G', skill: 'shapes', level: 2, pick: 3,
         prompt: 'Select the <b>THREE</b> shapes that always have at least one right angle.',
         options: [
           { t: 'square', ok: true }, { t: 'rectangle', ok: true }, { t: 'right triangle', ok: true },
@@ -505,13 +539,13 @@ TDT.registerPack({
         explain: 'Squares, rectangles, and right triangles always have a 90° angle.',
       },
       {
-        id: 'm4-g-03', type: 'short', domain: 'G', level: 1, format: 'number', answer: ['4'],
+        id: 'm4-g-03', type: 'short', domain: 'G', skill: 'shapes', level: 1, format: 'number', answer: ['4'],
         prompt: 'How many lines of symmetry does a <b>square</b> have?',
         hint: 'Don\'t forget the diagonal folds!',
         explain: '2 lines (up-down and side-to-side) + 2 diagonals = 4.',
       },
       {
-        id: 'm4-g-04', type: 'drag', domain: 'G', level: 2,
+        id: 'm4-g-04', type: 'drag', domain: 'G', skill: 'angles', level: 2,
         prompt: 'Sort each angle measure into the correct group.',
         zones: ['Acute', 'Right', 'Obtuse'],
         tokens: [
@@ -525,7 +559,7 @@ TDT.registerPack({
       // ================= Additional grade 4 math =================
       // ---------- Operations & Algebraic Thinking ----------
       {
-        id: 'm4-oa-11', type: 'ms', domain: 'OA', level: 1, pick: 3,
+        id: 'm4-oa-11', type: 'ms', domain: 'OA', skill: 'factors', level: 1, pick: 3,
         prompt: 'Select the <b>THREE</b> numbers that are multiples of 6.',
         options: [
           { t: '12', ok: true }, { t: '16' }, { t: '30', ok: true },
@@ -535,13 +569,13 @@ TDT.registerPack({
         explain: '6 × 2 = 12, 6 × 5 = 30, and 6 × 7 = 42.',
       },
       {
-        id: 'm4-oa-12', type: 'short', domain: 'OA', level: 1, format: 'number', answer: ['54'],
+        id: 'm4-oa-12', type: 'short', domain: 'OA', skill: 'divide', level: 1, format: 'number', answer: ['54'],
         prompt: 'What number goes in the box? &nbsp; <b>☐ ÷ 6 = 9</b>',
         hint: 'Division and multiplication are a fact family: 6 × 9 = ?',
         explain: '6 × 9 = 54, so 54 ÷ 6 = 9.',
       },
       {
-        id: 'm4-oa-13', type: 'mc', domain: 'OA', level: 2,
+        id: 'm4-oa-13', type: 'mc', domain: 'OA', skill: 'remainders', level: 2,
         prompt: 'Ava has 50 inches of ribbon. She cuts as many 6-inch pieces as she can. How many inches of ribbon are left over?',
         options: [
           { t: '2 inches', ok: true },
@@ -553,7 +587,7 @@ TDT.registerPack({
         explain: '6 × 8 = 48. 50 − 48 = 2 inches left over.',
       },
       {
-        id: 'm4-oa-14', type: 'dropdown', domain: 'OA', level: 3,
+        id: 'm4-oa-14', type: 'dropdown', domain: 'OA', skill: 'patterns', level: 3,
         prompt: 'Look at the pattern: <b>3, 7, 11, 15, 19</b>. Complete the sentences.',
         text: 'The rule is {0}. Every number in the pattern is {1}.',
         menus: [
@@ -564,7 +598,7 @@ TDT.registerPack({
         explain: 'Each number is 4 more than the last. Starting odd and adding an even number keeps every number odd.',
       },
       {
-        id: 'm4-oa-15', type: 'mc', domain: 'OA', level: 1,
+        id: 'm4-oa-15', type: 'mc', domain: 'OA', skill: 'mult-compare', level: 1,
         prompt: 'A pencil costs 9¢. A notebook costs 6 times as much as the pencil. How much does the notebook cost?',
         options: [
           { t: '54¢', ok: true },
@@ -576,7 +610,7 @@ TDT.registerPack({
         explain: '9 × 6 = 54¢.',
       },
       {
-        id: 'm4-oa-16', type: 'multipart', domain: 'OA', level: 3,
+        id: 'm4-oa-16', type: 'multipart', domain: 'OA', skill: 'word-problems', level: 3,
         prompt: 'A bakery packs 168 muffins into boxes. Each box holds 6 muffins.',
         parts: [
           { type: 'short', format: 'number', answer: ['28'], unit: 'boxes', prompt: 'How many boxes does the bakery fill?' },
@@ -596,7 +630,7 @@ TDT.registerPack({
 
       // ---------- Number & Operations in Base Ten ----------
       {
-        id: 'm4-nbt-12', type: 'mc', domain: 'NBT', level: 1,
+        id: 'm4-nbt-12', type: 'mc', domain: 'NBT', skill: 'place-value', level: 1,
         prompt: 'Which number is <b>two hundred six thousand, forty-one</b>?',
         options: [
           { t: '206,041', ok: true },
@@ -608,19 +642,19 @@ TDT.registerPack({
         explain: '206 thousands, then 041 → 206,041.',
       },
       {
-        id: 'm4-nbt-13', type: 'short', domain: 'NBT', level: 2, format: 'number', answer: ['83201'],
+        id: 'm4-nbt-13', type: 'short', domain: 'NBT', skill: 'add-sub', level: 2, format: 'number', answer: ['83201'],
         prompt: 'Add: <b>45,682 + 37,519</b>',
         hint: 'Estimate first: 46,000 + 38,000 = 84,000.',
         explain: '45,682 + 37,519 = 83,201.',
       },
       {
-        id: 'm4-nbt-14', type: 'short', domain: 'NBT', level: 3, format: 'number', answer: ['3654'],
+        id: 'm4-nbt-14', type: 'short', domain: 'NBT', skill: 'multiply', level: 3, format: 'number', answer: ['3654'],
         prompt: 'Multiply: <b>58 × 63</b>',
         hint: 'Break it apart: 58 × 60 and 58 × 3, then add.',
         explain: '58 × 60 = 3,480 and 58 × 3 = 174. 3,480 + 174 = 3,654.',
       },
       {
-        id: 'm4-nbt-15', type: 'mc', domain: 'NBT', level: 2,
+        id: 'm4-nbt-15', type: 'mc', domain: 'NBT', skill: 'place-value', level: 2,
         prompt: 'Which number is <b>10 times</b> as great as 4,050?',
         options: [
           { t: '40,500', ok: true },
@@ -632,7 +666,7 @@ TDT.registerPack({
         explain: '4,050 × 10 = 40,500.',
       },
       {
-        id: 'm4-nbt-16', type: 'drag', domain: 'NBT', level: 2, cap: 1, layout: 'row',
+        id: 'm4-nbt-16', type: 'drag', domain: 'NBT', skill: 'place-value', level: 2, cap: 1, layout: 'row',
         prompt: 'Put the numbers in order from <b>least</b> to <b>greatest</b>.',
         zones: ['Least', '2nd', '3rd', 'Greatest'],
         joiner: '<',
@@ -643,7 +677,7 @@ TDT.registerPack({
         explain: '98,765 < 99,999 < 102,345 < 120,000.',
       },
       {
-        id: 'm4-nbt-17', type: 'mc', domain: 'NBT', level: 3,
+        id: 'm4-nbt-17', type: 'mc', domain: 'NBT', skill: 'rounding', level: 3,
         prompt: 'A library has 4,862 books. It buys 3,129 more. <b>Round each number to the nearest thousand</b> to estimate how many books it has now.',
         options: [
           { t: 'about 8,000', ok: true },
@@ -655,13 +689,13 @@ TDT.registerPack({
         explain: '4,862 ≈ 5,000 and 3,129 ≈ 3,000. 5,000 + 3,000 = 8,000.',
       },
       {
-        id: 'm4-nbt-18', type: 'short', domain: 'NBT', level: 2, format: 'number', answer: ['234'],
+        id: 'm4-nbt-18', type: 'short', domain: 'NBT', skill: 'divide', level: 2, format: 'number', answer: ['234'],
         prompt: 'Divide: <b>936 ÷ 4</b>',
         hint: 'Check your answer by multiplying it by 4.',
         explain: '936 ÷ 4 = 234. Check: 234 × 4 = 936.',
       },
       {
-        id: 'm4-nbt-19', type: 'ms', domain: 'NBT', level: 3, pick: 2,
+        id: 'm4-nbt-19', type: 'ms', domain: 'NBT', skill: 'multiply', level: 3, pick: 2,
         prompt: 'Select the <b>TWO</b> expressions that are equal to <b>7 × 26</b>.',
         options: [
           { t: '(7 × 20) + (7 × 6)', ok: true },
@@ -676,7 +710,7 @@ TDT.registerPack({
 
       // ---------- Fractions & Decimals ----------
       {
-        id: 'm4-nf-14', type: 'drag', domain: 'NF', level: 2,
+        id: 'm4-nf-14', type: 'drag', domain: 'NF', skill: 'compare-fractions', level: 2,
         prompt: 'Sort each fraction by comparing it to [[1/2]].',
         zones: ['Less than [[1/2]]', 'Equal to [[1/2]]', 'Greater than [[1/2]]'],
         tokens: [
@@ -688,13 +722,13 @@ TDT.registerPack({
         explain: '[[2/5]] and [[3/8]] are less than half. [[4/8]] and [[5/10]] equal half. [[4/6]] and [[7/12]] are more than half.',
       },
       {
-        id: 'm4-nf-15', type: 'short', domain: 'NF', level: 2, format: 'fraction', answer: ['88/100'],
+        id: 'm4-nf-15', type: 'short', domain: 'NF', skill: 'decimals', level: 2, format: 'fraction', answer: ['88/100'],
         prompt: 'Add: [[7/10]] + [[18/100]] = ? &nbsp; Write your answer in hundredths.',
         hint: 'Rename tenths as hundredths first: [[7/10]] = [[?/100]].',
         explain: '[[7/10]] = [[70/100]]. [[70/100]] + [[18/100]] = [[88/100]].',
       },
       {
-        id: 'm4-nf-16', type: 'mc', domain: 'NF', level: 2,
+        id: 'm4-nf-16', type: 'mc', domain: 'NF', skill: 'equiv-fractions', level: 2,
         prompt: 'Which mixed number is equal to [[5/3]]?',
         options: [
           { t: '[[1 2/3]]', ok: true },
@@ -706,7 +740,7 @@ TDT.registerPack({
         explain: '[[3/3]] = 1 whole, with [[2/3]] left over: [[1 2/3]].',
       },
       {
-        id: 'm4-nf-17', type: 'numberline', domain: 'NF', level: 3,
+        id: 'm4-nf-17', type: 'numberline', domain: 'NF', skill: 'fraction-line', level: 3,
         prompt: 'Click to place a point at [[5/4]] on the number line.',
         min: 0, max: 2, ticks: 8, answer: 1.25, answerLabel: '5/4',
         labels: [[0, '0'], [1, '1'], [2, '2']],
@@ -714,7 +748,7 @@ TDT.registerPack({
         explain: 'Each jump is [[1/4]]. [[4/4]] = 1, and one more jump is [[5/4]].',
       },
       {
-        id: 'm4-nf-18', type: 'mc', domain: 'NF', level: 3,
+        id: 'm4-nf-18', type: 'mc', domain: 'NF', skill: 'fraction-ops', level: 3,
         prompt: 'Which shows [[5/8]] broken apart into a sum of fractions?',
         options: [
           { t: '[[1/8]] + [[2/8]] + [[2/8]]', ok: true },
@@ -726,7 +760,7 @@ TDT.registerPack({
         explain: '1 + 2 + 2 = 5 eighths.',
       },
       {
-        id: 'm4-nf-19', type: 'dropdown', domain: 'NF', level: 1,
+        id: 'm4-nf-19', type: 'dropdown', domain: 'NF', skill: 'decimals', level: 1,
         prompt: 'Look at the number <b>3.47</b>. Complete the sentence.',
         text: 'The 4 is in the {0} place, and the 7 is in the {1} place.',
         menus: [
@@ -737,13 +771,13 @@ TDT.registerPack({
         explain: '3.47 = 3 ones, 4 tenths, 7 hundredths.',
       },
       {
-        id: 'm4-nf-20', type: 'short', domain: 'NF', level: 2, format: 'decimal', answer: ['0.36'],
+        id: 'm4-nf-20', type: 'short', domain: 'NF', skill: 'decimals', level: 2, format: 'decimal', answer: ['0.36'],
         prompt: 'Write [[36/100]] as a decimal.',
         hint: 'Hundredths use two places after the decimal point.',
         explain: '36 hundredths = 0.36',
       },
       {
-        id: 'm4-nf-21', type: 'multipart', domain: 'NF', level: 3,
+        id: 'm4-nf-21', type: 'multipart', domain: 'NF', skill: 'fraction-ops', level: 3,
         prompt: 'Leo’s water bottle holds [[3/4]] liter. He fills it and drinks it all 6 times during a hike.',
         parts: [
           { type: 'short', format: 'fraction', answer: ['18/4'], prompt: 'How many liters of water does Leo drink? Write your answer as a fraction.' },
@@ -763,13 +797,13 @@ TDT.registerPack({
 
       // ---------- Measurement & Data ----------
       {
-        id: 'm4-md-13', type: 'short', domain: 'MD', level: 1, format: 'number', answer: ['180'], unit: 'minutes',
+        id: 'm4-md-13', type: 'short', domain: 'MD', skill: 'units', level: 1, format: 'number', answer: ['180'], unit: 'minutes',
         prompt: 'How many minutes are in <b>3 hours</b>?',
         hint: '1 hour = 60 minutes.',
         explain: '3 × 60 = 180 minutes.',
       },
       {
-        id: 'm4-md-14', type: 'mc', domain: 'MD', level: 2,
+        id: 'm4-md-14', type: 'mc', domain: 'MD', skill: 'units', level: 2,
         prompt: 'Which of these is the <b>heaviest</b>?',
         options: [
           { t: '3,200 grams', ok: true },
@@ -781,13 +815,13 @@ TDT.registerPack({
         explain: '3 kg = 3,000 g and 2 kg 900 g = 2,900 g. 3,200 g is the greatest.',
       },
       {
-        id: 'm4-md-15', type: 'short', domain: 'MD', level: 2, format: 'number', answer: ['84'], unit: 'square feet',
+        id: 'm4-md-15', type: 'short', domain: 'MD', skill: 'area-perimeter', level: 2, format: 'number', answer: ['84'], unit: 'square feet',
         prompt: 'A garden is 12 feet long and 7 feet wide. What is its <b>area</b>?',
         hint: 'Area = length × width.',
         explain: '12 × 7 = 84 square feet.',
       },
       {
-        id: 'm4-md-16', type: 'mc', domain: 'MD', level: 3,
+        id: 'm4-md-16', type: 'mc', domain: 'MD', skill: 'area-perimeter', level: 3,
         prompt: 'A rectangle has a <b>perimeter</b> of 26 cm. Its length is 8 cm. What is its width?',
         options: [
           { t: '5 cm', ok: true },
@@ -799,21 +833,21 @@ TDT.registerPack({
         explain: '26 − 8 − 8 = 10 cm for both widths, so each width is 5 cm.',
       },
       {
-        id: 'm4-md-17', type: 'clock', domain: 'MD', level: 3,
+        id: 'm4-md-17', type: 'clock', domain: 'MD', skill: 'time', level: 3,
         prompt: 'Swim practice ended at <b>5:10</b>. It lasted <b>45 minutes</b>. Set the clock to show when practice <b>started</b>.',
         answer: { h: 4, m: 25 },
         hint: 'Count backward: 5:10 → 5:00 is 10 minutes. How many more minutes back?',
         explain: '5:10 − 10 min = 5:00. 45 − 10 = 35 more minutes back → 4:25.',
       },
       {
-        id: 'm4-md-18', type: 'angle', domain: 'MD', level: 3,
+        id: 'm4-md-18', type: 'angle', domain: 'MD', skill: 'angles', level: 3,
         prompt: 'An angle is made of two parts: one measures 60° and the other measures 50°. Drag the dot to draw the <b>whole</b> angle.',
         answer: 110,
         hint: 'Add the parts first.',
         explain: '60° + 50° = 110°, which is an obtuse angle.',
       },
       {
-        id: 'm4-md-19', type: 'lineplot', domain: 'MD', level: 1,
+        id: 'm4-md-19', type: 'lineplot', domain: 'MD', skill: 'data', level: 1,
         prompt: 'Plant heights, in inches: <b>[[1/2]], 1, [[1/2]], [[1 1/2]], 1, [[1/2]], 2</b>. Make a line plot of the data.',
         values: ['[[1/2]]', '1', '[[1 1/2]]', '2'],
         answer: [3, 2, 1, 1], max: 6,
@@ -821,7 +855,7 @@ TDT.registerPack({
         explain: '[[1/2]] appears 3 times, 1 appears twice, and [[1 1/2]] and 2 appear once each.',
       },
       {
-        id: 'm4-md-20', type: 'bargraph', domain: 'MD', level: 3,
+        id: 'm4-md-20', type: 'bargraph', domain: 'MD', skill: 'data', level: 3,
         prompt: 'Make a bar graph of the books the class read: <b>Week 1: 15, Week 2: 25, Week 3: 10, Week 4: 30</b>.',
         title: 'Books Read', yLabel: 'Books',
         categories: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
@@ -830,7 +864,7 @@ TDT.registerPack({
         explain: 'Counting by 5s: 15, 25, 10, and 30.',
       },
       {
-        id: 'm4-md-21', type: 'mc', domain: 'MD', level: 2,
+        id: 'm4-md-21', type: 'mc', domain: 'MD', skill: 'add-sub', level: 2,
         prompt: 'Jo has $4.75. She buys a book for $2.80. How much money does she have left?',
         options: [
           { t: '$1.95', ok: true },
@@ -844,7 +878,7 @@ TDT.registerPack({
 
       // ---------- Geometry ----------
       {
-        id: 'm4-g-05', type: 'mc', domain: 'G', level: 1,
+        id: 'm4-g-05', type: 'mc', domain: 'G', skill: 'shapes', level: 1,
         prompt: 'Two lines cross and make four square corners (right angles). What are these lines called?',
         options: [
           { t: 'perpendicular lines', ok: true },
@@ -856,7 +890,7 @@ TDT.registerPack({
         explain: 'Lines that cross at right angles are perpendicular.',
       },
       {
-        id: 'm4-g-06', type: 'drag', domain: 'G', level: 2,
+        id: 'm4-g-06', type: 'drag', domain: 'G', skill: 'shapes', level: 2,
         prompt: 'Sort each shape.',
         zones: ['Has parallel sides', 'No parallel sides'],
         tokens: [
@@ -867,13 +901,13 @@ TDT.registerPack({
         explain: 'Squares, trapezoids, and regular hexagons have parallel sides. Triangles and regular pentagons do not.',
       },
       {
-        id: 'm4-g-07', type: 'short', domain: 'G', level: 2, format: 'number', answer: ['3'],
+        id: 'm4-g-07', type: 'short', domain: 'G', skill: 'shapes', level: 2, format: 'number', answer: ['3'],
         prompt: 'How many lines of symmetry does an <b>equilateral triangle</b> (all sides equal) have?',
         hint: 'Try folding from each corner to the middle of the opposite side.',
         explain: 'One fold from each of the 3 corners: 3 lines of symmetry.',
       },
       {
-        id: 'm4-g-08', type: 'ms', domain: 'G', level: 2, pick: 2,
+        id: 'm4-g-08', type: 'ms', domain: 'G', skill: 'shapes', level: 2, pick: 2,
         prompt: 'Select the <b>TWO</b> capital letters that have at least one line of symmetry.',
         options: [
           { t: 'A', ok: true }, { t: 'F' }, { t: 'H', ok: true }, { t: 'G' }, { t: 'R' }, { t: 'J' },
@@ -882,7 +916,7 @@ TDT.registerPack({
         explain: 'A folds down the middle. H folds down the middle and across the middle.',
       },
       {
-        id: 'm4-g-09', type: 'mc', domain: 'G', level: 3,
+        id: 'm4-g-09', type: 'mc', domain: 'G', skill: 'shapes', level: 3,
         prompt: 'A triangle has angles of 90°, 35°, and 55°. Which word best describes the triangle?',
         options: [
           { t: 'right', ok: true },
@@ -967,7 +1001,7 @@ TDT.registerPack({
     items: [
       // ---------- The Top of the Wall (literary) ----------
       {
-        id: 'e4-wall-1', type: 'mc', domain: 'RL', level: 1, passage: 'p4-wall',
+        id: 'e4-wall-1', type: 'mc', domain: 'RL', skill: 'key-details', level: 1, passage: 'p4-wall',
         prompt: 'Why did Nora keep stopping at the blue hold before Saturday?',
         options: [
           { t: 'She got scared when she looked down.', ok: true },
@@ -979,7 +1013,7 @@ TDT.registerPack({
         explain: 'Paragraph 3: "Each time she reached the blue hold, she made the mistake of looking down."',
       },
       {
-        id: 'e4-wall-2', type: 'multipart', domain: 'RL', level: 3, passage: 'p4-wall',
+        id: 'e4-wall-2', type: 'multipart', domain: 'RL', skill: 'main-idea', level: 3, passage: 'p4-wall',
         prompt: 'This question has two parts. Answer Part A, then Part B.',
         parts: [
           {
@@ -1006,7 +1040,7 @@ TDT.registerPack({
         explain: 'Nora succeeds when she focuses on "the next hold" instead of the whole wall.',
       },
       {
-        id: 'e4-wall-3', type: 'mc', domain: 'RL', level: 2, passage: 'p4-wall',
+        id: 'e4-wall-3', type: 'mc', domain: 'RL', skill: 'figurative', level: 2, passage: 'p4-wall',
         prompt: 'In paragraph 8, the author writes that Nora\'s "legs felt like noodles." What does this mean?',
         options: [
           { t: 'Her legs felt weak and shaky.', ok: true },
@@ -1018,7 +1052,7 @@ TDT.registerPack({
         explain: 'Cooked noodles are floppy, so her legs felt weak and wobbly after the climb.',
       },
       {
-        id: 'e4-wall-4', type: 'highlight', domain: 'RL', level: 2, passage: 'p4-wall', pick: 2,
+        id: 'e4-wall-4', type: 'highlight', domain: 'RL', skill: 'character', level: 2, passage: 'p4-wall', pick: 2,
         prompt: 'Paragraph 6 is shown below. Click the <b>TWO</b> sentences that show Nora using Mr. Diaz\'s advice.',
         sentences: [
           'Then her fingers closed around the blue hold.',
@@ -1032,7 +1066,7 @@ TDT.registerPack({
         explain: 'She breathes (his advice) and says "Next hold" (thinking only about the next hold).',
       },
       {
-        id: 'e4-wall-5', type: 'drag', domain: 'RL', level: 1, passage: 'p4-wall', cap: 1,
+        id: 'e4-wall-5', type: 'drag', domain: 'RL', skill: 'structure', level: 1, passage: 'p4-wall', cap: 1,
         prompt: 'Put the events from the story in order.',
         zones: ['First', 'Second', 'Third', 'Last'],
         tokens: [
@@ -1045,7 +1079,7 @@ TDT.registerPack({
         explain: 'The events go in the order they appear in the story.',
       },
       {
-        id: 'e4-wall-6', type: 'write', domain: 'W', level: 3, passage: 'p4-wall',
+        id: 'e4-wall-6', type: 'write', domain: 'W', skill: 'writing', level: 3, passage: 'p4-wall',
         prompt: 'How does Nora change from the beginning of the story to the end? Write a paragraph. Use details from the story to support your answer.',
         checklist: [
           'My first sentence answers the question.',
@@ -1059,7 +1093,7 @@ TDT.registerPack({
 
       // ---------- Nature's Engineers (informational) ----------
       {
-        id: 'e4-bvr-1', type: 'mc', domain: 'RI', level: 2, passage: 'p4-beavers',
+        id: 'e4-bvr-1', type: 'mc', domain: 'RI', skill: 'main-idea', level: 2, passage: 'p4-beavers',
         prompt: 'What is the main idea of the passage?',
         options: [
           { t: 'Beavers build dams and lodges that keep them safe and change the land around them.', ok: true },
@@ -1071,7 +1105,7 @@ TDT.registerPack({
         explain: 'Every paragraph connects to beavers\' building and how it affects them and the land.',
       },
       {
-        id: 'e4-bvr-2', type: 'multipart', domain: 'RI', level: 3, passage: 'p4-beavers',
+        id: 'e4-bvr-2', type: 'multipart', domain: 'RI', skill: 'key-details', level: 3, passage: 'p4-beavers',
         prompt: 'This question has two parts. Answer Part A, then Part B.',
         parts: [
           {
@@ -1097,7 +1131,7 @@ TDT.registerPack({
         explain: 'Paragraph 4 says the entrances are underwater "so predators cannot easily get in."',
       },
       {
-        id: 'e4-bvr-3', type: 'mc', domain: 'RI', level: 1, passage: 'p4-beavers',
+        id: 'e4-bvr-3', type: 'mc', domain: 'RI', skill: 'word-meaning', level: 1, passage: 'p4-beavers',
         prompt: 'Read this sentence from paragraph 1: <i>"An engineer is someone who designs and builds things to solve a problem."</i> Based on the passage, what is an <b>engineer</b>?',
         options: [
           { t: 'someone who designs and builds things to solve a problem', ok: true },
@@ -1109,7 +1143,7 @@ TDT.registerPack({
         explain: 'The author defines the word: "someone who designs and builds things to solve a problem."',
       },
       {
-        id: 'e4-bvr-4', type: 'drag', domain: 'RI', level: 2, passage: 'p4-beavers',
+        id: 'e4-bvr-4', type: 'drag', domain: 'RI', skill: 'structure', level: 2, passage: 'p4-beavers',
         prompt: 'Sort each detail from the passage into the correct group.',
         zones: ['Helps the beavers', 'Helps other living things', 'Causes problems for people'],
         tokens: [
@@ -1124,7 +1158,7 @@ TDT.registerPack({
         explain: 'Each detail matches the paragraph it came from.',
       },
       {
-        id: 'e4-bvr-5', type: 'ms', domain: 'RI', level: 2, passage: 'p4-beavers', pick: 2,
+        id: 'e4-bvr-5', type: 'ms', domain: 'RI', skill: 'key-details', level: 2, passage: 'p4-beavers', pick: 2,
         prompt: 'Select the <b>TWO</b> details that best show why beavers are called "engineers."',
         options: [
           { t: 'They build dams by piling branches and packing them with mud.', ok: true },
@@ -1137,7 +1171,7 @@ TDT.registerPack({
         explain: 'Dams and lodges are things beavers design and build to solve their safety problem.',
       },
       {
-        id: 'e4-bvr-6', type: 'mc', domain: 'RI', level: 2, passage: 'p4-beavers',
+        id: 'e4-bvr-6', type: 'mc', domain: 'RI', skill: 'structure', level: 2, passage: 'p4-beavers',
         prompt: 'How is paragraph 6 organized?',
         options: [
           { t: 'problem and solution', ok: true },
@@ -1151,7 +1185,7 @@ TDT.registerPack({
 
       // ---------- First Snow (poem) ----------
       {
-        id: 'e4-snow-1', type: 'mc', domain: 'RL', level: 1, passage: 'p4-snow',
+        id: 'e4-snow-1', type: 'mc', domain: 'RL', skill: 'figurative', level: 1, passage: 'p4-snow',
         prompt: 'In stanza 2, what are the "tiny parachutes"?',
         options: [
           { t: 'snowflakes', ok: true },
@@ -1163,7 +1197,7 @@ TDT.registerPack({
         explain: 'The poem is called "First Snow," and snowflakes drift down slowly like tiny parachutes.',
       },
       {
-        id: 'e4-snow-2', type: 'mc', domain: 'RL', level: 2, passage: 'p4-snow',
+        id: 'e4-snow-2', type: 'mc', domain: 'RL', skill: 'character', level: 2, passage: 'p4-snow',
         prompt: 'What does the detail about Mr. Hale in stanza 3 show?',
         options: [
           { t: 'The first snow is special enough to surprise even a serious adult.', ok: true },
@@ -1175,7 +1209,7 @@ TDT.registerPack({
         explain: 'A teacher who never looks away stops and smiles at the snow — so the snow is special.',
       },
       {
-        id: 'e4-snow-3', type: 'multipart', domain: 'RL', level: 3, passage: 'p4-snow',
+        id: 'e4-snow-3', type: 'multipart', domain: 'RL', skill: 'figurative', level: 3, passage: 'p4-snow',
         prompt: 'This question has two parts. Answer Part A, then Part B.',
         parts: [
           {
@@ -1201,7 +1235,7 @@ TDT.registerPack({
         explain: 'Fresh snow is like a clean page — the kids "write" on it with their boot prints.',
       },
       {
-        id: 'e4-snow-4', type: 'drag', domain: 'RL', level: 2, passage: 'p4-snow',
+        id: 'e4-snow-4', type: 'drag', domain: 'RL', skill: 'figurative', level: 2, passage: 'p4-snow',
         prompt: 'The mood of the poem changes. Drag each phrase to show whether it creates the mood at the <b>beginning</b> or the <b>end</b> of the poem.',
         zones: ['Beginning: quiet, waiting', 'End: excited, joyful'],
         tokens: [
@@ -1216,7 +1250,7 @@ TDT.registerPack({
 
       // ---------- Stand-alone language & writing ----------
       {
-        id: 'e4-lang-1', type: 'dropdown', domain: 'L', level: 1,
+        id: 'e4-lang-1', type: 'dropdown', domain: 'L', skill: 'grammar', level: 1,
         prompt: 'Choose the word that correctly completes the sentence.',
         text: 'The dog wagged {0} tail when we got home.',
         menus: [{ options: ['its', 'it\'s', 'its\''], answer: 0 }],
@@ -1224,7 +1258,7 @@ TDT.registerPack({
         explain: '"It\'s" means "it is." The tail belongs to the dog, so use "its."',
       },
       {
-        id: 'e4-lang-2', type: 'dropdown', domain: 'L', level: 1,
+        id: 'e4-lang-2', type: 'dropdown', domain: 'L', skill: 'grammar', level: 1,
         prompt: 'Choose the word that correctly completes the sentence.',
         text: 'My aunt, {0} lives in Madison, is coming to visit.',
         menus: [{ options: ['who', 'which', 'what'], answer: 0 }],
@@ -1232,7 +1266,7 @@ TDT.registerPack({
         explain: 'An aunt is a person, so use "who."',
       },
       {
-        id: 'e4-lang-3', type: 'mc', domain: 'L', level: 2,
+        id: 'e4-lang-3', type: 'mc', domain: 'L', skill: 'punctuation', level: 2,
         prompt: 'Which sentence uses a comma correctly?',
         options: [
           { t: 'I wanted to go sledding, but the hill was too icy.', ok: true },
@@ -1244,7 +1278,7 @@ TDT.registerPack({
         explain: 'Two complete sentences joined by "but" need a comma before "but."',
       },
       {
-        id: 'e4-lang-4', type: 'mc', domain: 'L', level: 1,
+        id: 'e4-lang-4', type: 'mc', domain: 'L', skill: 'word-meaning', level: 1,
         prompt: 'What does the word <b>unbreakable</b> mean?',
         options: [
           { t: 'not able to be broken', ok: true },
@@ -1256,7 +1290,7 @@ TDT.registerPack({
         explain: 'un- = not, -able = able to be. Unbreakable = not able to be broken.',
       },
       {
-        id: 'e4-lang-5', type: 'dropdown', domain: 'L', level: 2,
+        id: 'e4-lang-5', type: 'dropdown', domain: 'L', skill: 'grammar', level: 2,
         prompt: 'Choose the verb that correctly completes the sentence.',
         text: 'Right now, the students {0} for the spelling test.',
         menus: [{ options: ['are studying', 'studied', 'will study'], answer: 0 }],
@@ -1264,7 +1298,7 @@ TDT.registerPack({
         explain: '"Right now" means it\'s happening at this moment, so use "are studying."',
       },
       {
-        id: 'e4-lang-6', type: 'ms', domain: 'L', level: 2, pick: 2,
+        id: 'e4-lang-6', type: 'ms', domain: 'L', skill: 'punctuation', level: 2, pick: 2,
         prompt: 'Read the sentence: <i>"My family visited lake michigan last summer."</i> Select the <b>TWO</b> words that should begin with a capital letter.',
         options: [
           { t: 'family' }, { t: 'visited' }, { t: 'lake', ok: true },
@@ -1274,7 +1308,7 @@ TDT.registerPack({
         explain: '"Lake Michigan" is the name of a specific place.',
       },
       {
-        id: 'e4-lang-7', type: 'highlight', domain: 'L', level: 2, pick: 1,
+        id: 'e4-lang-7', type: 'highlight', domain: 'L', skill: 'grammar', level: 2, pick: 1,
         prompt: 'Click the sentence that has an error in it.',
         sentences: [
           'Our class planted a garden in the spring.',
@@ -1287,7 +1321,7 @@ TDT.registerPack({
         explain: '"Bigger then" should be "bigger than" — we are comparing.',
       },
       {
-        id: 'e4-lang-8', type: 'write', domain: 'W', level: 2,
+        id: 'e4-lang-8', type: 'write', domain: 'W', skill: 'writing', level: 2,
         prompt: 'Some schools have recess <b>before</b> lunch. Other schools have recess <b>after</b> lunch. Which do you think is better? Write a paragraph that states your opinion and gives reasons.',
         checklist: [
           'My first sentence clearly states my opinion.',
@@ -1301,7 +1335,7 @@ TDT.registerPack({
 
       // ---------- Clues Left by the Ice (informational) ----------
       {
-        id: 'e4-ice-1', type: 'mc', domain: 'RI', level: 1, passage: 'p4-ice',
+        id: 'e4-ice-1', type: 'mc', domain: 'RI', skill: 'key-details', level: 1, passage: 'p4-ice',
         prompt: 'According to paragraph 3, how did a kettle form?',
         options: [
           { t: 'A buried chunk of ice melted, and the ground above it sank.', ok: true },
@@ -1313,7 +1347,7 @@ TDT.registerPack({
         explain: 'A chunk of ice was buried, it melted, and the ground on top of it sank.',
       },
       {
-        id: 'e4-ice-2', type: 'mc', domain: 'RI', level: 2, passage: 'p4-ice',
+        id: 'e4-ice-2', type: 'mc', domain: 'RI', skill: 'word-meaning', level: 2, passage: 'p4-ice',
         prompt: 'In paragraph 5, what does the word <b>erratic</b> mean?',
         options: [
           { t: 'a boulder that does not match the rock around it', ok: true },
@@ -1325,7 +1359,7 @@ TDT.registerPack({
         explain: 'Paragraph 5: "An erratic is a boulder that does not match the rock around it."',
       },
       {
-        id: 'e4-ice-3', type: 'mc', domain: 'RI', level: 2, passage: 'p4-ice',
+        id: 'e4-ice-3', type: 'mc', domain: 'RI', skill: 'figurative', level: 2, passage: 'p4-ice',
         prompt: 'In paragraph 4, the author says the glacier moved material "like a giant conveyor belt." Why does the author use this comparison?',
         options: [
           { t: 'to help readers picture how the glacier carried material along', ok: true },
@@ -1337,7 +1371,7 @@ TDT.registerPack({
         explain: 'A conveyor belt carries things along, just like the glacier carried rocks and soil.',
       },
       {
-        id: 'e4-ice-4', type: 'drag', domain: 'RI', level: 2, passage: 'p4-ice', cap: 1,
+        id: 'e4-ice-4', type: 'drag', domain: 'RI', skill: 'word-meaning', level: 2, passage: 'p4-ice', cap: 1,
         prompt: 'Drag each description to the word it describes. One description will not be used.',
         zones: ['Kettle', 'Moraine', 'Erratic'],
         tokens: [
@@ -1350,7 +1384,7 @@ TDT.registerPack({
         explain: 'Kettle (paragraph 3), moraine (paragraph 4), erratic (paragraph 5). A sheet of ice is the glacier itself.',
       },
       {
-        id: 'e4-ice-5', type: 'multipart', domain: 'RI', level: 3, passage: 'p4-ice',
+        id: 'e4-ice-5', type: 'multipart', domain: 'RI', skill: 'main-idea', level: 3, passage: 'p4-ice',
         prompt: 'This question has two parts. Answer Part A, then Part B.',
         parts: [
           {
@@ -1377,7 +1411,7 @@ TDT.registerPack({
         explain: 'The passage explains how kettles, moraines, and erratics are clues to how the glacier shaped the land.',
       },
       {
-        id: 'e4-ice-6', type: 'highlight', domain: 'RI', level: 3, passage: 'p4-ice', pick: 1,
+        id: 'e4-ice-6', type: 'highlight', domain: 'RI', skill: 'figurative', level: 3, passage: 'p4-ice', pick: 1,
         prompt: 'Paragraph 5 is shown below. Click the sentence that uses a <b>comparison</b> to help explain an idea.',
         sentences: [
           'Some hikers also look for erratics.',
@@ -1390,7 +1424,7 @@ TDT.registerPack({
         explain: 'The author compares an erratic to a puzzle piece that doesn’t belong.',
       },
       {
-        id: 'e4-ice-7', type: 'write', domain: 'W', level: 3, passage: 'p4-ice',
+        id: 'e4-ice-7', type: 'write', domain: 'W', skill: 'writing', level: 3, passage: 'p4-ice',
         prompt: 'Explain how a glacier can change the land. Write a paragraph that uses at least <b>two</b> examples from the passage.',
         checklist: [
           'My first sentence introduces the topic.',
@@ -1404,7 +1438,7 @@ TDT.registerPack({
 
       // ---------- Roots Come First (literary) ----------
       {
-        id: 'e4-seed-1', type: 'mc', domain: 'RL', level: 1, passage: 'p4-seeds',
+        id: 'e4-seed-1', type: 'mc', domain: 'RL', skill: 'key-details', level: 1, passage: 'p4-seeds',
         prompt: 'Why does Priya think the seeds might be broken?',
         options: [
           { t: 'Nothing has come up after two weeks.', ok: true },
@@ -1416,7 +1450,7 @@ TDT.registerPack({
         explain: 'After two weeks of checking, there was "still nothing but dirt."',
       },
       {
-        id: 'e4-seed-2', type: 'mc', domain: 'RL', level: 2, passage: 'p4-seeds',
+        id: 'e4-seed-2', type: 'mc', domain: 'RL', skill: 'main-idea', level: 2, passage: 'p4-seeds',
         prompt: 'What does Grandpa Lou mean when he says, "Roots come first"?',
         options: [
           { t: 'Important growth happens underground before anyone can see it.', ok: true },
@@ -1428,7 +1462,7 @@ TDT.registerPack({
         explain: 'The seeds were growing roots underground, even though Priya couldn’t see any change.',
       },
       {
-        id: 'e4-seed-3', type: 'multipart', domain: 'RL', level: 3, passage: 'p4-seeds',
+        id: 'e4-seed-3', type: 'multipart', domain: 'RL', skill: 'character', level: 3, passage: 'p4-seeds',
         prompt: 'This question has two parts. Answer Part A, then Part B.',
         parts: [
           {
@@ -1454,7 +1488,7 @@ TDT.registerPack({
         explain: 'At first she grumbles that the seeds are broken. At the end she repeats Grandpa’s lesson: roots come first.',
       },
       {
-        id: 'e4-seed-4', type: 'mc', domain: 'RL', level: 2, passage: 'p4-seeds',
+        id: 'e4-seed-4', type: 'mc', domain: 'RL', skill: 'figurative', level: 2, passage: 'p4-seeds',
         prompt: 'In paragraph 6, the first leaves are "spread like open hands." This comparison helps the reader picture leaves that are —',
         options: [
           { t: 'wide open and reaching outward', ok: true },
@@ -1466,7 +1500,7 @@ TDT.registerPack({
         explain: 'Open hands are flat and spread wide, like new leaves.',
       },
       {
-        id: 'e4-seed-5', type: 'drag', domain: 'RL', level: 1, passage: 'p4-seeds', cap: 1,
+        id: 'e4-seed-5', type: 'drag', domain: 'RL', skill: 'structure', level: 1, passage: 'p4-seeds', cap: 1,
         prompt: 'Put the events from the story in order.',
         zones: ['First', 'Second', 'Third', 'Last'],
         tokens: [
@@ -1479,7 +1513,7 @@ TDT.registerPack({
         explain: 'The events go in the order they happen in the story.',
       },
       {
-        id: 'e4-seed-6', type: 'ms', domain: 'RL', level: 2, passage: 'p4-seeds', pick: 2,
+        id: 'e4-seed-6', type: 'ms', domain: 'RL', skill: 'character', level: 2, passage: 'p4-seeds', pick: 2,
         prompt: 'Select the <b>TWO</b> words that best describe Grandpa Lou.',
         options: [
           { t: 'patient', ok: true }, { t: 'wise', ok: true },
@@ -1491,7 +1525,7 @@ TDT.registerPack({
 
       // ---------- More language & writing ----------
       {
-        id: 'e4-lang-9', type: 'dropdown', domain: 'L', level: 1,
+        id: 'e4-lang-9', type: 'dropdown', domain: 'L', skill: 'grammar', level: 1,
         prompt: 'Choose the words that correctly complete the sentence.',
         text: 'We hung {0} coats over {1} by the door.',
         menus: [
@@ -1502,7 +1536,7 @@ TDT.registerPack({
         explain: '"Our coats" belong to us, and "over there" names a place.',
       },
       {
-        id: 'e4-lang-10', type: 'mc', domain: 'L', level: 2,
+        id: 'e4-lang-10', type: 'mc', domain: 'L', skill: 'grammar', level: 2,
         prompt: 'Which is a complete sentence?',
         options: [
           { t: 'The bus stopped at the corner.', ok: true },
@@ -1514,7 +1548,7 @@ TDT.registerPack({
         explain: '"The bus" (subject) "stopped" (verb), and the sentence is a complete thought.',
       },
       {
-        id: 'e4-lang-11', type: 'mc', domain: 'L', level: 2,
+        id: 'e4-lang-11', type: 'mc', domain: 'L', skill: 'punctuation', level: 2,
         prompt: 'Which sentence is punctuated correctly?',
         options: [
           { t: 'Ms. Ortiz said, "Please line up at the door."', ok: true },
@@ -1526,7 +1560,7 @@ TDT.registerPack({
         explain: 'Comma after "said," quotation marks around her words, and the period inside the closing mark.',
       },
       {
-        id: 'e4-lang-12', type: 'mc', domain: 'L', level: 1,
+        id: 'e4-lang-12', type: 'mc', domain: 'L', skill: 'word-meaning', level: 1,
         prompt: 'Read the sentence: <i>"The hikers were <b>exhausted</b> after the long climb, so they rested for an hour."</i> What does <b>exhausted</b> mean?',
         options: [
           { t: 'very tired', ok: true },
@@ -1538,7 +1572,7 @@ TDT.registerPack({
         explain: 'They rested after a long climb, so exhausted means very tired.',
       },
       {
-        id: 'e4-lang-13', type: 'ms', domain: 'L', level: 2, pick: 2,
+        id: 'e4-lang-13', type: 'ms', domain: 'L', skill: 'word-meaning', level: 2, pick: 2,
         prompt: 'Select the <b>TWO</b> words that mean almost the same as <b>enormous</b>.',
         options: [
           { t: 'huge', ok: true }, { t: 'gigantic', ok: true },
@@ -1548,7 +1582,7 @@ TDT.registerPack({
         explain: 'Huge and gigantic are synonyms for enormous. Tiny is an antonym.',
       },
       {
-        id: 'e4-lang-14', type: 'highlight', domain: 'L', level: 2, pick: 1,
+        id: 'e4-lang-14', type: 'highlight', domain: 'L', skill: 'grammar', level: 2, pick: 1,
         prompt: 'Click the sentence that uses the <b>wrong</b> word.',
         sentences: [
           'Their dog barked at the mail carrier.',
@@ -1561,7 +1595,7 @@ TDT.registerPack({
         explain: '"It’s" means "it is." The bowl belongs to the cat, so it should be "its food bowl."',
       },
       {
-        id: 'e4-lang-15', type: 'write', domain: 'W', level: 2,
+        id: 'e4-lang-15', type: 'write', domain: 'W', skill: 'writing', level: 2,
         prompt: 'Think of a time you tried something that was hard at first. Write a paragraph that tells what happened and how you felt by the end.',
         checklist: [
           'My first sentence tells what I tried.',

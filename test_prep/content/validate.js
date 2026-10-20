@@ -22,7 +22,7 @@ vm.createContext(ctx);
 const packFiles = fs.readdirSync(dir).filter(f => /^grade\d+\.js$/.test(f));
 for (const f of packFiles) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f });
 vm.runInContext(engineSrc, ctx, { filename: 'engine' });
-const { Types, gradeItem } = ctx.window.TDTEngine;
+const { Types, gradeItem, TOOLS } = ctx.window.TDTEngine;
 
 // Make sure every grade pack has a script tag in the HTML.
 for (const f of packFiles) {
@@ -110,6 +110,13 @@ function checkShape(it, id, isPart) {
 
 for (const [grade, pack] of Object.entries(ctx.TDT.packs)) {
   const ids = new Set();
+  const skills = pack.skills || {};
+  if (!pack.skills) warn(`grade ${grade}`, 'no skills catalog — the Study Coach will have nothing to suggest');
+  for (const [k, sk] of Object.entries(skills)) {
+    if (!['math', 'ela'].includes(sk.subject)) err(`grade ${grade} skill ${k}`, 'subject must be "math" or "ela"');
+    if (!sk.name) err(`grade ${grade} skill ${k}`, 'missing name');
+    if (sk.tool && !TOOLS[sk.tool]) err(`grade ${grade} skill ${k}`, `unknown tool "${sk.tool}" (see TOOLS in test-day-trainer.html)`);
+  }
   for (const subj of ['math', 'ela']) {
     const sec = pack[subj];
     if (!sec) { err(`grade ${grade}`, `missing ${subj} section`); continue; }
@@ -123,6 +130,9 @@ for (const [grade, pack] of Object.entries(ctx.TDT.packs)) {
       if (!sec.domains[it.domain]) err(id, `unknown domain "${it.domain}"`);
       if (![1, 2, 3].includes(it.level)) err(id, 'level must be 1, 2, or 3');
       if (it.passage && !passages.has(it.passage)) err(id, `unknown passage "${it.passage}"`);
+      if (!it.skill) warn(id, 'no skill tag (it won’t count toward Study Coach suggestions)');
+      else if (!skills[it.skill]) err(id, `unknown skill "${it.skill}"`);
+      else if (skills[it.skill].subject !== subj) err(id, `skill "${it.skill}" belongs to ${skills[it.skill].subject}, not ${subj}`);
       checkShape(it, id, false);
     }
     // Every level should have items so The Climb can move up and down.

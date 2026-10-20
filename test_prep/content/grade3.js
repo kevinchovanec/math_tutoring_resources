@@ -29,6 +29,33 @@
     grade: 3,
     calculator: false,
 
+    // Skills drive the Study Coach. "tool" links a related app elsewhere in this repo.
+    skills: {
+      'facts': { subject: 'math', name: 'Multiplication & division facts', tool: 'multdiv' },
+      'mult-meaning': { subject: 'math', name: 'Multiplication ideas & properties', tool: 'multdiv' },
+      'word-problems': { subject: 'math', name: 'Two-step word problems', tool: 'story' },
+      'rounding': { subject: 'math', name: 'Rounding & estimating', tool: 'telescope' },
+      'add-sub': { subject: 'math', name: 'Adding & subtracting within 1,000', tool: 'blocks' },
+      'place-value': { subject: 'math', name: 'Place value', tool: 'telescope' },
+      'fraction-basics': { subject: 'math', name: 'Fraction basics', tool: 'fracshapes' },
+      'fraction-line': { subject: 'math', name: 'Fractions on a number line', tool: 'fracline' },
+      'compare-fractions': { subject: 'math', name: 'Comparing & equivalent fractions', tool: 'fracline' },
+      'time': { subject: 'math', name: 'Time & elapsed time', tool: 'clock' },
+      'area-perimeter': { subject: 'math', name: 'Area & perimeter' },
+      'data': { subject: 'math', name: 'Graphs, tables & line plots' },
+      'units': { subject: 'math', name: 'Liquid volume & mass' },
+      'shapes': { subject: 'math', name: 'Shapes & quadrilaterals' },
+      'key-details': { subject: 'ela', name: 'Finding key details' },
+      'main-idea': { subject: 'ela', name: 'Main idea, theme & lesson' },
+      'character': { subject: 'ela', name: 'Characters & how they change' },
+      'figurative': { subject: 'ela', name: 'Figurative language & poems' },
+      'structure': { subject: 'ela', name: 'Order of events & text structure' },
+      'word-meaning': { subject: 'ela', name: 'Word meanings' },
+      'grammar': { subject: 'ela', name: 'Grammar & usage' },
+      'punctuation': { subject: 'ela', name: 'Capitals & punctuation' },
+      'writing': { subject: 'ela', name: 'Writing paragraphs' },
+    },
+
     math: {
       domains: {
         OA: 'Operations & Algebraic Thinking',
@@ -40,7 +67,7 @@
       items: [
         // ---------- Operations & Algebraic Thinking ----------
         {
-          id: 'm3-oa-01', type: 'mc', domain: 'OA', level: 1,
+          id: 'm3-oa-01', type: 'mc', domain: 'OA', skill: 'mult-meaning', level: 1,
           prompt: 'There are 4 bags with 5 apples in each bag. Which expression shows the total number of apples?',
           options: [
             { t: '4 × 5', ok: true },
@@ -52,19 +79,19 @@
           explain: '4 groups of 5 is 4 × 5 = 20 apples.',
         },
         {
-          id: 'm3-oa-02', type: 'short', domain: 'OA', level: 1, format: 'number', answer: ['56'],
+          id: 'm3-oa-02', type: 'short', domain: 'OA', skill: 'facts', level: 1, format: 'number', answer: ['56'],
           prompt: 'Multiply: <b>7 × 8</b>',
           hint: 'Try 7 × 4 = 28, then double it.',
           explain: '7 × 8 = 56.',
         },
         {
-          id: 'm3-oa-03', type: 'short', domain: 'OA', level: 1, format: 'number', answer: ['9'],
+          id: 'm3-oa-03', type: 'short', domain: 'OA', skill: 'facts', level: 1, format: 'number', answer: ['9'],
           prompt: 'Divide: <b>36 ÷ 4</b>',
           hint: 'Think: 4 × ? = 36',
           explain: '4 × 9 = 36, so 36 ÷ 4 = 9.',
         },
         {
-          id: 'm3-oa-04', type: 'mc', domain: 'OA', level: 2,
+          id: 'm3-oa-04', type: 'mc', domain: 'OA', skill: 'mult-meaning', level: 2,
           prompt: '24 crayons are shared equally among 6 kids. How many crayons does each kid get?',
           options: [
             { t: '4', ok: true },
@@ -76,7 +103,7 @@
           explain: '24 ÷ 6 = 4 crayons each.',
         },
         {
-          id: 'm3-oa-05', type: 'dropdown', domain: 'OA', level: 2,
+          id: 'm3-oa-05', type: 'dropdown', domain: 'OA', skill: 'facts', level: 2,
           prompt: 'Choose the number that makes each equation true.',
           text: '{0} × 6 = 42 &nbsp;&nbsp;&nbsp; and &nbsp;&nbsp;&nbsp; 48 ÷ {1} = 8',
           menus: [
@@ -87,7 +114,7 @@
           explain: '7 × 6 = 42, and 48 ÷ 6 = 8 because 6 × 8 = 48.',
         },
         {
-          id: 'm3-oa-06', type: 'ms', domain: 'OA', level: 2, pick: 2,
+          id: 'm3-oa-06', type: 'ms', domain: 'OA', skill: 'mult-meaning', level: 2, pick: 2,
           prompt: 'Select the <b>TWO</b> expressions that are equal to <b>3 × 8</b>.',
           options: [
             { t: '8 × 3', ok: true },
@@ -100,7 +127,7 @@
           explain: '8 × 3 = 24 (you can switch the factors), and 12 + 12 = 24 (8 is split into 4 and 4).',
         },
         {
-          id: 'm3-oa-07', type: 'mc', domain: 'OA', level: 3,
+          id: 'm3-oa-07', type: 'mc', domain: 'OA', skill: 'word-problems', level: 3,
           prompt: 'Mia had 45 stickers. She gave 9 to her brother. Then she put the rest equally on 4 pages. How many stickers are on each page?',
           options: [
             { t: '9', ok: true },
@@ -112,13 +139,13 @@
           explain: '45 − 9 = 36. 36 ÷ 4 = 9 stickers on each page.',
         },
         {
-          id: 'm3-oa-08', type: 'short', domain: 'OA', level: 1, format: 'number', answer: ['24'],
+          id: 'm3-oa-08', type: 'short', domain: 'OA', skill: 'facts', level: 1, format: 'number', answer: ['24'],
           prompt: 'Look at the pattern: <b>4, 8, 12, 16, ___, ___</b>. What is the <b>6th</b> number?',
           hint: 'What number is added each time? Keep counting until you reach the 6th number.',
           explain: 'Counting by 4s: 4, 8, 12, 16, 20, 24.',
         },
         {
-          id: 'm3-oa-09', type: 'mc', domain: 'OA', level: 3,
+          id: 'm3-oa-09', type: 'mc', domain: 'OA', skill: 'mult-meaning', level: 3,
           prompt: 'Ella says, "When you multiply 5 by any number, the answer is always odd." Which equation shows that Ella is <b>wrong</b>?',
           options: [
             { t: '5 × 2 = 10', ok: true },
@@ -130,7 +157,7 @@
           explain: '5 × 2 = 10, and 10 is even. So the answer is not always odd.',
         },
         {
-          id: 'm3-oa-10', type: 'multipart', domain: 'OA', level: 3,
+          id: 'm3-oa-10', type: 'multipart', domain: 'OA', skill: 'word-problems', level: 3,
           prompt: 'Movie tickets cost $8 each. Sam buys 4 tickets.',
           parts: [
             { type: 'short', format: 'number', answer: ['32'], unit: 'dollars', prompt: 'How much do the tickets cost in all?' },
@@ -148,7 +175,7 @@
           explain: '4 × $8 = $32. $50 − $32 = $18.',
         },
         {
-          id: 'm3-oa-11', type: 'drag', domain: 'OA', level: 2,
+          id: 'm3-oa-11', type: 'drag', domain: 'OA', skill: 'facts', level: 2,
           prompt: 'Is each equation true or false? Drag it to the correct group.',
           zones: ['True', 'False'],
           tokens: [
@@ -159,7 +186,7 @@
           explain: '8 × 7 = 56, 27 ÷ 3 = 9, and 9 × 0 = 0, so those three are false.',
         },
         {
-          id: 'm3-oa-12', type: 'mc', domain: 'OA', level: 2,
+          id: 'm3-oa-12', type: 'mc', domain: 'OA', skill: 'mult-meaning', level: 2,
           prompt: 'There are 5 rows of chairs with the same number of chairs, <i>c</i>, in each row. There are 40 chairs in all. Which equation matches the story?',
           options: [
             { t: '5 × <i>c</i> = 40', ok: true },
@@ -173,7 +200,7 @@
 
         // ---------- Number & Operations in Base Ten ----------
         {
-          id: 'm3-nbt-01', type: 'mc', domain: 'NBT', level: 1,
+          id: 'm3-nbt-01', type: 'mc', domain: 'NBT', skill: 'rounding', level: 1,
           prompt: 'Round <b>67</b> to the nearest <b>ten</b>.',
           options: [
             { t: '70', ok: true },
@@ -185,7 +212,7 @@
           explain: '67 is between 60 and 70. The ones digit is 7, so it rounds up to 70.',
         },
         {
-          id: 'm3-nbt-02', type: 'mc', domain: 'NBT', level: 2,
+          id: 'm3-nbt-02', type: 'mc', domain: 'NBT', skill: 'rounding', level: 2,
           prompt: 'Round <b>348</b> to the nearest <b>hundred</b>.',
           options: [
             { t: '300', ok: true },
@@ -197,19 +224,19 @@
           explain: 'The tens digit is 4, which is less than 5, so 348 rounds down to 300.',
         },
         {
-          id: 'm3-nbt-03', type: 'short', domain: 'NBT', level: 1, format: 'number', answer: ['574'],
+          id: 'm3-nbt-03', type: 'short', domain: 'NBT', skill: 'add-sub', level: 1, format: 'number', answer: ['574'],
           prompt: 'Add: <b>256 + 318</b>',
           hint: 'Estimate first: 250 + 320 is about 570.',
           explain: '256 + 318 = 574.',
         },
         {
-          id: 'm3-nbt-04', type: 'short', domain: 'NBT', level: 2, format: 'number', answer: ['256'],
+          id: 'm3-nbt-04', type: 'short', domain: 'NBT', skill: 'add-sub', level: 2, format: 'number', answer: ['256'],
           prompt: 'Subtract: <b>503 − 247</b>',
           hint: 'You will need to regroup across the zero. Check by adding your answer to 247.',
           explain: '503 − 247 = 256. Check: 256 + 247 = 503.',
         },
         {
-          id: 'm3-nbt-05', type: 'mc', domain: 'NBT', level: 2,
+          id: 'm3-nbt-05', type: 'mc', domain: 'NBT', skill: 'place-value', level: 2,
           prompt: 'What is <b>6 × 40</b>?',
           options: [
             { t: '240', ok: true },
@@ -221,7 +248,7 @@
           explain: '6 × 4 = 24, so 6 × 4 tens = 24 tens = 240.',
         },
         {
-          id: 'm3-nbt-06', type: 'dropdown', domain: 'NBT', level: 1,
+          id: 'm3-nbt-06', type: 'dropdown', domain: 'NBT', skill: 'place-value', level: 1,
           prompt: 'Choose the symbol that makes each comparison true.',
           text: '472 {0} 427 &nbsp;&nbsp;&nbsp; and &nbsp;&nbsp;&nbsp; 309 {1} 390',
           menus: [
@@ -232,7 +259,7 @@
           explain: '472 has 7 tens and 427 has 2 tens, so 472 > 427. 309 has 0 tens and 390 has 9 tens, so 309 < 390.',
         },
         {
-          id: 'm3-nbt-07', type: 'drag', domain: 'NBT', level: 1, cap: 1, layout: 'row',
+          id: 'm3-nbt-07', type: 'drag', domain: 'NBT', skill: 'place-value', level: 1, cap: 1, layout: 'row',
           prompt: 'Drag numbers into the boxes to write <b>608</b> in expanded form. Not every number will be used.',
           zones: ['Box 1', 'Box 2'],
           joiner: '+',
@@ -241,14 +268,14 @@
           explain: '608 = 600 + 8. There are no tens.',
         },
         {
-          id: 'm3-nbt-08', type: 'ms', domain: 'NBT', level: 2, pick: 2,
+          id: 'm3-nbt-08', type: 'ms', domain: 'NBT', skill: 'rounding', level: 2, pick: 2,
           prompt: 'Select the <b>TWO</b> numbers that round to <b>500</b> when rounded to the nearest hundred.',
           options: [{ t: '462', ok: true }, { t: '538', ok: true }, { t: '449' }, { t: '551' }, { t: '409' }],
           hint: 'Numbers from 450 up to 549 round to 500.',
           explain: '462 and 538 are both closer to 500. 449 and 409 round to 400, and 551 rounds to 600.',
         },
         {
-          id: 'm3-nbt-09', type: 'mc', domain: 'NBT', level: 3,
+          id: 'm3-nbt-09', type: 'mc', domain: 'NBT', skill: 'rounding', level: 3,
           prompt: 'A school has 389 students in the morning and 412 in the afternoon. <b>Round each number to the nearest hundred</b> to estimate the total.',
           options: [
             { t: 'about 800', ok: true },
@@ -260,7 +287,7 @@
           explain: '389 ≈ 400 and 412 ≈ 400. 400 + 400 = 800.',
         },
         {
-          id: 'm3-nbt-10', type: 'short', domain: 'NBT', level: 3, format: 'number', answer: ['535'], unit: 'apples',
+          id: 'm3-nbt-10', type: 'short', domain: 'NBT', skill: 'add-sub', level: 3, format: 'number', answer: ['535'], unit: 'apples',
           prompt: 'A farmer had 900 apples. He sold 365. How many apples does he have left?',
           hint: 'Regrouping across two zeros: 900 = 8 hundreds, 9 tens, 10 ones.',
           explain: '900 − 365 = 535. Check: 535 + 365 = 900.',
@@ -268,7 +295,7 @@
 
         // ---------- Fractions ----------
         {
-          id: 'm3-nf-01', type: 'mc', domain: 'NF', level: 1,
+          id: 'm3-nf-01', type: 'mc', domain: 'NF', skill: 'fraction-basics', level: 1,
           prompt: 'A pizza is cut into 8 equal slices. Ana eats 3 slices. What fraction of the pizza did she eat?',
           options: [
             { t: '[[3/8]]', ok: true },
@@ -280,21 +307,21 @@
           explain: '3 slices out of 8 equal slices = [[3/8]].',
         },
         {
-          id: 'm3-nf-02', type: 'numberline', domain: 'NF', level: 1,
+          id: 'm3-nf-02', type: 'numberline', domain: 'NF', skill: 'fraction-line', level: 1,
           prompt: 'Click to place a point at [[1/4]] on the number line.',
           min: 0, max: 1, ticks: 4, answer: 0.25, answerLabel: '1/4',
           hint: 'How many equal jumps are between 0 and 1?',
           explain: 'The line is split into 4 equal parts. [[1/4]] is one jump from 0.',
         },
         {
-          id: 'm3-nf-03', type: 'numberline', domain: 'NF', level: 2,
+          id: 'm3-nf-03', type: 'numberline', domain: 'NF', skill: 'fraction-line', level: 2,
           prompt: 'Click to place a point at [[2/3]] on the number line.',
           min: 0, max: 1, ticks: 3, answer: 2 / 3, answerLabel: '2/3',
           hint: 'Count the jumps between 0 and 1. Each one is a third.',
           explain: 'The line is split into thirds. Count 2 jumps from 0.',
         },
         {
-          id: 'm3-nf-04', type: 'numberline', domain: 'NF', level: 3,
+          id: 'm3-nf-04', type: 'numberline', domain: 'NF', skill: 'fraction-line', level: 3,
           prompt: 'Click to place a point at [[3/2]] on the number line.',
           min: 0, max: 2, ticks: 4, answer: 1.5, answerLabel: '3/2',
           labels: [[0, '0'], [1, '1'], [2, '2']],
@@ -302,7 +329,7 @@
           explain: 'Count 3 halves: [[1/2]], [[2/2]] (that’s 1), [[3/2]]. It is halfway between 1 and 2.',
         },
         {
-          id: 'm3-nf-05', type: 'dropdown', domain: 'NF', level: 2,
+          id: 'm3-nf-05', type: 'dropdown', domain: 'NF', skill: 'compare-fractions', level: 2,
           prompt: 'Choose the symbol that makes each comparison true.',
           text: '[[3/8]] {0} [[5/8]] &nbsp;&nbsp;&nbsp; and &nbsp;&nbsp;&nbsp; [[1/3]] {1} [[1/6]]',
           menus: [
@@ -313,7 +340,7 @@
           explain: '3 eighths is less than 5 eighths. Thirds are bigger pieces than sixths, so [[1/3]] > [[1/6]].',
         },
         {
-          id: 'm3-nf-06', type: 'mc', domain: 'NF', level: 1,
+          id: 'm3-nf-06', type: 'mc', domain: 'NF', skill: 'fraction-basics', level: 1,
           prompt: 'Which fraction is equal to <b>1 whole</b>?',
           options: [
             { t: '[[4/4]]', ok: true },
@@ -325,14 +352,14 @@
           explain: '4 out of 4 equal pieces is the whole thing.',
         },
         {
-          id: 'm3-nf-07', type: 'ms', domain: 'NF', level: 2, pick: 2,
+          id: 'm3-nf-07', type: 'ms', domain: 'NF', skill: 'compare-fractions', level: 2, pick: 2,
           prompt: 'Select the <b>TWO</b> fractions that are equivalent to [[1/2]].',
           options: [{ t: '[[2/4]]', ok: true }, { t: '[[3/6]]', ok: true }, { t: '[[1/3]]' }, { t: '[[2/3]]' }, { t: '[[4/6]]' }],
           hint: 'A fraction equal to [[1/2]] has a top number that is half of the bottom number.',
           explain: '2 is half of 4, and 3 is half of 6.',
         },
         {
-          id: 'm3-nf-08', type: 'mc', domain: 'NF', level: 3,
+          id: 'm3-nf-08', type: 'mc', domain: 'NF', skill: 'compare-fractions', level: 3,
           prompt: 'Which is more: [[1/3]] of a pizza or [[1/8]] of the same pizza?',
           options: [
             { t: '[[1/3]], because thirds are bigger pieces than eighths', ok: true },
@@ -344,13 +371,13 @@
           explain: 'Cutting a pizza into 3 pieces makes bigger slices than cutting it into 8.',
         },
         {
-          id: 'm3-nf-09', type: 'short', domain: 'NF', level: 1, format: 'fraction', answer: ['1/6'],
+          id: 'm3-nf-09', type: 'short', domain: 'NF', skill: 'fraction-basics', level: 1, format: 'fraction', answer: ['1/6'],
           prompt: 'What fraction of the rectangle is shaded?' + parts(6, 1),
           hint: 'Count all the equal parts for the bottom number. Count the shaded parts for the top number.',
           explain: '1 shaded part out of 6 equal parts = [[1/6]].',
         },
         {
-          id: 'm3-nf-10', type: 'mc', domain: 'NF', level: 2,
+          id: 'm3-nf-10', type: 'mc', domain: 'NF', skill: 'fraction-basics', level: 2,
           prompt: 'What fraction of the rectangle is shaded?' + parts(4, 3),
           options: [
             { t: '[[3/4]]', ok: true },
@@ -362,7 +389,7 @@
           explain: '3 shaded parts out of 4 equal parts = [[3/4]].',
         },
         {
-          id: 'm3-nf-11', type: 'drag', domain: 'NF', level: 2,
+          id: 'm3-nf-11', type: 'drag', domain: 'NF', skill: 'compare-fractions', level: 2,
           prompt: 'Sort each fraction.',
           zones: ['Less than 1 whole', 'Equal to 1 whole', 'More than 1 whole'],
           tokens: [
@@ -374,7 +401,7 @@
           explain: 'Top smaller than bottom: less than 1. Same: equal to 1. Top bigger: more than 1.',
         },
         {
-          id: 'm3-nf-12', type: 'multipart', domain: 'NF', level: 3,
+          id: 'm3-nf-12', type: 'multipart', domain: 'NF', skill: 'compare-fractions', level: 3,
           prompt: 'Jen and Max have sandwiches that are the same size. Jen eats [[2/4]] of her sandwich. Max eats [[1/2]] of his sandwich.',
           parts: [
             {
@@ -398,21 +425,21 @@
 
         // ---------- Measurement & Data ----------
         {
-          id: 'm3-md-01', type: 'clock', domain: 'MD', level: 1,
+          id: 'm3-md-01', type: 'clock', domain: 'MD', skill: 'time', level: 1,
           prompt: 'Set the clock to show <b>3:15</b>.',
           answer: { h: 3, m: 15 },
           hint: 'For 15 minutes, the minute hand points to the 3.',
           explain: 'The minute hand points to the 3 (15 minutes), and the hour hand is just past the 3.',
         },
         {
-          id: 'm3-md-02', type: 'clock', domain: 'MD', level: 2,
+          id: 'm3-md-02', type: 'clock', domain: 'MD', skill: 'time', level: 2,
           prompt: 'Set the clock to show <b>8:47</b>.',
           answer: { h: 8, m: 47 },
           hint: 'Count by 5s to 45 (the 9), then 2 more minutes.',
           explain: '47 minutes is 2 small marks past the 9. The hour hand is almost at the 9 but still shows 8.',
         },
         {
-          id: 'm3-md-03', type: 'mc', domain: 'MD', level: 2,
+          id: 'm3-md-03', type: 'mc', domain: 'MD', skill: 'time', level: 2,
           prompt: 'Lunch starts at <b>11:50</b> and lasts <b>30 minutes</b>. What time does lunch end?',
           options: [
             { t: '12:20', ok: true },
@@ -424,20 +451,20 @@
           explain: '11:50 + 10 minutes = 12:00. 20 more minutes = 12:20.',
         },
         {
-          id: 'm3-md-04', type: 'clock', domain: 'MD', level: 3,
+          id: 'm3-md-04', type: 'clock', domain: 'MD', skill: 'time', level: 3,
           prompt: 'A movie starts at <b>4:35</b> and lasts <b>50 minutes</b>. Set the clock to show when the movie ends.',
           answer: { h: 5, m: 25 },
           hint: '4:35 → 5:00 is 25 minutes. How many more minutes after that?',
           explain: '4:35 + 25 minutes = 5:00. 50 − 25 = 25 more minutes → 5:25.',
         },
         {
-          id: 'm3-md-05', type: 'short', domain: 'MD', level: 1, format: 'number', answer: ['12'], unit: 'square units',
+          id: 'm3-md-05', type: 'short', domain: 'MD', skill: 'area-perimeter', level: 1, format: 'number', answer: ['12'], unit: 'square units',
           prompt: 'Each small square is 1 square unit. What is the <b>area</b> of the rectangle?' + grid(4, 3),
           hint: 'Count the squares — or count the rows and multiply.',
           explain: '3 rows of 4 squares: 3 × 4 = 12 square units.',
         },
         {
-          id: 'm3-md-06', type: 'mc', domain: 'MD', level: 2,
+          id: 'm3-md-06', type: 'mc', domain: 'MD', skill: 'area-perimeter', level: 2,
           prompt: 'A rug is 6 feet long and 4 feet wide. What is its area?',
           options: [
             { t: '24 square feet', ok: true },
@@ -449,13 +476,13 @@
           explain: '6 × 4 = 24 square feet.',
         },
         {
-          id: 'm3-md-07', type: 'short', domain: 'MD', level: 2, format: 'number', answer: ['20'], unit: 'cm',
+          id: 'm3-md-07', type: 'short', domain: 'MD', skill: 'area-perimeter', level: 2, format: 'number', answer: ['20'], unit: 'cm',
           prompt: 'A square has sides that are each 5 cm long. What is its <b>perimeter</b>?',
           hint: 'A square has 4 equal sides. Perimeter is the distance all the way around.',
           explain: '5 + 5 + 5 + 5 = 20 cm.',
         },
         {
-          id: 'm3-md-08', type: 'mc', domain: 'MD', level: 3,
+          id: 'm3-md-08', type: 'mc', domain: 'MD', skill: 'area-perimeter', level: 3,
           prompt: 'A rectangle has a perimeter of 18 inches. One side is 6 inches long. How long is the shorter side?',
           options: [
             { t: '3 inches', ok: true },
@@ -467,7 +494,7 @@
           explain: '18 − 12 = 6 inches for both short sides, so each one is 3 inches.',
         },
         {
-          id: 'm3-md-09', type: 'bargraph', domain: 'MD', level: 1,
+          id: 'm3-md-09', type: 'bargraph', domain: 'MD', skill: 'data', level: 1,
           prompt: 'Make a bar graph of the class pets: <b>Dogs 7, Cats 5, Fish 2, Birds 4</b>.',
           title: 'Class Pets', yLabel: 'Students',
           categories: ['Dogs', 'Cats', 'Fish', 'Birds'],
@@ -476,7 +503,7 @@
           explain: 'Each bar reaches its number on the scale.',
         },
         {
-          id: 'm3-md-10', type: 'bargraph', domain: 'MD', level: 2,
+          id: 'm3-md-10', type: 'bargraph', domain: 'MD', skill: 'data', level: 2,
           prompt: 'Make a bar graph of the lunch choices: <b>Pizza 12, Tacos 8, Salad 4, Soup 6</b>. Look carefully at the scale!',
           title: 'Lunch Choices', yLabel: 'Students',
           categories: ['Pizza', 'Tacos', 'Salad', 'Soup'],
@@ -485,7 +512,7 @@
           explain: 'Counting by 2s: Pizza 12, Tacos 8, Salad 4, Soup 6.',
         },
         {
-          id: 'm3-md-11', type: 'lineplot', domain: 'MD', level: 2,
+          id: 'm3-md-11', type: 'lineplot', domain: 'MD', skill: 'data', level: 2,
           prompt: 'Ribbon lengths, in inches: <b>3, [[3 1/2]], 4, 3, [[3 1/2]], 3, [[4 1/2]]</b>. Make a line plot of the data.',
           values: ['3', '[[3 1/2]]', '4', '[[4 1/2]]'],
           answer: [3, 2, 1, 1], max: 6,
@@ -493,7 +520,7 @@
           explain: '3 appears 3 times, [[3 1/2]] twice, and 4 and [[4 1/2]] once each.',
         },
         {
-          id: 'm3-md-12', type: 'mc', domain: 'MD', level: 2,
+          id: 'm3-md-12', type: 'mc', domain: 'MD', skill: 'units', level: 2,
           prompt: 'Which is the best estimate for the amount of water in a full bathtub?',
           options: [
             { t: '150 liters', ok: true },
@@ -505,7 +532,7 @@
           explain: 'A bathtub holds lots of water — about 150 liters.',
         },
         {
-          id: 'm3-md-13', type: 'mc', domain: 'MD', level: 1,
+          id: 'm3-md-13', type: 'mc', domain: 'MD', skill: 'units', level: 1,
           prompt: 'Which object has a mass of about <b>1 kilogram</b>?',
           options: [
             { t: 'a math textbook', ok: true },
@@ -517,7 +544,7 @@
           explain: 'A textbook has a mass of about 1 kilogram.',
         },
         {
-          id: 'm3-md-14', type: 'multipart', domain: 'MD', level: 3,
+          id: 'm3-md-14', type: 'multipart', domain: 'MD', skill: 'data', level: 3,
           prompt: 'The table shows how many books three students read.' + table(['Student', 'Books'], [['Ana', '8'], ['Ben', '5'], ['Cara', '12']]),
           parts: [
             { type: 'short', format: 'number', answer: ['7'], unit: 'books', prompt: 'How many more books did Cara read than Ben?' },
@@ -527,7 +554,7 @@
           explain: '12 − 5 = 7 more books. 8 + 5 + 12 = 25 books in all.',
         },
         {
-          id: 'm3-md-15', type: 'short', domain: 'MD', level: 1, format: 'number', answer: ['12'], unit: 'kg',
+          id: 'm3-md-15', type: 'short', domain: 'MD', skill: 'units', level: 1, format: 'number', answer: ['12'], unit: 'kg',
           prompt: 'One bag of apples has a mass of 3 kilograms. What is the mass of 4 bags?',
           hint: '4 equal groups of 3.',
           explain: '4 × 3 = 12 kilograms.',
@@ -535,7 +562,7 @@
 
         // ---------- Geometry ----------
         {
-          id: 'm3-g-01', type: 'mc', domain: 'G', level: 1,
+          id: 'm3-g-01', type: 'mc', domain: 'G', skill: 'shapes', level: 1,
           prompt: 'Which shape is a <b>quadrilateral</b>?',
           options: [
             { t: 'rectangle', ok: true },
@@ -547,7 +574,7 @@
           explain: 'A quadrilateral has 4 sides. A rectangle has 4 sides.',
         },
         {
-          id: 'm3-g-02', type: 'ms', domain: 'G', level: 2, pick: 3,
+          id: 'm3-g-02', type: 'ms', domain: 'G', skill: 'shapes', level: 2, pick: 3,
           prompt: 'Select the <b>THREE</b> shapes that are always quadrilaterals.',
           options: [
             { t: 'square', ok: true }, { t: 'rhombus', ok: true }, { t: 'trapezoid', ok: true },
@@ -557,7 +584,7 @@
           explain: 'Squares, rhombuses, and trapezoids all have 4 sides.',
         },
         {
-          id: 'm3-g-03', type: 'mc', domain: 'G', level: 2,
+          id: 'm3-g-03', type: 'mc', domain: 'G', skill: 'shapes', level: 2,
           prompt: 'A shape has 4 sides that are all the same length and 4 square corners. What is the <b>best</b> name for the shape?',
           options: [
             { t: 'square', ok: true },
@@ -569,7 +596,7 @@
           explain: 'A square has 4 equal sides and 4 square corners.',
         },
         {
-          id: 'm3-g-04', type: 'mc', domain: 'G', level: 2,
+          id: 'm3-g-04', type: 'mc', domain: 'G', skill: 'fraction-basics', level: 2,
           prompt: 'A square is cut into 4 equal parts. What fraction of the square’s area is each part?',
           options: [
             { t: '[[1/4]]', ok: true },
@@ -581,7 +608,7 @@
           explain: 'Each part is 1 of 4 equal parts: [[1/4]] of the area.',
         },
         {
-          id: 'm3-g-05', type: 'drag', domain: 'G', level: 1,
+          id: 'm3-g-05', type: 'drag', domain: 'G', skill: 'shapes', level: 1,
           prompt: 'Sort each shape.',
           zones: ['Quadrilateral', 'Not a quadrilateral'],
           tokens: [
@@ -639,7 +666,7 @@
       items: [
         // ---------- Turtle's Turn (literary) ----------
         {
-          id: 'e3-turtle-1', type: 'mc', domain: 'RL', level: 1, passage: 'p3-turtle',
+          id: 'e3-turtle-1', type: 'mc', domain: 'RL', skill: 'key-details', level: 1, passage: 'p3-turtle',
           prompt: 'In paragraph 2, why does Turtle’s head slide back into his shell?',
           options: [
             { t: 'He is nervous about everyone watching him.', ok: true },
@@ -651,7 +678,7 @@
           explain: 'He imagined "all those eyes looking at him," so he felt nervous.',
         },
         {
-          id: 'e3-turtle-2', type: 'mc', domain: 'RL', level: 2, passage: 'p3-turtle',
+          id: 'e3-turtle-2', type: 'mc', domain: 'RL', skill: 'main-idea', level: 2, passage: 'p3-turtle',
           prompt: 'What is the <b>central message</b> of the story?',
           options: [
             { t: 'Taking small steps can help you face a big fear.', ok: true },
@@ -663,7 +690,7 @@
           explain: 'Turtle practices for a bigger audience each day: "One step at a time."',
         },
         {
-          id: 'e3-turtle-3', type: 'drag', domain: 'RL', level: 1, passage: 'p3-turtle', cap: 1,
+          id: 'e3-turtle-3', type: 'drag', domain: 'RL', skill: 'structure', level: 1, passage: 'p3-turtle', cap: 1,
           prompt: 'Put the events from the story in order.',
           zones: ['First', 'Second', 'Third', 'Last'],
           tokens: [
@@ -676,7 +703,7 @@
           explain: 'Monday, Tuesday, Friday, then Talent Night.',
         },
         {
-          id: 'e3-turtle-4', type: 'multipart', domain: 'RL', level: 3, passage: 'p3-turtle',
+          id: 'e3-turtle-4', type: 'multipart', domain: 'RL', skill: 'character', level: 3, passage: 'p3-turtle',
           prompt: 'This question has two parts. Answer Part A, then Part B.',
           parts: [
             {
@@ -702,7 +729,7 @@
           explain: 'Duck’s plan was to practice for a bigger group "each time."',
         },
         {
-          id: 'e3-turtle-5', type: 'mc', domain: 'RL', level: 2, passage: 'p3-turtle',
+          id: 'e3-turtle-5', type: 'mc', domain: 'RL', skill: 'figurative', level: 2, passage: 'p3-turtle',
           prompt: 'In paragraph 7, Turtle’s voice "grew stronger with every line." This means his voice became —',
           options: [
             { t: 'louder and more sure', ok: true },
@@ -714,14 +741,14 @@
           explain: 'His voice started quiet and became louder and more confident.',
         },
         {
-          id: 'e3-turtle-6', type: 'ms', domain: 'RL', level: 2, passage: 'p3-turtle', pick: 2,
+          id: 'e3-turtle-6', type: 'ms', domain: 'RL', skill: 'character', level: 2, passage: 'p3-turtle', pick: 2,
           prompt: 'Select the <b>TWO</b> words that best describe Duck.',
           options: [{ t: 'helpful', ok: true }, { t: 'kind', ok: true }, { t: 'bossy' }, { t: 'lazy' }, { t: 'scared' }],
           hint: 'What does Duck do when Turtle is worried?',
           explain: 'Duck makes a plan to help Turtle and cheers him on.',
         },
         {
-          id: 'e3-turtle-7', type: 'write', domain: 'W', level: 3, passage: 'p3-turtle',
+          id: 'e3-turtle-7', type: 'write', domain: 'W', skill: 'writing', level: 3, passage: 'p3-turtle',
           prompt: 'At the end, Turtle says, "<b>We</b> did it," instead of "<b>I</b> did it." Why do you think he says "we"? Write a paragraph and use details from the story.',
           checklist: [
             'My first sentence answers the question.',
@@ -735,7 +762,7 @@
 
         // ---------- Bees That Dance (informational) ----------
         {
-          id: 'e3-bees-1', type: 'mc', domain: 'RI', level: 1, passage: 'p3-bees',
+          id: 'e3-bees-1', type: 'mc', domain: 'RI', skill: 'key-details', level: 1, passage: 'p3-bees',
           prompt: 'Which word from paragraph 1 names the little wax rooms in a hive?',
           options: [
             { t: 'cells', ok: true },
@@ -747,7 +774,7 @@
           explain: '"Some build little wax rooms called cells."',
         },
         {
-          id: 'e3-bees-2', type: 'mc', domain: 'RI', level: 2, passage: 'p3-bees',
+          id: 'e3-bees-2', type: 'mc', domain: 'RI', skill: 'key-details', level: 2, passage: 'p3-bees',
           prompt: 'What is the main reason bees dance?',
           options: [
             { t: 'to tell other bees where to find flowers', ok: true },
@@ -759,7 +786,7 @@
           explain: 'Paragraph 2 asks how a bee tells the others where flowers are. The answer: they dance.',
         },
         {
-          id: 'e3-bees-3', type: 'drag', domain: 'RI', level: 2, passage: 'p3-bees',
+          id: 'e3-bees-3', type: 'drag', domain: 'RI', skill: 'structure', level: 2, passage: 'p3-bees',
           prompt: 'Sort each detail to show which dance it describes.',
           zones: ['Round dance', 'Waggle dance'],
           tokens: [
@@ -774,7 +801,7 @@
           explain: 'Round dance: close flowers, small circles. Waggle dance: far flowers, a figure 8, and a straight line that points the way.',
         },
         {
-          id: 'e3-bees-4', type: 'multipart', domain: 'RI', level: 3, passage: 'p3-bees',
+          id: 'e3-bees-4', type: 'multipart', domain: 'RI', skill: 'key-details', level: 3, passage: 'p3-bees',
           prompt: 'This question has two parts. Answer Part A, then Part B.',
           parts: [
             {
@@ -802,7 +829,7 @@
           explain: '"The longer she waggles, the farther away the flowers are."',
         },
         {
-          id: 'e3-bees-5', type: 'mc', domain: 'RI', level: 2, passage: 'p3-bees',
+          id: 'e3-bees-5', type: 'mc', domain: 'RI', skill: 'structure', level: 2, passage: 'p3-bees',
           prompt: 'Why does the author include paragraph 5?',
           options: [
             { t: 'to tell how people learned what bee dances mean', ok: true },
@@ -816,7 +843,7 @@
 
         // ---------- My Shadow's Day (poem) ----------
         {
-          id: 'e3-shadow-1', type: 'mc', domain: 'RL', level: 1, passage: 'p3-shadow',
+          id: 'e3-shadow-1', type: 'mc', domain: 'RL', skill: 'key-details', level: 1, passage: 'p3-shadow',
           prompt: 'When is the shadow the <b>smallest</b>?',
           options: [
             { t: 'at noon', ok: true },
@@ -828,7 +855,7 @@
           explain: 'Stanza 2: "At noon it shrinks beneath me."',
         },
         {
-          id: 'e3-shadow-2', type: 'mc', domain: 'RL', level: 2, passage: 'p3-shadow',
+          id: 'e3-shadow-2', type: 'mc', domain: 'RL', skill: 'figurative', level: 2, passage: 'p3-shadow',
           prompt: 'In stanza 1, what is the "skinny giant yawning"?',
           options: [
             { t: 'the long, thin morning shadow', ok: true },
@@ -840,7 +867,7 @@
           explain: 'The morning shadow is long and thin, like a giant waking up.',
         },
         {
-          id: 'e3-shadow-3', type: 'mc', domain: 'RL', level: 3, passage: 'p3-shadow',
+          id: 'e3-shadow-3', type: 'mc', domain: 'RL', skill: 'figurative', level: 3, passage: 'p3-shadow',
           prompt: 'Why does the shadow "never win" the race home?',
           options: [
             { t: 'A shadow always stays with you, so it can never get ahead.', ok: true },
@@ -852,7 +879,7 @@
           explain: 'Your shadow moves when you move, so it can never pull ahead.',
         },
         {
-          id: 'e3-shadow-4', type: 'ms', domain: 'RL', level: 2, passage: 'p3-shadow', pick: 2,
+          id: 'e3-shadow-4', type: 'ms', domain: 'RL', skill: 'figurative', level: 2, passage: 'p3-shadow', pick: 2,
           prompt: 'Select the <b>TWO</b> lines that make the shadow seem like a <b>person</b>.',
           options: [
             { t: '"My shadow wakes when I do"', ok: true },
@@ -865,7 +892,7 @@
           explain: 'Waking up and racing are things people do.',
         },
         {
-          id: 'e3-shadow-5', type: 'drag', domain: 'RL', level: 2, passage: 'p3-shadow',
+          id: 'e3-shadow-5', type: 'drag', domain: 'RL', skill: 'key-details', level: 2, passage: 'p3-shadow',
           prompt: 'Drag each phrase to the time of day it describes.',
           zones: ['Morning', 'Noon', 'Evening'],
           tokens: [
@@ -882,7 +909,7 @@
 
         // ---------- Stand-alone language & writing ----------
         {
-          id: 'e3-lang-1', type: 'dropdown', domain: 'L', level: 1,
+          id: 'e3-lang-1', type: 'dropdown', domain: 'L', skill: 'grammar', level: 1,
           prompt: 'Choose the words that correctly complete the sentence.',
           text: 'The {0} chased two {1} across the yard.',
           menus: [
@@ -893,7 +920,7 @@
           explain: 'More than one cat is "cats." More than one goose is "geese."',
         },
         {
-          id: 'e3-lang-2', type: 'dropdown', domain: 'L', level: 1,
+          id: 'e3-lang-2', type: 'dropdown', domain: 'L', skill: 'grammar', level: 1,
           prompt: 'Choose the verb that correctly completes the sentence.',
           text: 'Yesterday, we {0} to the zoo.',
           menus: [{ options: ['go', 'went', 'goed'], answer: 1 }],
@@ -901,7 +928,7 @@
           explain: 'The past tense of "go" is "went."',
         },
         {
-          id: 'e3-lang-3', type: 'mc', domain: 'L', level: 2,
+          id: 'e3-lang-3', type: 'mc', domain: 'L', skill: 'punctuation', level: 2,
           prompt: 'Which sentence uses capital letters correctly?',
           options: [
             { t: 'We visited Milwaukee in June.', ok: true },
@@ -913,7 +940,7 @@
           explain: 'The first word, the city, and the month all need capital letters.',
         },
         {
-          id: 'e3-lang-4', type: 'mc', domain: 'L', level: 1,
+          id: 'e3-lang-4', type: 'mc', domain: 'L', skill: 'word-meaning', level: 1,
           prompt: 'What does the word <b>careful</b> mean?',
           options: [
             { t: 'full of care', ok: true },
@@ -925,7 +952,7 @@
           explain: '"-ful" means "full of," so careful means full of care.',
         },
         {
-          id: 'e3-lang-5', type: 'ms', domain: 'L', level: 2, pick: 2,
+          id: 'e3-lang-5', type: 'ms', domain: 'L', skill: 'grammar', level: 2, pick: 2,
           prompt: 'Select the <b>TWO</b> sentences that are written correctly.',
           options: [
             { t: 'This box is heavier than that one.', ok: true },
@@ -938,7 +965,7 @@
           explain: '"Heavier than" compares two things. "Tallest" compares one girl to the whole class.',
         },
         {
-          id: 'e3-lang-6', type: 'highlight', domain: 'L', level: 2, pick: 1,
+          id: 'e3-lang-6', type: 'highlight', domain: 'L', skill: 'grammar', level: 2, pick: 1,
           prompt: 'Click the sentence that has an error in it.',
           sentences: [
             'I can’t wait for the weekend.',
@@ -951,7 +978,7 @@
           explain: 'It should be "My friend and I are going hiking."',
         },
         {
-          id: 'e3-lang-7', type: 'mc', domain: 'L', level: 2,
+          id: 'e3-lang-7', type: 'mc', domain: 'L', skill: 'word-meaning', level: 2,
           prompt: 'Read the sentence: <i>"The puppy was <b>timid</b>, so it hid behind the couch when visitors came."</i> What does <b>timid</b> mean?',
           options: [
             { t: 'shy or easily scared', ok: true },
@@ -963,7 +990,7 @@
           explain: 'The puppy hid from visitors, so timid means shy or easily scared.',
         },
         {
-          id: 'e3-lang-8', type: 'dropdown', domain: 'L', level: 1,
+          id: 'e3-lang-8', type: 'dropdown', domain: 'L', skill: 'grammar', level: 1,
           prompt: 'Choose the word that best joins the two ideas.',
           text: 'I wanted to play outside, {0} it was raining.',
           menus: [{ options: ['but', 'and', 'so'], answer: 0 }],
@@ -971,7 +998,7 @@
           explain: '"But" shows that the second idea is different from what was expected.',
         },
         {
-          id: 'e3-lang-9', type: 'write', domain: 'W', level: 2,
+          id: 'e3-lang-9', type: 'write', domain: 'W', skill: 'writing', level: 2,
           prompt: 'What is the best season of the year? Write a paragraph that tells your opinion and gives reasons.',
           checklist: [
             'My first sentence tells my opinion.',

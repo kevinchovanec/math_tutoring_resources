@@ -25,6 +25,21 @@ TDT.registerPack({
 });
 ```
 
+**Skills** (drive the Study Coach): a catalog at the top of the pack, plus a `skill` tag on every item.
+
+```js
+skills: {
+  'time': { subject: 'math', name: 'Time & elapsed time', tool: 'clock' },
+  'main-idea': { subject: 'ela', name: 'Main idea, theme & lesson' },
+},
+```
+
+`tool` is optional. It links a related app elsewhere in this repo, using a key from `TOOLS` in
+`test-day-trainer.html` (`clock`, `telescope`, `blocks`, `multdiv`, `fracline`, `fracshapes`,
+`story`). When you add a new app to the repo, add it to `TOOLS` so the coach can suggest it. A skill
+counts as **going well** at 80% or better over its last 10 answers (with at least 3 answers), and as
+**brush up** below 70% (with at least 2 answers).
+
 **Passages:** `{ id, title, genre, paragraphs: [ ... ], poem?: true }`. For poems, put each
 stanza in one string and separate the lines with `\n`. Paragraphs and stanzas are numbered on
 screen, so items can refer to "paragraph 6" or "stanza 2".
@@ -35,7 +50,8 @@ screen, so items can refer to "paragraph 6" or "stanza 2".
 |---|---|
 | `id` | unique across the whole pack, e.g. `m7-rp-03` |
 | `type` | one of the types below |
-| `domain` | a key from the section's `domains` (drives the dashboard's skill-area table) |
+| `domain` | a key from the section's `domains` (used to keep mixed practice varied) |
+| `skill` | a key from `skills` with the same subject (drives the Study Coach) |
 | `level` | `1` easy / below grade, `2` on grade, `3` hard. The Climb moves between these, and Format Gym starts at level 1. |
 | `prompt` | HTML allowed. Fractions: `[[3/4]]` and mixed numbers `[[2 1/5]]` render stacked. |
 | `passage` | ELA only: the passage `id`. Items for a passage are shown in file order. |

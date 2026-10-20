@@ -339,6 +339,23 @@
   details summary { cursor:pointer; font-weight:800; }
   .panel a { color:#5b45b8; font-weight:700; }
 
+  /* ---------- study coach ---------- */
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .skchip { font-family:'Nunito',sans-serif; font-weight:800; font-size:.85rem; padding:6px 12px; border-radius:99px;
+            background:#f3efff; color:#5b45b8; border:2px solid #e2d8ff; cursor:default; }
+  button.skchip { cursor:pointer; }
+  button.skchip:hover { border-color:var(--purple); }
+  .skchip.good { background:#e9f8ec; color:#23793a; border-color:#c3e8cb; }
+  .coach-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 0; border-bottom:1px solid var(--line); }
+  .coach-row:last-child { border-bottom:none; }
+  .coach-name { display:flex; flex-direction:column; gap:2px; }
+  .coach-btns { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .btn.sm { padding:7px 14px; font-size:.85rem; }
+  .toolchip { font-weight:800; font-size:.82rem; color:#5b45b8 !important; text-decoration:none; background:#fff; border:2px solid #e2d8ff;
+              border-radius:10px; padding:5px 10px; white-space:nowrap; }
+  .toolchip:hover { border-color:var(--purple); }
+  .sugg { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-weight:600; font-size:.9rem; padding:5px 0; }
+
   body.zoom .qpanel, body.zoom .passage { font-size:1.18em; }
   body.zoom .prompt { font-size:1.3rem; }
   @media (prefers-reduced-motion: reduce) { .breath { animation-duration:16s; } .mcard, .btn { transition:none; } }
@@ -412,6 +429,19 @@ const PHASES = [
   { months: [4, 5, 6], name: 'Summer — light & fun',
     todo: ['Casual math talk and reading — no test prep needed', 'An occasional Climb keeps the format familiar'] },
 ];
+
+// Other apps in this repo that the Study Coach can point to (content packs reference these keys).
+const TOOLS = {
+  clock:      { name: 'Dragon Clock', icon: '🕐', href: '../time/dragon-clock.html' },
+  telescope:  { name: 'Place Value Telescope', icon: '🔭', href: '../place_value/place-value-telescope.html' },
+  blocks:     { name: 'Math Blocks Adventure', icon: '🧱', href: '../addition_and_subtraction/math-blocks-adventure.html' },
+  multdiv:    { name: 'Math Adventure', icon: '⚡', href: '../multiplication_and_division/math-adventure.html' },
+  fracline:   { name: 'Fraction Number Line', icon: '📏', href: '../fractions/fraction-ruler.html' },
+  fracshapes: { name: 'Fraction Shapes', icon: '🔵', href: '../fractions/fraction-shapes.html' },
+  story:      { name: 'Dragon Hoard Math', icon: '🐉', href: '../story_problems/two-step-math.html' },
+};
+const SCORED_MODES = ['play', 'gym', 'test', 'climb'];
+const RECENT = 10;   // the last N answers per skill decide how a skill is going "lately"
 
 /* ================= helpers ================= */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -981,6 +1011,108 @@ let calcOpen = false;
 
 function clearTimers() { if (S && S.nudgeT) clearTimeout(S.nudgeT); }
 
+/* ================= study coach ================= */
+const skillName = key => ((pack().skills || {})[key] || {}).name || key;
+const isScored = a => a.ok === true || a.ok === false;
+
+// How each skill is going lately: strong, focus (needs practice), growing, or new (not tried).
+function skillStats(subj) {
+  const p = pack(), items = itemsFor(subj), map = Object.fromEntries(items.map(i => [i.id, i.skill])), by = {};
+  for (const a of Store.d.attempts) {
+    if (a.g !== p.grade || a.s !== subj || !SCORED_MODES.includes(a.m) || !isScored(a)) continue;
+    const k = map[a.id];
+    if (k) (by[k] = by[k] || []).push(a);
+  }
+  return Object.entries(p.skills || {})
+    .filter(([k, sk]) => sk.subject === subj && items.some(i => i.skill === k && i.type !== 'write'))
+    .map(([k, sk]) => {
+      const recent = (by[k] || []).slice(-RECENT), n = recent.length, right = recent.filter(a => a.ok).length, acc = n ? right / n : null;
+      const status = n === 0 ? 'new' : (n >= 3 && acc >= 0.8) ? 'strong' : (n >= 2 && acc < 0.7) ? 'focus' : 'growing';
+      return { key: k, name: sk.name, tool: TOOLS[sk.tool], n, right, acc, status };
+    });
+}
+function coachPlan(subj) {
+  const st = skillStats(subj);
+  const strong = st.filter(s => s.status === 'strong').sort((a, b) => b.acc - a.acc || b.n - a.n);
+  const focus = st.filter(s => s.status === 'focus').sort((a, b) => a.acc - b.acc || b.n - a.n);
+  const growing = st.filter(s => s.status === 'growing').sort((a, b) => a.acc - b.acc);
+  const fresh = st.filter(s => s.status === 'new');
+  return { st, strong, focus, growing, fresh, next: focus.length ? focus : growing.slice(0, 2) };
+}
+// Test-taking habits (pace, formats, her own miss tags, review queue), worded for the kid and for the grown-up.
+function habitNotes(subj) {
+  const g = pack().grade, A = Store.d.attempts.filter(a => a.g === g && a.s === subj && isScored(a)), notes = [];
+  const exam = A.filter(a => (a.m === 'test' || a.m === 'climb') && a.ty !== 'write' && !a.skip).slice(-40);
+  const rushed = exam.filter(a => a.ms / 1000 < RUSH[subj]), stalled = exam.filter(a => a.ms / 1000 > LONG_SECS);
+  if (exam.length >= 8 && rushed.length / exam.length >= 0.25)
+    notes.push({ kid: '⚡ Slow down a little — read every question twice before you answer.', adult: `<b>Rushing:</b> ${pct(rushed.length, exam.length)}% of her last ${exam.length} test answers came in under ${RUSH[subj]} seconds.` });
+  if (stalled.length >= 2)
+    notes.push({ kid: '🧊 When you’re stuck, make your best guess, flag it, and come back later.', adult: `<b>Freezing:</b> ${stalled.length} recent test answers took over 3 minutes.` });
+  for (const t of Object.keys(TYPE_INFO)) {
+    const te = A.filter(a => a.ty === t && (a.m === 'test' || a.m === 'climb')).slice(-8), pl = A.filter(a => a.ty === t && (a.m === 'play' || a.m === 'gym')).slice(-8);
+    if (te.length < 3 || pl.length < 2) continue;
+    const ta = te.filter(a => a.ok).length / te.length, pa = pl.filter(a => a.ok).length / pl.length;
+    if (pa - ta >= 0.3) notes.push({ gym: t, kid: `${TYPE_INFO[t].icon} Visit the Format Gym for “${TYPE_INFO[t].name}” questions.`,
+      adult: `<b>${TYPE_INFO[t].name}:</b> ${Math.round(pa * 100)}% in practice but ${Math.round(ta * 100)}% on tests — probably the tool or the pressure, not the skill.` });
+  }
+  const tags = {};
+  A.slice(-60).forEach(a => { if (a.tag) tags[a.tag] = (tags[a.tag] || 0) + 1; });
+  if ((tags.misread || 0) >= 2) notes.push({ kid: '👀 Before answering, point to the words that say what the question is asking.', adult: `<b>Misreading:</b> she tagged ${tags.misread} recent misses “misread it.”` });
+  if ((tags.rushed || 0) >= 2 && !notes.some(n => n.kid.startsWith('⚡'))) notes.push({ kid: '⚡ You noticed you rushed — read it twice next time!', adult: `<b>Rushing:</b> she tagged ${tags.rushed} recent misses “I rushed.”` });
+  const due = itemsFor(subj).filter(i => Store.d.review[i.id] && Store.d.review[i.id] <= Date.now()).length;
+  if (due) notes.push({ kid: `🔁 ${due} question${due > 1 ? 's are' : ' is'} waiting for a second try in Practice.`, adult: `<b>Review:</b> ${due} missed question${due > 1 ? 's are' : ' is'} due to come back in Practice.` });
+  return notes;
+}
+const toolLink = t => t ? `<a class="toolchip" href="${t.href}" title="Open ${esc(t.name)}">${t.icon} ${esc(t.name)}</a>` : '';
+function coachRow(s, label) {
+  return `<div class="coach-row"><div class="coach-name"><b>${esc(s.name)}</b><span class="muted small">${label}</span></div>
+    <div class="coach-btns"><button class="btn btn-purple sm" data-skill="${s.key}">Practice this</button>${toolLink(s.tool)}</div></div>`;
+}
+function coachPanel(subj) {
+  const c = coachPlan(subj);
+  if (!c.st.some(s => s.n)) return `<section class="panel"><h2>🧭 Study Coach</h2><p style="font-weight:600">Do a Practice round and your coach will show what’s going great and what to practice next.</p></section>`;
+  const habits = habitNotes(subj).slice(0, 2);
+  return `<section class="panel"><h2>🧭 Study Coach — ${SUBJECTS[subj]}</h2>
+    ${c.strong.length ? `<h3 style="margin-top:0">⭐ Going great</h3><div class="chips">${c.strong.slice(0, 5).map(s => `<span class="skchip good">${esc(s.name)}</span>`).join('')}</div>` : ''}
+    ${c.next.length ? `<h3>🎯 Practice next</h3>${c.next.slice(0, 3).map(s => coachRow(s, `${s.right} of ${s.n} right lately`)).join('')}` : ''}
+    ${c.fresh.length ? `<h3>🆕 Haven’t tried yet</h3><div class="chips">${c.fresh.slice(0, 4).map(s => `<button class="skchip" data-skill="${s.key}">${esc(s.name)} →</button>`).join('')}</div>` : ''}
+    ${habits.length ? `<h3>💡 Test tips for you</h3><ul>${habits.map(h => `<li>${h.kid}</li>`).join('')}</ul>` : ''}
+  </section>`;
+}
+// What went well / what to practice next, from the session that just ended.
+function sessionCoach() {
+  const by = {};
+  S.items.forEach((it, i) => {
+    const ok = S.results[i];
+    if ((ok !== true && ok !== false) || !it.skill) return;
+    const b = by[it.skill] = by[it.skill] || { n: 0, right: 0 };
+    b.n++; if (ok) b.right++;
+  });
+  const keys = Object.keys(by);
+  if (!keys.length) return '';
+  const well = keys.filter(k => by[k].right === by[k].n);
+  const next = keys.filter(k => by[k].right < by[k].n).sort((a, b) => by[a].right / by[a].n - by[b].right / by[b].n);
+  const tool = k => TOOLS[((pack().skills || {})[k] || {}).tool];
+  return `<div class="panel"><h2>🧭 Study Coach</h2><div class="cols2">
+    <div><h3 style="margin-top:0">⭐ What went well</h3>${well.length ? `<div class="chips">${well.map(k => `<span class="skchip good">${esc(skillName(k))}</span>`).join('')}</div>` : '<p class="small" style="font-weight:600">Every miss shows you what to practice — that’s useful too!</p>'}</div>
+    <div><h3 style="margin-top:0">🎯 Practice next</h3>${next.length ? next.slice(0, 3).map(k => coachRow({ key: k, name: skillName(k), tool: tool(k) }, `${by[k].right} of ${by[k].n} right this time`)).join('') : '<p class="small" style="font-weight:600">Nothing missed this round. 🎉</p>'}</div>
+  </div></div>`;
+}
+function bindSkillButtons(subj) {
+  app.querySelectorAll('[data-skill]').forEach(b => b.onclick = () => startSkillPractice(subj, b.dataset.skill));
+}
+function startSkillPractice(subj, key) {
+  const counts = attemptCounts(), all = itemsFor(subj).filter(i => i.type !== 'write');
+  const last = {};
+  for (const a of Store.d.attempts) if (isScored(a)) last[a.id] = a.ok;
+  let items = shuffle(all.filter(i => i.skill === key))
+    .sort((a, b) => ((last[b.id] === false) - (last[a.id] === false)) || ((counts[a.id] || 0) - (counts[b.id] || 0)))
+    .slice(0, 6);
+  if (!items.length) return toast('No questions for that skill yet.');
+  if (items.length < 4) items = items.concat(leastSeen(all.filter(i => i.domain === items[0].domain && !items.includes(i)), counts).slice(0, 4 - items.length));
+  startSession('play', subj, items, { focusSkill: key });
+}
+
 /* ================= home ================= */
 function renderHome() {
   hush(); clearTimers(); closeCalc();
@@ -1004,6 +1136,7 @@ function renderHome() {
       ${card('detective', '🔎', 'Mistake Detective', 'Wrong answers are built from mistakes. Can you figure out which one?', '#ffe8e8', '#FF6B6B')}
       ${card('climb', '🧗', 'The Climb', 'Like i-Ready: questions get harder when you get them right. Hard means you’re climbing!', '#fff8d6', '#e2b500')}
     </div>
+    ${coachPanel(subj)}
     <section class="panel">
       <h2>My Test Plan — ${SUBJECTS[subj]}</h2>
       <div class="steps">${PLAN[subj].map((s, i) => `<span class="step"><b>${i + 1}</b>${s}</span>`).join('')}</div>
@@ -1027,6 +1160,7 @@ function renderHome() {
     if (act === 'climb') setupModal('climb', subj);
     if (act === 'detective') startDetective(subj);
   });
+  bindSkillButtons(subj);
   bindHold(document.getElementById('grownups'), 1200, renderParent);
 }
 
@@ -1191,7 +1325,7 @@ function renderSession() {
   app.innerHTML = `
     <div class="sbar">
       <button class="quit" id="quit" aria-label="Quit">✕ Quit</button>
-      <div class="sbar-mid">${cfg.label} · ${SUBJECTS[S.subject]} — Question ${S.i + 1} of ${total}
+      <div class="sbar-mid">${cfg.label} · ${S.focusSkill ? esc(skillName(S.focusSkill)) : SUBJECTS[S.subject]} — Question ${S.i + 1} of ${total}
         <div class="progress"><span style="width:${100 * (S.i + (checked ? 1 : 0)) / total}%"></span></div></div>
       <div class="tools">
         <button class="tool" id="t-tts" title="Read the question aloud">🔊 Read</button>
@@ -1428,6 +1562,7 @@ function renderResults() {
       ${climbHtml}
       ${pace ? `<p style="margin-top:12px;font-weight:600;line-height:1.5">${pace}</p>` : ''}
     </div>
+    ${sessionCoach()}
     <div class="panel">
       <h2>Question by question</h2>
       ${tagging && scored.some(x => !x.ok) ? '<p class="small" style="font-weight:700;margin-bottom:6px">For each miss, tap what happened. Be honest — it helps you and your grown-up know what to practice!</p>' : ''}
@@ -1446,10 +1581,12 @@ function renderResults() {
     b.parentNode.querySelectorAll('.tagbtn').forEach(x => x.classList.toggle('on', x.dataset.tag === a.tag));
   });
   app.querySelectorAll('[data-see]').forEach(b => b.onclick = () => showItemModal(+b.dataset.see));
+  bindSkillButtons(S.subject);
   document.getElementById('r-home').onclick = renderHome;
   document.getElementById('r-again').onclick = () => {
     const subj = S.subject;
-    if (S.mode === 'play') startPlay(subj);
+    if (S.focusSkill) startSkillPractice(subj, S.focusSkill);
+    else if (S.mode === 'play') startPlay(subj);
     else if (S.mode === 'test') startTest(subj, S.size);
     else if (S.mode === 'climb') startClimb(subj);
     else renderGym(subj);
@@ -1591,10 +1728,17 @@ function renderParent() {
     if (stalled.length >= 2) notes.push(`<b>Freezing:</b> ${stalled.length} answers took over 3 minutes, at ${acc(stalled)}% accuracy. Practice the “guess, flag, move on” routine in Test Mode.`);
     if (!notes.length && P.length >= 10) notes.push('Pacing looks healthy — few very fast or very slow answers.');
 
-    const byDomain = Object.entries(pack()[s].domains).map(([k, name]) => {
-      const pl = scored(a => a.s === s && a.d === k && (a.m === 'play' || a.m === 'gym')), te = scored(a => a.s === s && a.d === k && (a.m === 'test' || a.m === 'climb'));
-      return `<tr><td>${esc(name)}</td><td>${meter(acc(pl))} <span class="muted small">(${pl.length})</span></td><td>${meter(acc(te))} <span class="muted small">(${te.length})</span></td></tr>`;
-    }).join('');
+    const c = coachPlan(s), pc = x => Math.round(x.acc * 100);
+    const habitsAdult = habitNotes(s).filter(h => !/^<b>(Rushing|Freezing)/.test(h.adult)); // pace has its own section below
+    const suggestions = !c.st.some(x => x.n) ? '<p class="small muted">No practice yet at this grade.</p>' : `
+      ${c.focus.length ? `<p class="small" style="margin:4px 0"><b>Brush up on</b></p>${c.focus.map(x =>
+        `<div class="sugg"><span>🎯 ${esc(x.name)} — ${x.right} of ${x.n} recently (${pc(x)}%)</span>${toolLink(x.tool)}</div>`).join('')}`
+        : '<p class="small" style="font-weight:600">No skill is below 70% right now.</p>'}
+      ${c.strong.length ? `<p class="small" style="margin:10px 0 4px"><b>Going well</b></p><div class="chips">${c.strong.map(x => `<span class="skchip good">${esc(x.name)} · ${pc(x)}%</span>`).join('')}</div>` : ''}
+      ${c.fresh.length ? `<p class="small" style="margin:10px 0 4px"><b>Not practiced yet</b></p><div class="chips">${c.fresh.slice(0, 6).map(x => `<span class="skchip">${esc(x.name)}</span>`).join('')}${c.fresh.length > 6 ? `<span class="small muted" style="align-self:center">and ${c.fresh.length - 6} more (see By skill below)</span>` : ''}</div>` : ''}
+      ${habitsAdult.map(h => `<div class="insight">${h.adult}</div>`).join('')}`;
+    const STATUS = { strong: '⭐ Going well', focus: '🎯 Brush up', growing: '🌱 Growing', new: '🆕 Not yet' };
+    const bySkill = c.st.map(x => `<tr><td>${esc(x.name)}</td><td>${x.n ? `${meter(pc(x))} <span class="muted small">(${x.n})</span>` : '<span class="muted">—</span>'}</td><td style="white-space:nowrap">${STATUS[x.status]}</td><td>${toolLink(x.tool)}</td></tr>`).join('');
     const types = [...new Set(itemsFor(s).map(i => i.type))].filter(t => t !== 'write');
     const byType = types.map(t => {
       const pl = scored(a => a.s === s && a.ty === t && (a.m === 'play' || a.m === 'gym')), te = scored(a => a.s === s && a.ty === t && (a.m === 'test' || a.m === 'climb'));
@@ -1611,6 +1755,7 @@ function renderParent() {
         <div class="stat"><div class="v">${acc(climb) ?? '—'}${acc(climb) != null ? '%' : ''}</div><div class="l">Climb (adaptive) (${climb.length})</div></div>
       </div>
       <div class="insight">${gapMsg}</div>
+      <h3>🧭 Study suggestions</h3>${suggestions}
       <h3>Pace in Test Mode &amp; Climb</h3>
       <div class="stat-row">
         <div class="stat"><div class="v">${avg ?? '—'}${avg != null ? 's' : ''}</div><div class="l">Avg per question</div></div>
@@ -1619,7 +1764,8 @@ function renderParent() {
       </div>
       ${notes.map(n => `<div class="insight">${n}</div>`).join('')}
       ${tags.length ? `<h3>What she said happened on misses</h3><div class="stat-row">${tags.map(([l, n]) => `<div class="stat"><div class="v">${n}</div><div class="l">${l}</div></div>`).join('')}</div>` : ''}
-      <h3>By skill area</h3><table class="t"><tr><th>Area</th><th>Practice</th><th>Test / Climb</th></tr>${byDomain}</table>
+      <h3>By skill</h3><p class="small muted" style="margin-bottom:4px">Accuracy over her last ${RECENT} answers for each skill (Practice, Format Gym, Test Mode, and Climb). Links open related apps in this collection.</p>
+      <table class="t"><tr><th>Skill</th><th>Lately</th><th>Status</th><th></th></tr>${bySkill}</table>
       <h3>By question format</h3><p class="small muted" style="margin-bottom:4px">A format that is much lower than the others points to a tool problem, not a math or reading problem → Format Gym.</p>
       <table class="t"><tr><th>Format</th><th>Practice</th><th>Test / Climb</th></tr>${byType}</table>
       ${det.length ? `<p class="small" style="margin-top:10px"><b>Mistake Detective:</b> ${acc(det)}% of ${det.length} cases solved.</p>` : ''}
@@ -1697,7 +1843,7 @@ function init() {
   if (!TDT.packs[Store.d.grade]) Store.d.grade = +Object.keys(TDT.packs)[0];
   renderHome();
 }
-window.TDTEngine = { Types, gradeItem, answered, parseNum, TYPE_INFO };
+window.TDTEngine = { Types, gradeItem, answered, parseNum, TYPE_INFO, TOOLS };
 window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
