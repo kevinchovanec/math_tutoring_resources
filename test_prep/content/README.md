@@ -40,6 +40,37 @@ skills: {
 counts as **going well** at 80% or better over its last 10 answers (with at least 3 answers), and as
 **brush up** below 70% (with at least 2 answers).
 
+**Young readers (K–2):** packs may include only `ela` (no `math`). Set `young: true` for the simpler
+home screen and Calm Start, and `readAloud: true` to speak every question automatically. Give each
+item a `say` string, which is exactly what a teacher would read aloud, including the names of the
+pictures in order. Set `fixed: true` on choice items so the pictures stay in that spoken order.
+
+**Reading fluency** (`fluency`): one-minute, grown-up-scored drills modeled on aimswebPlus early
+literacy. Pages are generated from the word lists, so they are never copies of official forms.
+
+```js
+fluency: {
+  measures: [{ id: 'lwsf', note: 'Grade 1 fall screener.' }, { id: 'lnf' }, { id: 'nwf' }, { id: 'wrf' }],
+  cvcWords: ['cat', 'dog', ...],   // short-vowel CVC words: Letter Word Sounds boxes, chunks, cards
+  sightWords: ['the', 'said', ...], // Word Reading Fluency (60 per page) and Sound Cards
+  avoid: ['bat', 'fun', ...],       // real words the Nonsense Word page must never show
+},
+```
+
+Measure ids:
+- One-minute pages: `lnf` Letter Naming, `lwsf` Letter Word Sounds, `nwf` Nonsense Words, and `wrf` Word Reading.
+- `ps` Phoneme Segmentation (untimed). Needs `psWords`, e.g. `'ship: sh i p'`, with at least 11
+  three-sound and 4 four-sound words. Each form uses 15 words worth 49 sounds.
+- `av` Auditory Vocabulary (untimed, the child taps pictures). Needs `avWords`, e.g.
+  `['kite', '🪁', 'noun', 2]`. Use at least 4 words of each kind (`noun`, `verb`, `describing`),
+  since wrong choices come from the same kind, and no two words may share a picture. Each form is
+  25 pages, easier words first.
+- `orf` Oral Reading Fluency. Needs `stories: [{ id, title, text }]`, with at least 2 stories and
+  blank lines between paragraphs. Screening style reads two different stories and averages the scores.
+
+The validator builds sample pages and checks their sizes, that no nonsense word is a real word, and
+that the word lists are complete.
+
 **Passages:** `{ id, title, genre, paragraphs: [ ... ], poem?: true }`. For poems, put each
 stanza in one string and separate the lines with `\n`. Paragraphs and stanzas are numbered on
 screen, so items can refer to "paragraph 6" or "stanza 2".
@@ -80,10 +111,31 @@ screen, so items can refer to "paragraph 6" or "stanza 2".
 - **`write`** — `checklist: [...]`, `minWords`. Not auto-scored. Grown-ups can score it 0–3
   on the dashboard.
 
+- **`table`**: `columns: ['Prime', 'Composite']`, `rows: [{ t: '9', answer: 1 }, ...]`, with one
+  choice per row. This is the DRC "matching" table used in DPI's practice tests.
+- `short` with `format: 'expr'`: an expression such as `answer: ['9 × 7', '7 × 9']`. Spaces are
+  ignored, and x or * counts as ×.
+
+## Blueprints, paired passages, and sources
+
+- `math.blueprint: { OA: 11, NBT: 11, NF: 14, MD: 7, G: 5 }`: points per domain from the Forward
+  Exam blueprint (Technical Report Table 3-2). Test Mode samples math questions in these proportions.
+- **Reading tests** follow the ELA blueprint's split (reading 24 points; writing and language
+  28 points). They use passage questions plus stand-alone language, research, and short-write items.
+- **Paired passages**: a passage with `parts: [{ title, genre, paragraphs }, { ... }]` instead of
+  `paragraphs`. Both parts show together, like DPI's paired texts.
+- `sources: { note, items: [{ t, url, what }] }`: shown on the Grown-ups page. Say plainly what is
+  modeled on official material and what isn't.
+
 ## Writing good items
 
-- Write original items. Use DPI's sample items (dpi.wi.gov/assessment/forward/sample-items)
-  only to check the style and difficulty.
+- Write original items. Read DPI's sample items for the grade first
+  (dpi.wi.gov/assessment/forward/sample-items): the PDFs include an appendix with each item's
+  standard, depth of knowledge, and annotations. Match their wording and formats, for example
+  answer choices that give a reason, "Select two options." / "Choose two answers.", and
+  "This question has two parts. First, answer part A. Then, answer part B."
+- Weight topics by the blueprint, and remember that writing and language are more than half of the
+  ELA points.
 - Cover every type the real test uses for that grade, with at least one level-1 item per type
   for Format Gym.
 - Include all three levels in both subjects so The Climb can move up and down.

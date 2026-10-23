@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Test Day Trainer</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --yellow:#FFD93D; --red:#FF6B6B; --blue:#4ECDC4; --purple:#A78BFA;
@@ -356,6 +356,68 @@
   .toolchip:hover { border-color:var(--purple); }
   .sugg { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-weight:600; font-size:.9rem; padding:5px 0; }
 
+  /* ---------- young readers & fluency ---------- */
+  body.young .prompt, body.young .opt-t, body.young .tile, body.young .hl-s, body.young .ddtext, body.young .dz-label { font-family:'Andika','Nunito Sans',sans-serif; }
+  body.young .prompt { font-size:1.3rem; }
+  .emo { font-size:2.6rem; line-height:1.15; display:inline-block; }
+  .lt { font-family:'Andika','Nunito Sans',sans-serif; font-size:1.7rem; line-height:1.3; }
+  .script { background:#e8f0ff; border:2px solid #c7d8fb; border-radius:14px; padding:12px 14px; font-weight:600; line-height:1.6; margin:12px 0; }
+  .fl-bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:var(--card); border:2px solid var(--line);
+            border-radius:16px; padding:10px 14px 14px; margin-bottom:12px; box-shadow:var(--shadow); }
+  .fl-msg { font-weight:800; flex:1; }
+  .fl-time { font-family:'Nunito',sans-serif; font-weight:900; font-size:1.4rem; min-width:2ch; margin-left:auto; }
+  .fl-count { font-weight:700; color:var(--muted); font-size:.85rem; }
+  .fl-prog { position:absolute; left:14px; right:14px; bottom:6px; height:4px; background:#eef1f8; border-radius:99px; overflow:hidden; }
+  .fl-prog span { display:block; height:100%; background:#5b8def; }
+  .fl-page { background:#fff; border:2px solid var(--line); border-radius:18px; padding:18px; font-family:'Andika','Nunito Sans',sans-serif; }
+  .fl-sec + .fl-sec { margin-top:18px; }
+  .fl-sec.lnf { display:grid; grid-template-columns:repeat(10, 1fr); gap:6px 4px; }
+  .fl-sec.boxes { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .fl-sec.boxes .fl-g { display:flex; justify-content:space-around; border:2px solid #cfd6e1; border-radius:10px; padding:6px 4px; }
+  .fl-sec.boxes.words { grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
+  .fl-sec.boxes.words .fl-g { flex-direction:column; align-items:center; gap:2px; }
+  .fl-sec.nwf { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px 6px; }
+  .fl-sec.nwf .fl-g { display:flex; justify-content:center; }
+  .fl-sec.nwf .ft { padding:2px 1px; }
+  .fl-sec.wrf { display:grid; grid-auto-flow:column; grid-template-rows:repeat(33, auto); gap:4px 16px; }
+  .ft { display:inline-flex; justify-content:center; align-items:center; font-size:2rem; line-height:1.25; padding:2px 6px; border-radius:8px;
+        cursor:pointer; user-select:none; -webkit-user-select:none; min-width:1.4em; }
+  .ft:hover { background:#f3f6fd; }
+  .ft.x { color:var(--wrong); background:var(--wrong-bg); text-decoration:line-through; text-decoration-thickness:3px; }
+  .ft.last { outline:3px solid #5b8def; outline-offset:1px; }
+  .ft.dim { opacity:.3; }
+  @media (max-width:600px) { .ft { font-size:1.45rem; padding:2px 3px; } .fl-sec.lnf { grid-template-columns:repeat(5, 1fr); } .fl-sec.nwf { grid-template-columns:repeat(3, 1fr); } .fl-page { padding:10px; } }
+  .fl-sec.orf { font-size:1rem; }
+  .fl-sec.orf .fl-g { display:block; margin-bottom:12px; line-height:2.2; }
+  .fl-sec.orf .ft { font-size:1.55rem; padding:1px 3px; min-width:0; }
+  .orf-title { font-family:'Andika','Nunito Sans',sans-serif; font-size:1.7rem; text-align:center; margin-bottom:10px; }
+  .ps-panel { max-width:640px; margin:0 auto; text-align:center; }
+  .ps-word { font-family:'Andika','Nunito Sans',sans-serif; font-size:3.2rem; font-weight:700; margin:8px 0 14px; display:flex; align-items:center; justify-content:center; gap:14px; }
+  .ps-sounds .fl-g { display:flex; justify-content:center; gap:14px; }
+  .ps-sounds .ft { font-size:2.4rem; border:2px solid #cfd6e1; padding:6px 14px; }
+  .av-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:560px; margin:0 auto; }
+  .av-pic { font-size:clamp(4rem, 16vw, 6.5rem); line-height:1.2; background:#fff; border:3px solid var(--line); border-radius:24px; padding:18px 0; cursor:pointer; box-shadow:var(--shadow); }
+  .av-pic:hover, .av-pic:focus-visible { border-color:#5b8def; outline:none; }
+  .mtable-wrap { overflow-x:auto; }
+  .mtable { border-collapse:collapse; margin:4px 0; }
+  .mtable th { font-family:'Nunito',sans-serif; font-weight:800; font-size:.9rem; padding:8px 14px; border-bottom:2px solid var(--line); }
+  .mtable td { padding:6px 14px; border-bottom:1px solid var(--line); text-align:center; }
+  .mtable td.mrow { text-align:left; font-weight:700; font-size:1.05rem; }
+  .mcell { width:34px; height:34px; border-radius:50%; border:2px solid #cfc5b5; background:#fff; cursor:pointer; font-size:1rem; color:var(--purple); }
+  .mcell.on { border-color:var(--purple); background:#f6f2ff; }
+  .mcell.right { border-color:var(--right); background:var(--right-bg); color:var(--right); }
+  .mcell.wrong { border-color:var(--wrong); background:var(--wrong-bg); color:var(--wrong); }
+  .mcell.missed { border-style:dashed; border-color:var(--right); }
+  body.exam .mcell.on { border-color:var(--exam-blue); color:var(--exam-blue); background:#eef4ff; }
+  .spark { display:block; margin:6px auto 0; }
+  .fl-card .spark { margin:8px 0 0; }
+  .fl-chip { font-family:'Andika','Nunito Sans',sans-serif; font-size:1.05rem; }
+  .card-stage { max-width:560px; margin:0 auto; text-align:center; }
+  .flash { font-family:'Andika','Nunito Sans',sans-serif; font-size:clamp(5rem, 22vw, 9rem); line-height:1.1; background:#fff; border:3px solid var(--line);
+           border-radius:28px; padding:28px 12px; box-shadow:var(--shadow); margin:10px 0 12px; }
+  .card-ask { font-family:'Nunito',sans-serif; font-weight:800; font-size:1.2rem; }
+  .card-reveal { min-height:3.2rem; font-size:1.25rem; font-weight:600; margin:10px 0; }
+
   body.zoom .qpanel, body.zoom .passage { font-size:1.18em; }
   body.zoom .prompt { font-size:1.3rem; }
   @media (prefers-reduced-motion: reduce) { .breath { animation-duration:16s; } .mcard, .btn { transition:none; } }
@@ -366,6 +428,7 @@
   window.TDT = { packs: {}, registerPack(p) { this.packs[p.grade] = p; } };
 </script>
 <!-- One script tag per grade. To add a grade: write content/gradeN.js and add a line here. -->
+<script src="content/grade1.js"></script>
 <script src="content/grade3.js"></script>
 <script src="content/grade4.js"></script>
 </head>
@@ -393,11 +456,13 @@ const MODES = {
 const PLAN = {
   math: ['Read it twice', 'What is it asking?', 'Estimate', 'Solve on paper', 'Cross out', 'Check it'],
   ela: ['Read the questions first', 'Read the passage', 'Find proof', 'Cross out', 'Check with proof'],
+  young: ['Listen to the question 🔊', 'Look at every picture', 'Point and say it', 'Pick your best answer'],
 };
 const TEST_SIZES = {
-  short:  { label: 'Short',  note: 'about 10 min', math: 8,  ela: [1, 2] },
-  medium: { label: 'Medium', note: 'about 20 min', math: 15, ela: [2, 3] },
-  long:   { label: 'Long',   note: 'about 35 min', math: 25, ela: [3, 6] },
+  // ela: [passages, stand-alone language/research items, stand-alone short writes]
+  short:  { label: 'Short',  note: 'about 10 min', math: 8,  ela: [1, 3, 0] },
+  medium: { label: 'Medium', note: 'about 20 min', math: 15, ela: [1, 5, 1] },
+  long:   { label: 'Long',   note: 'about 35 min', math: 25, ela: [2, 8, 1] },
 };
 const MISS_TAGS = [
   ['rushed', '⚡ I rushed'], ['didnt-know', '🤔 Didn’t know how'], ['tool', '🖱️ Tool was confusing'],
@@ -415,6 +480,7 @@ const TYPE_INFO = {
   bargraph:   { name: 'Bar Graph', icon: '📊', tip: 'Click in a bar’s column at the right height (or drag). Check the scale — does each line count by 1, 2, or 5?' },
   lineplot:   { name: 'Line Plot', icon: '✖️', tip: 'Use + and − to stack one X for each data value. Cross off each value on scratch paper as you plot it.' },
   angle:      { name: 'Draw an Angle', icon: '📐', tip: 'Drag the dot to swing the ray. Read the protractor starting from 0 on the bottom ray.' },
+  table:      { name: 'Table', icon: '▦', tip: 'Make one choice in every row. Decide each row on its own — the rows don’t depend on each other.' },
   highlight:  { name: 'Click the Sentence', icon: '🖍️', tip: 'Click a sentence to choose it; click again to unchoose. Check how many you need.' },
   multipart:  { name: 'Part A / Part B', icon: '🧩', tip: 'Answer Part A first. Part B usually asks for proof — it should match your Part A answer.' },
   write:      { name: 'Short Write', icon: '✏️', tip: 'Plan for one minute: main idea + two details from the text. Write a full paragraph, then reread it.' },
@@ -497,7 +563,7 @@ const Store = {
   load() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { d = null; }
-    this.d = Object.assign({ grade: 4, subject: 'math', attempts: [], sessions: [], review: {}, writing: [], calmCount: 0 }, d || {});
+    this.d = Object.assign({ grade: 4, subject: 'math', attempts: [], sessions: [], review: {}, writing: [], calmCount: 0, fluency: [], cards: {} }, d || {});
   },
   save() {
     if (this.d.attempts.length > 5000) this.d.attempts = this.d.attempts.slice(-5000);
@@ -507,8 +573,12 @@ const Store = {
 
 /* ================= content access ================= */
 const pack = () => TDT.packs[Store.d.grade] || TDT.packs[Object.keys(TDT.packs)[0]];
-const itemsFor = subj => pack()[subj].items;
-const passageById = id => pack().ela.passages.find(p => p.id === id);
+const itemsFor = subj => (pack()[subj] || { items: [] }).items;
+const subjectsAvail = () => Object.keys(SUBJECTS).filter(s => pack()[s] && pack()[s].items.length);
+const currentSubject = () => subjectsAvail().includes(Store.d.subject) ? Store.d.subject : subjectsAvail()[0];
+// Reading sections built around passages get passage-grouped sessions; others (e.g. grade 1) mix single items.
+const hasPassages = subj => subj === 'ela' && !!(pack().ela.passages || []).length;
+const passageById = id => (pack().ela.passages || []).find(p => p.id === id);
 const calcAllowed = it => !!pack().calculator && it.calc !== false;
 function attemptCounts() { const c = {}; for (const a of Store.d.attempts) c[a.id] = (c[a.id] || 0) + 1; return c; }
 function interleave(items) {
@@ -522,22 +592,37 @@ function interleave(items) {
   return out;
 }
 function leastSeen(list, counts) { return shuffle(list).sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0)); }
-function pickMath(n, useReview) {
-  const all = itemsFor('math'), counts = attemptCounts();
+function pickMixed(subj, n, useReview) {
+  const all = itemsFor(subj).filter(i => i.type !== 'write'), counts = attemptCounts();
   const due = useReview ? shuffle(all.filter(i => Store.d.review[i.id] && Store.d.review[i.id] <= Date.now())).slice(0, 3) : [];
   const rest = leastSeen(all.filter(i => !due.includes(i)), counts).slice(0, Math.max(0, n - due.length));
   return interleave(shuffle(due.concat(rest)));
 }
-function pickEla(nPassages, nLang) {
+function pickEla(nPassages, nLang, nWrite) {
   const e = pack().ela, counts = attemptCounts();
   const usage = pid => e.items.filter(i => i.passage === pid).reduce((s, i) => s + (counts[i.id] || 0), 0);
   const passages = shuffle(e.passages).sort((a, b) => usage(a.id) - usage(b.id)).slice(0, nPassages);
   const out = [];
   for (const p of passages) out.push(...e.items.filter(i => i.passage === p.id));
   const lang = leastSeen(e.items.filter(i => !i.passage && i.type !== 'write'), counts).slice(0, nLang);
-  // Long tests end with one stand-alone writing prompt, like the Forward Exam's short write.
-  if (nLang > 3) { const w = leastSeen(e.items.filter(i => !i.passage && i.type === 'write'), counts)[0]; if (w) lang.push(w); }
-  return out.concat(lang);
+  // Like the Forward Exam's writing sessions: language items, then a stand-alone short write.
+  const writes = leastSeen(e.items.filter(i => !i.passage && i.type === 'write'), counts).slice(0, nWrite || 0);
+  return out.concat(lang, writes);
+}
+// Math tests sample domains in proportion to the Forward Exam blueprint (pack.math.blueprint = points per domain).
+function pickByBlueprint(subj, n) {
+  const bp = (pack()[subj] || {}).blueprint, all = itemsFor(subj).filter(i => i.type !== 'write'), counts = attemptCounts();
+  if (!bp) return interleave(shuffle(all)).slice(0, n);
+  const total = Object.values(bp).reduce((a, b) => a + b, 0);
+  // Largest-remainder rounding: floor each share, then hand leftover questions to the biggest remainders.
+  const exact = Object.entries(bp).map(([d, w]) => [d, n * w / total]);
+  const want = Object.fromEntries(exact.map(([d, x]) => [d, Math.floor(x)]));
+  let left = n - Object.values(want).reduce((a, b) => a + b, 0);
+  for (const [d] of exact.sort((a, b) => (b[1] % 1) - (a[1] % 1))) { if (left-- <= 0) break; want[d]++; }
+  const out = [];
+  for (const [d, k] of Object.entries(want)) out.push(...leastSeen(all.filter(i => i.domain === d), counts).slice(0, k));
+  if (out.length < n) out.push(...leastSeen(all.filter(i => !out.includes(i)), counts).slice(0, n - out.length));
+  return interleave(shuffle(out));
 }
 
 /* ================= item types =================
@@ -548,7 +633,7 @@ const Types = {};
 Types.mc = {
   visual: true,
   render(item, el, r, o) {
-    if (!r.order) r.order = shuffle(item.options.map((_, i) => i));
+    if (!r.order) r.order = item.fixed ? item.options.map((_, i) => i) : shuffle(item.options.map((_, i) => i));
     r.elim = r.elim || [];
     const lock = o.reveal || o.locked;
     const draw = () => {
@@ -581,7 +666,7 @@ Types.mc = {
 Types.ms = {
   visual: true,
   render(item, el, r, o) {
-    if (!r.order) r.order = shuffle(item.options.map((_, i) => i));
+    if (!r.order) r.order = item.fixed ? item.options.map((_, i) => i) : shuffle(item.options.map((_, i) => i));
     r.sel = r.sel || [];
     const lock = o.reveal || o.locked;
     const draw = () => {
@@ -616,7 +701,7 @@ Types.short = {
         `<span class="fracin"><input data-f="n" inputmode="numeric" value="${esc(r.n || '')}" ${dis} aria-label="numerator"><span class="bar"></span>` +
         `<input data-f="d" inputmode="numeric" value="${esc(r.d || '')}" ${dis} aria-label="denominator"></span>${unit}</div>`;
     } else {
-      el.innerHTML = `<div class="short ${state}"><input data-f="v" inputmode="${item.format === 'text' ? 'text' : 'decimal'}" value="${esc(r.v || '')}" ${dis} autocomplete="off" aria-label="Your answer">${unit}</div>`;
+      el.innerHTML = `<div class="short ${state}"><input data-f="v" inputmode="${item.format === 'text' || item.format === 'expr' ? 'text' : 'decimal'}" value="${esc(r.v || '')}" ${dis} autocomplete="off" aria-label="Your answer">${unit}</div>`;
     }
     el.querySelectorAll('input').forEach(inp => inp.oninput = () => { r[inp.dataset.f] = inp.value; o.onChange(); });
   },
@@ -627,6 +712,9 @@ Types.short = {
       return item.answer.some(a => near(v, parseNum(a)));
     }
     if (item.format === 'text') return item.answer.some(a => a.trim().toLowerCase() === String(r.v || '').trim().toLowerCase());
+    // Expressions like "8 × 6": ignore spaces and accept x or * for ×.
+    const ex = v => String(v || '').toLowerCase().replace(/s+/g, '').replace(/[x*·]/g, '×');
+    if (item.format === 'expr') return item.answer.some(a => ex(a) === ex(r.v));
     if (item.format === 'decimal' && !/\./.test(r.v || '')) return false;
     const v = parseNum(r.v);
     return item.answer.some(a => near(v, parseNum(a)));
@@ -964,6 +1052,28 @@ Types.multipart = {
   },
 };
 
+Types.table = {
+  render(item, el, r, o) {
+    r.sel = r.sel || item.rows.map(() => null);
+    const lock = o.reveal || o.locked;
+    const draw = () => {
+      el.innerHTML = `<div class="mtable-wrap"><table class="mtable"><tr><th></th>${item.columns.map(c => `<th>${fmt(c)}</th>`).join('')}</tr>` +
+        item.rows.map((row, ri) => `<tr><td class="mrow">${fmt(row.t)}</td>${item.columns.map((col, ci) => {
+          const on = r.sel[ri] === ci; let c = 'mcell' + (on ? ' on' : '');
+          if (o.reveal && on) c += row.answer === ci ? ' right' : ' wrong';
+          if (o.reveal && !on && row.answer === ci) c += ' missed';
+          return `<td><button class="${c}" data-r="${ri}" data-c="${ci}" ${lock ? 'disabled' : ''} aria-pressed="${on}" aria-label="${esc(plain(row.t))}: ${esc(plain(col))}">${on ? '●' : ''}</button></td>`;
+        }).join('')}</tr>`).join('') + '</table></div>';
+      if (lock) return;
+      el.querySelectorAll('.mcell').forEach(b => b.onclick = () => { r.sel[+b.dataset.r] = +b.dataset.c; o.onChange(); draw(); });
+    };
+    draw();
+  },
+  answered: (item, r) => !!r.sel && r.sel.every(v => v != null),
+  grade: (item, r) => !!r.sel && item.rows.every((row, i) => r.sel[i] === row.answer),
+  answerText: item => item.rows.map(row => `${fmt(row.t)} → <b>${fmt(item.columns[row.answer])}</b>`).join('<br>'),
+};
+
 Types.write = {
   render(item, el, r, o) {
     r.text = r.text || ''; r.checks = r.checks || [];
@@ -991,11 +1101,13 @@ function answerTextFor(it, r) {
   return T.answerText(it);
 }
 function speechFor(it) {
+  if (it.say) return it.say;   // items for young readers say exactly what a teacher would read aloud
   let t = plain(it.prompt);
   const add = p => {
     if (p.type === 'dropdown') t += '. ' + plain(p.text);
     if (p.type === 'mc' || p.type === 'ms') t += '. ' + (p.options.map(op => plain(op.t)).join('. '));
     if (p.type === 'highlight') t += '. ' + p.sentences.join(' ');
+    if (p.type === 'table') t += '. ' + p.rows.map(r => plain(r.t)).join('. ') + '. Choices: ' + p.columns.map(plain).join(', ');
   };
   if (it.type === 'multipart') it.parts.forEach((p, k) => { t += `. Part ${'ABCD'[k]}. ` + plain(p.prompt); add(p); });
   else add(it);
@@ -1117,7 +1229,7 @@ function startSkillPractice(subj, key) {
 function renderHome() {
   hush(); clearTimers(); closeCalc();
   document.body.className = ''; window.scrollTo(0, 0);
-  const p = pack(), subj = Store.d.subject in SUBJECTS ? Store.d.subject : 'math';
+  const p = pack(), subj = currentSubject(), young = !!p.young, subs = subjectsAvail();
   const card = (act, ic, nm, ds, tint, accent) =>
     `<button class="mcard" data-act="${act}" style="--tint:${tint};--accent:${accent}"><span class="ic">${ic}</span><span><span class="nm">${nm}</span><span class="ds" style="display:block">${ds}</span></span></button>`;
   app.innerHTML = `
@@ -1126,20 +1238,22 @@ function renderHome() {
       <h1>🎯 Test Day Trainer</h1>
       <p class="subtitle">Practice the test — the questions, the tools, and the calm. <span class="chip">Grade ${p.grade}</span></p>
     </header>
-    <div class="tabs" role="tablist">${Object.entries(SUBJECTS).map(([k, v]) =>
-      `<button class="tab ${k === subj ? 'active' : ''}" data-subj="${k}" role="tab" aria-selected="${k === subj}">${k === 'math' ? '🔢' : '📖'} ${v}</button>`).join('')}</div>
+    ${subs.length > 1 ? `<div class="tabs" role="tablist">${subs.map(k =>
+      `<button class="tab ${k === subj ? 'active' : ''}" data-subj="${k}" role="tab" aria-selected="${k === subj}">${k === 'math' ? '🔢' : '📖'} ${SUBJECTS[k]}</button>`).join('')}</div>` : ''}
     <div class="cards">
-      ${card('calm', '🌬️', 'Calm Start', 'Two minutes to empty your worries and power up your brain.', '#e0f7f5', '#4ECDC4')}
-      ${card('play', '🎯', 'Practice', 'Mixed questions with hints and feedback. Missed ones come back later.', '#f3efff', '#A78BFA')}
-      ${card('gym', '🏋️', 'Format Gym', 'Learn every kind of test question: drag, click, graph, type, and more.', '#fff0e0', '#FF9F43')}
+      ${p.fluency ? card('fluency', '🔤', 'Reading Fluency', 'Read letters, sounds, and words out loud for one minute while a grown-up keeps score.', '#e8f0ff', '#5b8def') : ''}
+      ${p.fluency ? card('cards', '🃏', 'Sound Cards', 'Flash cards for letters, sounds, and words — the ones you missed come first.', '#fff0f6', '#e86aa6') : ''}
+      ${card('calm', '🌬️', 'Calm Start', young ? 'One minute to breathe and get your brain ready.' : 'Two minutes to empty your worries and power up your brain.', '#e0f7f5', '#4ECDC4')}
+      ${card('play', '🎯', 'Practice', young ? 'Listen to each question and pick an answer. You’ll hear if you got it!' : 'Mixed questions with hints and feedback. Missed ones come back later.', '#f3efff', '#A78BFA')}
+      ${card('gym', '🏋️', 'Format Gym', young ? 'Learn how to click, drag, and choose on the computer test.' : 'Learn every kind of test question: drag, click, graph, type, and more.', '#fff0e0', '#FF9F43')}
       ${card('test', '📝', 'Test Mode', 'Feels like the real test. Flag questions, review, and finish strong.', '#e6f6e8', '#6BCB77')}
-      ${card('detective', '🔎', 'Mistake Detective', 'Wrong answers are built from mistakes. Can you figure out which one?', '#ffe8e8', '#FF6B6B')}
+      ${young ? '' : card('detective', '🔎', 'Mistake Detective', 'Wrong answers are built from mistakes. Can you figure out which one?', '#ffe8e8', '#FF6B6B')}
       ${card('climb', '🧗', 'The Climb', 'Like i-Ready: questions get harder when you get them right. Hard means you’re climbing!', '#fff8d6', '#e2b500')}
     </div>
     ${coachPanel(subj)}
     <section class="panel">
       <h2>My Test Plan — ${SUBJECTS[subj]}</h2>
-      <div class="steps">${PLAN[subj].map((s, i) => `<span class="step"><b>${i + 1}</b>${s}</span>`).join('')}</div>
+      <div class="steps">${PLAN[young ? 'young' : subj].map((s, i) => `<span class="step"><b>${i + 1}</b>${s}</span>`).join('')}</div>
       <div class="cols2">
         <div><h3>🧊 If I freeze or feel stuck</h3><ul>
           <li>Take 3 slow breaths.</li><li>Reread just the question.</li>
@@ -1159,6 +1273,8 @@ function renderHome() {
     if (act === 'test') setupModal('test', subj);
     if (act === 'climb') setupModal('climb', subj);
     if (act === 'detective') startDetective(subj);
+    if (act === 'fluency') renderFluencyHub();
+    if (act === 'cards') renderCardsMenu();
   });
   bindSkillButtons(subj);
   bindHold(document.getElementById('grownups'), 1200, renderParent);
@@ -1203,6 +1319,14 @@ function renderCalm(after) {
   let timer = null;
   const finish = () => { clearInterval(timer); Store.d.calmCount++; Store.save(); after(); };
   const step1 = () => {
+    if (pack().young) {
+      // Too young to write worries down: say one out loud instead.
+      app.innerHTML = `<div class="calm panel"><h2>💬 Tell a Worry</h2>
+        <p>Is anything making your tummy feel funny? Tell your grown-up one worry — or draw it on paper and crumple it up!</p>
+        <div class="btnrow"><button class="btn btn-blue" id="toss">Done! →</button></div></div>`;
+      document.getElementById('toss').onclick = step2;
+      return;
+    }
     app.innerHTML = `<div class="calm panel">
       <h2>🗑️ Worry Dump</h2>
       <p>Tests can make anyone nervous — even grown-ups. Write down any worries you have, about the test or anything else.
@@ -1274,12 +1398,12 @@ function startSession(mode, subj, items, extra) {
   if (items.length) renderSession();
 }
 function startPlay(subj) {
-  const items = subj === 'math' ? pickMath(8, true) : pickEla(1, 2);
+  const items = hasPassages(subj) ? pickEla(1, 2, 0) : pickMixed(subj, 8, true);
   startSession('play', subj, items);
 }
 function startTest(subj, size) {
   const z = TEST_SIZES[size];
-  const items = subj === 'math' ? interleave(shuffle(itemsFor('math'))).slice(0, z.math) : pickEla(z.ela[0], z.ela[1]);
+  const items = hasPassages(subj) ? pickEla(z.ela[0], z.ela[1], z.ela[2]) : pickByBlueprint(subj, z.math);
   startSession('test', subj, items, { size });
 }
 function startClimb(subj) {
@@ -1305,12 +1429,14 @@ const secsOn = i => ((S.time[i] || 0) + (i === S.i && S.enteredAt && !S.checked[
 
 function renderPassage(ps, marks) {
   if (!marks) marks = S.hl[ps.id] || (S.hl[ps.id] = {});
-  return `<h3>${esc(ps.title)}</h3><div class="pmeta">${esc(ps.genre)} · ${ps.poem ? 'Stanzas' : 'Paragraphs'} are numbered</div>` +
-    ps.paragraphs.map((para, pi) => {
-      const parts = ps.poem ? para.split('\n') : (para.match(/[^.!?]+[.!?]+["”’']*\s*|[^.!?]+$/g) || [para]);
-      return `<div class="para"><span class="pnum">${pi + 1}</span><p>${parts.map((s, si) =>
-        `<span class="sent ${marks[pi + '-' + si] ? 'hl' : ''}" data-k="${pi}-${si}">${esc(s)}</span>`).join(ps.poem ? '<br>' : '')}</p></div>`;
-    }).join('');
+  const body = (paras, poem, pre) => paras.map((para, pi) => {
+    const parts = poem ? para.split('\n') : (para.match(/[^.!?]+[.!?]+["”’']*\s*|[^.!?]+$/g) || [para]);
+    return `<div class="para"><span class="pnum">${pi + 1}</span><p>${parts.map((s, si) =>
+      `<span class="sent ${marks[pre + pi + '-' + si] ? 'hl' : ''}" data-k="${pre}${pi}-${si}">${esc(s)}</span>`).join(poem ? '<br>' : '')}</p></div>`;
+  }).join('');
+  if (ps.parts) return `<div class="pmeta">Paired passages · Read both. Paragraphs are numbered.</div>` +
+    ps.parts.map((pt, k) => `<h3 style="${k ? 'margin-top:22px' : ''}">${esc(pt.title)}</h3><div class="pmeta">${esc(pt.genre || '')}</div>` + body(pt.paragraphs, pt.poem, k + ':')).join('');
+  return `<h3>${esc(ps.title)}</h3><div class="pmeta">${esc(ps.genre)} · ${ps.poem ? 'Stanzas' : 'Paragraphs'} are numbered</div>` + body(ps.paragraphs, ps.poem, '');
 }
 
 function renderSession() {
@@ -1319,7 +1445,7 @@ function renderSession() {
   const passage = it.passage ? passageById(it.passage) : null;
   const total = S.mode === 'climb' ? S.climb.N : S.items.length;
   const checked = !!S.checked[S.i];
-  document.body.className = cfg.exam ? 'exam' : '';
+  document.body.className = (cfg.exam ? 'exam' : '') + (pack().young ? ' young' : '');
   window.scrollTo(0, 0);
   const info = TYPE_INFO[it.type];
   app.innerHTML = `
@@ -1335,7 +1461,7 @@ function renderSession() {
         ${S.mode === 'test' ? `<button class="tool ${S.flags[S.i] ? 'on' : ''}" id="t-flag" title="Flag this question to come back to">⚑ ${S.flags[S.i] ? 'Flagged' : 'Flag'}</button>` : ''}
       </div>
     </div>
-    ${cfg.exam ? '' : `<div class="planstrip">${PLAN[S.subject].map((s, k) => `<span>${k + 1}. ${s}</span>`).join('')}</div>`}
+    ${cfg.exam ? '' : `<div class="planstrip">${PLAN[pack().young ? 'young' : S.subject].map((s, k) => `<span>${k + 1}. ${s}</span>`).join('')}</div>`}
     ${S.mode === 'gym' ? `<div class="tipbox">${info.icon} <b>${info.name}:</b> ${info.tip}</div>` : ''}
     <div class="stage ${passage ? 'split' : ''}">
       ${passage ? `<section class="passage ${Tools.hl ? 'hl-on' : ''}" id="passage" aria-label="Reading passage">${renderPassage(passage)}</section>` : ''}
@@ -1354,6 +1480,8 @@ function renderSession() {
   renderNav();
   bindSessionTools(it, passage);
   if (!checked) {
+    // Young readers hear every question automatically, as on i-Ready and aimswebPlus for K–1.
+    if (pack().readAloud) setTimeout(() => { if (S && S.items[S.i] === it && !S.checked[S.i]) speak(speechFor(it)); }, 300);
     S.enteredAt = Date.now();
     const wait = Math.max(5, STALL[S.mode] - secsOn(S.i)) * 1000;
     S.nudgeT = setTimeout(showNudge, wait);
@@ -1446,6 +1574,7 @@ function checkAnswer() {
   record(it, S.i, ok);
   Store.save();
   renderSession();
+  if (pack().readAloud && ok !== null) speak(ok ? 'Yes! Great job.' : 'Not quite. ' + plain(it.explain || ''));
 }
 
 function feedbackHTML(it, r, ok) {
@@ -1666,6 +1795,601 @@ function renderDetective() {
   if (nx) nx.onclick = () => { D.i++; D.picked = null; renderDetective(); };
 }
 
+/* ================= reading fluency (aimswebPlus-style, scored by a grown-up) =================
+   Modeled on the aimswebPlus Early Literacy Administration and Scoring Guide (Grades K–1):
+   one-minute read-alouds, the grown-up taps errors, then taps the last item read.
+   Pages are generated fresh each time — never copies of official forms. */
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+const SOUND_POOL = 'abcdefghijklmnoprstuvwyz';   // letters in aimswebPlus's common-sounds guide (no q, x)
+const VOWELS = 'aeiou', NWF_ONSET = 'bcdfghjklmnprstvwyz', NWF_CODA = 'bdfgklmnpstvz';
+const LETTER_NAMES = { a: 'ay', b: 'bee', c: 'see', d: 'dee', e: 'ee', f: 'eff', g: 'jee', h: 'aitch', i: 'eye', j: 'jay', k: 'kay', l: 'el', m: 'em',
+  n: 'en', o: 'oh', p: 'pee', q: 'cue', r: 'ar', s: 'ess', t: 'tee', u: 'you', v: 'vee', w: 'double-you', x: 'ex', y: 'why', z: 'zee' };
+// Keyword pictures for letter sounds (short vowels, hard c and g), since computer voices can't say a lone sound reliably.
+const SOUND_KEYS = { a: ['apple', '🍎'], b: ['bat', '🦇'], c: ['cat', '🐱'], d: ['dog', '🐶'], e: ['egg', '🥚'], f: ['fish', '🐟'], g: ['goat', '🐐'],
+  h: ['hat', '🎩'], i: ['insect', '🐜'], j: ['jet', '✈️'], k: ['kite', '🪁'], l: ['lion', '🦁'], m: ['moon', '🌙'], n: ['nest', '🪺'], o: ['octopus', '🐙'],
+  p: ['pig', '🐷'], q: ['queen', '👑'], r: ['rabbit', '🐰'], s: ['sun', '☀️'], t: ['turtle', '🐢'], u: ['umbrella', '☂️'], v: ['van', '🚐'],
+  w: ['web', '🕸️'], x: ['fox', '🦊'], y: ['yo-yo', '🪀'], z: ['zebra', '🦓'] };
+const MEASURES = {
+  lnf: {
+    name: 'Letter Naming Fluency', short: 'Letter Names', icon: '🔤', unit: 'letters named correctly',
+    what: 'She says the <b>name</b> of each letter, going across each row. Capital and lowercase letters are mixed.',
+    say: 'Here are some letters. Begin here and tell me the names of as many letters as you can. Put your finger under the first letter. Ready? Begin.',
+    rules: [
+      'If she pauses about 3 seconds, say the letter name, tap it as wrong, then point to the next letter and ask, “What letter?”',
+      'If she says the letter’s <b>sound</b> instead of its name, the first time only, say “Tell me the letter name.”',
+      'If she fixes a mistake within 3 seconds, it counts as right — tap it again to clear the mark.',
+      'For lowercase l, either “L” or “i” is fine.',
+    ],
+  },
+  lwsf: {
+    name: 'Letter Word Sounds Fluency', short: 'Letter & Word Sounds', icon: '🗣️', unit: 'sounds and words correct',
+    what: 'First she says the <b>sound</b> of each letter in the 3-letter boxes. In the word boxes she reads top to bottom: the first sound, then the ending chunk, then the word: “/d/ … /og/ … dog.” Every part is worth a point.',
+    say: 'Start with this box, then this box, and go across. Then go on to the next row. Keep going until I tell you to stop. Ready? Begin.',
+    rules: [
+      'Vowels need their <b>short</b> sound (a as in apple). A long vowel sound counts as wrong.',
+      'If she says a letter’s <b>name</b> instead of its sound, the first time only, say “Tell me the sound the letter makes.”',
+      'If she pauses about 3 seconds (or about 10 seconds while sounding out a word), say it, tap it as wrong, and say “Try the next one.”',
+      'In a word box, skipping the sound or chunk before the word, or sounding the whole word out letter by letter, makes that part wrong.',
+      'If she fixes a mistake within 3 seconds, it counts as right — tap it again to clear the mark.',
+    ],
+    practice: true,
+  },
+  nwf: {
+    name: 'Nonsense Word Fluency', short: 'Nonsense Words', icon: '👽', unit: 'letter sounds correct', firstFiveRule: true,
+    what: 'Silly made-up words. She can say each letter’s sound (/t/ /a/ /v/) or read the whole word (“tav”). Each correct letter sound is a point, so reading the whole word earns all its points at once.',
+    say: 'These are make-believe words. Read them as best you can. You can say the sounds or read the whole word. Start here and go across. Ready? Begin.',
+    rules: [
+      'Tap each letter whose sound is wrong or skipped. If she reads a whole word wrong, tap the letters that were wrong.',
+      'Vowels are short sounds.',
+      'If she pauses about 3 seconds (or about 10 seconds while sounding out), say the word, tap every letter in it as wrong, and say “Try the next one.”',
+      'If she fixes a mistake within 3 seconds, it counts as right.',
+      'Stop if she gets no sounds right in the first 5 words (the real test’s rule).',
+    ],
+  },
+  wrf: {
+    name: 'Word Reading Fluency', short: 'Word Reading', icon: '📚', unit: 'words read correctly',
+    what: 'She reads each word out loud, going <b>down</b> the first column, then the next. Many are sight words that can’t be sounded out.',
+    say: 'Here are some words. Start at the top of this column and read down. Then go to the next column. Read as many words as you can. Ready? Begin.',
+    rules: [
+      'If she pauses about 3 seconds (or about 10 seconds while sounding out), say the word, tap it as wrong, and point to the next word.',
+      'Sounding out without blending into the word counts as wrong.',
+      'If she fixes a mistake within 3 seconds, it counts as right.',
+    ],
+  },
+  // The measures below aren't one-minute letter/word pages, so each has its own runner (`kind`).
+  ps: {
+    kind: 'ps', untimed: true, practice: true,
+    name: 'Phoneme Segmentation', short: 'Sound Stretching', icon: '👂', unit: 'sounds said correctly',
+    what: 'Nothing to read — this one is all listening. You say a word, and she says each sound in it, one at a time: “cat” → /k/ /a/ /t/. Each sound is worth a point.',
+    say: 'I’ll say a word. Then you tell me every sound in it. If I say Sam, you say /s/ /a/ /m/. Let’s try one: tell me the sounds in dog.',
+    rules: [
+      'Say each word clearly, once (or press 🔊 to have the app say it). Give about 3 seconds for each next sound; if nothing comes, mark the missing sounds and go on.',
+      'Tap any sound she says wrong or leaves out. If she just repeats the whole word, tap <b>Whole word</b>.',
+      'Chunks don’t count: “c…at” for cat is 1 of 3, and “tr…ick” for trick is 0 of 4.',
+      'Extra sounds, and little “uh” sounds after consonants (“kuh…a…tuh”), are fine.',
+      'Stop if she gets no sounds right on 5 words in a row (the real test’s rule).',
+    ],
+  },
+  av: {
+    kind: 'av', untimed: true,
+    name: 'Auditory Vocabulary', short: 'Picture Words', icon: '🖼️', unit: 'pictures chosen correctly',
+    what: 'She hears a word and taps the matching picture out of four. There are 25 words, and they get harder. No time limit, and she can do it on her own.',
+    say: 'Listen to the word, then tap the picture that matches it. If you’re not sure, make your best guess.',
+    rules: [
+      'The app says each word. You can say it yourself instead: “Point to …” and the word.',
+      'Give about 10 seconds per word. If she says “I don’t know,” say “Make your best guess.”',
+      'No hints or feedback during the test.',
+      'If she misses the first 5 words, it stops — the real test’s rule.',
+    ],
+  },
+  orf: {
+    kind: 'orf', noRunRule: true,
+    name: 'Oral Reading Fluency', short: 'Story Reading', icon: '📖', unit: 'words read correctly in one minute',
+    what: 'She reads a short story out loud for one minute. The score is words read correctly. On screening days she reads two stories and the scores are averaged.',
+    say: 'When I say Begin, start reading out loud at the top of the page. Read across the page and try each word. Do your best reading. Ready? Begin.',
+    rules: [
+      'If she stops on a word for about 3 seconds (or about 10 seconds while sounding out), say the word and tap it as wrong.',
+      'Tap any word she skips, misreads, or reads out of order. A fix within 3 seconds counts as right — tap again to clear it.',
+      'Repeated words and added words don’t count against her. If she skips a whole line, don’t redirect — tap those words as skipped.',
+      'At one minute the app says “Stop.” Then tap the <b>last</b> word she read.',
+    ],
+  },
+};
+
+// Shuffled draws from a pool with no item repeated back to back.
+function bag(pool, n) {
+  const src = [...pool], out = [];
+  let b = [];
+  while (out.length < n) {
+    if (!b.length) b = shuffle(src);
+    let k = b.length - 1;
+    if (b[k] === out[out.length - 1]) { if (b.length === 1) { b = []; continue; } k = 0; }
+    out.push(b.splice(k, 1)[0]);
+  }
+  return out;
+}
+const pick = s => s[Math.floor(Math.random() * s.length)];
+// A form is a flat list of scorable targets in reading order, plus how to lay them out.
+function buildForm(mid, fl, skipStories) {
+  fl = fl || pack().fluency;
+  const targets = [], sections = [];
+  const add = (t, key) => targets.push({ t, key }) - 1;
+  if (mid === 'lnf') {
+    const letters = bag(LETTERS, 100).map(l => Math.random() < 0.5 ? l.toUpperCase() : l);
+    sections.push({ cls: 'lnf', groups: letters.map(l => [add(l, 'name:' + l)]) });
+  } else if (mid === 'lwsf') {
+    const ls = bag(SOUND_POOL, 45), boxes = [];
+    for (let b = 0; b < 15; b++) boxes.push(ls.slice(b * 3, b * 3 + 3).map(l => add(l, 'sound:' + l)));
+    sections.push({ cls: 'boxes', groups: boxes });
+    sections.push({ cls: 'boxes words', groups: bag(fl.cvcWords, 10).map(w => [add(w[0], 'sound:' + w[0]), add(w.slice(1), 'rime:' + w.slice(1)), add(w, 'word:' + w)]) });
+  } else if (mid === 'nwf') {
+    const avoid = new Set([...fl.cvcWords, ...fl.sightWords, ...(fl.avoid || [])]), words = [];
+    const shapes = shuffle(Array(70).fill('cvc').concat(Array(5).fill('vc')));
+    while (words.length < shapes.length) {
+      const w = (shapes[words.length] === 'vc' ? '' : pick(NWF_ONSET)) + pick(VOWELS) + pick(NWF_CODA);
+      if (!avoid.has(w) && !words.includes(w)) words.push(w);
+    }
+    sections.push({ cls: 'nwf', groups: words.map(w => [...w].map(ch => add(ch, 'sound:' + ch))) });
+  } else if (mid === 'wrf') {
+    sections.push({ cls: 'wrf', groups: bag([...new Set(fl.sightWords)], 99).map(w => [add(w, 'word:' + w)]) });
+  } else if (mid === 'ps') {
+    // 11 three-sound words + 4 four-sound words = 49 sounds, the real test's maximum. Shorter words first.
+    const parsed = fl.psWords.map(s => { const [w, ph] = s.split(':'); return { w, ph: ph.trim().split(/\s+/) }; });
+    const digraph = x => /sh|ch|th|ck|ng|ee|ea|oa|ai|ay|oo/.test(x.w);
+    const three = parsed.filter(x => x.ph.length === 3), four = shuffle(parsed.filter(x => x.ph.length === 4));
+    const di = shuffle(three.filter(digraph)).slice(0, 5), plain = shuffle(three.filter(x => !digraph(x))).slice(0, 11 - di.length);
+    const easy = plain.slice(0, 3);   // start with plain CVC words, then mix
+    const words = easy.concat(shuffle(plain.slice(3).concat(di, four.slice(0, 4))));
+    const groups = words.map(x => x.ph.map(p => add('/' + p + '/', 'seg:' + x.w)));
+    sections.push({ cls: 'ps', groups, words: words.map(x => x.w) });
+  } else if (mid === 'av') {
+    // 25 pictures, easier words first; wrong choices come from the same kind of word (noun, verb, or describing word).
+    const pool = fl.avWords.map(([w, e, pos, lv]) => ({ w, e, pos, lv }));
+    const chosen = [1, 2, 3].flatMap((lv, k) => shuffle(pool.filter(x => x.lv === lv)).slice(0, [8, 9, 8][k]));
+    const pages = chosen.map(x => ({ ...x, choices: shuffle([x, ...shuffle(pool.filter(y => y.pos === x.pos && y.w !== x.w)).slice(0, 3)]) }));
+    sections.push({ cls: 'av', groups: pages.map(x => [add(x.w, 'pic:' + x.w)]), pages });
+  } else if (mid === 'orf') {
+    // Least-read story first, so a two-story screening uses two different stories.
+    const reads = {};
+    (Store.d && Store.d.fluency || []).forEach(r => (r.stories || []).forEach(id => { reads[id] = (reads[id] || 0) + 1; }));
+    const skip = new Set(skipStories || []);
+    const story = shuffle(fl.stories.filter(s => !skip.has(s.id))).sort((a, b) => (reads[a.id] || 0) - (reads[b.id] || 0))[0];
+    const paras = story.text.split(/\n+/).map(p => p.trim().split(/\s+/).map(w => add(w, 'word:' + w.toLowerCase().replace(/[^a-z']/g, ''))));
+    sections.push({ cls: 'orf', groups: paras, title: story.title, story: story.id });
+  }
+  return { targets, sections };
+}
+const fluencyRuns = mid => (Store.d.fluency || []).filter(r => r.g === pack().grade && (!mid || r.m === mid));
+function sparkline(vals, w = 170, h = 40) {
+  if (vals.length < 2) return '';
+  const max = Math.max(...vals, 1), min = Math.min(...vals, 0), X = i => 6 + i * (w - 12) / (vals.length - 1), Y = v => h - 6 - (h - 12) * (v - min) / ((max - min) || 1);
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Scores over time: ${vals.join(', ')}">
+    <polyline points="${vals.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}" fill="none" stroke="#5b8def" stroke-width="2.5" stroke-linejoin="round"/>
+    ${vals.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="${i === vals.length - 1 ? 4 : 2.5}" fill="#5b8def"/>`).join('')}</svg>`;
+}
+const keyText = k => k.slice(k.indexOf(':') + 1);
+function missedKeys(runs) {
+  const c = {};
+  runs.forEach(r => (r.errors || []).forEach(k => { c[k] = (c[k] || 0) + 1; }));
+  return Object.entries(c).sort((a, b) => b[1] - a[1]);
+}
+
+let F = null;   // current fluency run
+function renderFluencyHub() {
+  hush(); clearTimers(); stopFluencyTimer(); document.body.className = 'young'; window.scrollTo(0, 0);
+  const fl = pack().fluency;
+  app.innerHTML = `<a class="back" href="#" id="home">← Back</a>
+    <header class="hero"><h1>🔤 Reading Fluency</h1><p class="subtitle">Read-aloud and listening drills like the aimswebPlus screener. A grown-up gives the directions and keeps score.</p></header>
+    <div class="cards">${fl.measures.map(ms => {
+      const M = MEASURES[ms.id], runs = fluencyRuns(ms.id), last = runs[runs.length - 1], best = runs.length ? Math.max(...runs.map(r => r.score)) : null;
+      return `<div class="mcard fl-card" style="--tint:#e8f0ff;cursor:default"><span class="ic">${M.icon}</span><span style="flex:1;min-width:0">
+        <span class="nm">${M.short}</span><span class="ds" style="display:block">${esc(ms.note || '')}</span>
+        <span class="ds" style="display:block;margin-top:6px;font-weight:800;color:var(--text)">${last ? `Last: ${last.score} · Best: ${best} · ${runs.length} tr${runs.length > 1 ? 'ies' : 'y'}` : 'Not tried yet'}</span>
+        ${sparkline(runs.slice(-12).map(r => r.score))}
+        <span class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn btn-blue sm" data-fl="${ms.id}">${M.kind === 'av' ? 'Start' : 'Start (grown-up)'}</button></span></span></div>`;
+    }).join('')}</div>
+    <section class="panel"><h2>How this works</h2><ul>
+      <li>A grown-up reads the directions and taps anything she gets wrong. On the one-minute drills, start the timer when she says the first item.</li>
+      <li>No teaching or correcting during the minute — that’s how the real screener works. Practice and teaching happen in <b>Sound Cards</b> afterward, starting with what she missed.</li>
+      <li>Every page is made fresh, so she can’t memorize it. These are practice pages, not official aimswebPlus forms, and the scores aren’t compared to national norms. Watch her own trend over time.</li>
+    </ul></section>`;
+  document.getElementById('home').onclick = e => { e.preventDefault(); renderHome(); };
+  app.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => startFluency(b.dataset.fl));
+}
+function startFluency(mid) {
+  hush(); clearTimers(); stopFluencyTimer();
+  F = { mid, M: MEASURES[mid], form: buildForm(mid), marks: new Set(), last: null, phase: 'setup', started: null, secs: 0, showTimer: false, disc: false };
+  renderFluency();
+}
+function stopFluencyTimer() { if (F && F.timer) { clearInterval(F.timer); F.timer = null; } }
+function fluencyPageHTML() {
+  return F.form.sections.map(sec => `<div class="fl-sec ${sec.cls}">${sec.title ? `<h3 class="orf-title">${esc(sec.title)}</h3>` : ''}${sec.groups.map(g =>
+    `<span class="fl-g">${g.map(i => `<span class="ft" data-i="${i}">${esc(F.form.targets[i].t)}</span>`).join(sec.cls === 'orf' ? ' ' : '')}</span>`).join('')}</div>`).join('');
+}
+function paintTargets() {
+  app.querySelectorAll('.ft').forEach(el => {
+    const i = +el.dataset.i;
+    el.classList.toggle('x', F.marks.has(i));
+    el.classList.toggle('last', F.last === i);
+    el.classList.toggle('dim', F.last != null && i > F.last);
+  });
+}
+function longestMarkRun() {
+  let best = 0, run = 0;
+  for (let i = 0; i < F.form.targets.length; i++) { run = F.marks.has(i) ? run + 1 : 0; best = Math.max(best, run); }
+  return best;
+}
+function renderFluency() {
+  window.scrollTo(0, 0); document.body.className = 'young';
+  const M = F.M;
+  if (F.phase === 'setup') {
+    app.innerHTML = `<a class="back" href="#" id="fl-back">← Reading Fluency</a>
+      <section class="panel"><h2>👪 For the grown-up</h2>
+        <h1 style="font-size:1.6rem;font-weight:900;margin-bottom:6px">${M.icon} ${M.name}</h1>
+        <p style="font-weight:600;line-height:1.6">${M.what}</p>
+        <div class="script"><b>Say:</b> “${esc(M.say)}”</div>
+        <h3>${M.kind === 'av' ? 'During the test' : 'While she reads'}</h3><ul>${M.rules.map(r => `<li>${r}</li>`).join('')}
+          ${M.kind ? '' : `<li>Tap anything she gets wrong or skips. Tap again to undo.</li>
+          <li>At one minute the app says “Stop.” Then tap the <b>last</b> item she read.</li>
+          ${M.firstFiveRule ? '' : '<li>If she misses 10 in a row, press <b>Discontinue</b> — that’s the real test’s rule too.</li>'}`}</ul>
+        ${M.kind === 'orf' ? '<label class="check-line" style="margin-top:12px"><input type="checkbox" id="fl-bench"> Screening style: two stories, scores averaged (like fall, winter, and spring screening days)</label>' : ''}
+        ${M.untimed ? '' : '<label class="check-line" style="margin-top:12px"><input type="checkbox" id="fl-showt"> Show the seconds counting down (most kids do better without it)</label>'}
+        <div class="btnrow" style="justify-content:flex-start">${M.practice ? '<button class="btn btn-ghost" id="fl-prac">Practice item first</button>' : ''}<button class="btn btn-blue" id="fl-go">${M.kind === 'av' ? 'Start — hand her the screen →' : M.kind === 'ps' ? 'Start the words →' : 'Show the page →'}</button></div>
+      </section>`;
+    document.getElementById('fl-back').onclick = e => { e.preventDefault(); renderFluencyHub(); };
+    const showt = document.getElementById('fl-showt');
+    if (showt) showt.onchange = e => { F.showTimer = e.target.checked; };
+    const bench = document.getElementById('fl-bench');
+    if (bench) bench.onchange = e => { F.bench = e.target.checked; };
+    const prac = document.getElementById('fl-prac');
+    if (prac) prac.onclick = () => { F.phase = 'practice'; renderFluency(); };
+    document.getElementById('fl-go').onclick = () => { F.phase = 'run'; renderFluency(); };
+    return;
+  }
+  if (F.phase === 'practice' && M.kind === 'ps') {
+    app.innerHTML = `<section class="panel"><h2>Practice items (not scored)</h2>
+      <div class="script"><b>Say:</b> “I’ll say a word. Then you tell me every sound in it. If I say <b>Sam</b>, you say /s/ /a/ /m/.” Hold up a finger for each sound as you say it.</div>
+      <div class="script"><b>Say:</b> “Let’s try one. Tell me the sounds in <b>dog</b>.” She should say /d/ /o/ /g/. If she says the whole word or “d…og,” show her: “Dog. /d/ /o/ /g/. Three sounds. Now you try.” Help until she can do it.</div>
+      <div class="script">Then one more on her own: <b>map</b> (/m/ /a/ /p/).</div>
+      <div class="btnrow"><button class="btn btn-blue" id="fl-go">Start the words →</button></div></section>`;
+    document.getElementById('fl-go').onclick = () => { F.phase = 'run'; renderFluency(); };
+    return;
+  }
+  if (F.phase === 'story2') {
+    app.innerHTML = `<section class="panel"><h2>Story 2</h2>
+      <p style="font-weight:600">Story 1 is scored: <b>${F.story1.score}</b> words correct. Now a second story — the screening score is the average of the two.</p>
+      <div class="script"><b>Say:</b> “Let’s try another one. Do your best reading. Ready? Begin.”</div>
+      <div class="btnrow"><button class="btn btn-blue" id="fl-go">Show story 2 →</button></div></section>`;
+    document.getElementById('fl-go').onclick = () => { F.phase = 'run'; renderFluency(); };
+    return;
+  }
+  if (F.phase === 'run' && M.kind === 'ps') return renderPSRun();
+  if (F.phase === 'run' && M.kind === 'av') return renderAVRun();
+  if (F.phase === 'practice') {
+    const w = pick(pack().fluency.cvcWords);
+    app.innerHTML = `<section class="panel"><h2>Practice items (not scored)</h2>
+      <div class="fl-page"><div class="fl-sec boxes"><span class="fl-g"><span class="ft">t</span></span></div></div>
+      <div class="script">Point to the <b>t</b>. <b>Say:</b> “Tell me what sound this makes.” (It says /t/.) If she says the letter’s name, say: “That’s its name. Its sound is /t/.”</div>
+      <div class="fl-page" style="max-width:200px;margin:0 auto"><div class="fl-sec boxes words" style="grid-template-columns:1fr"><span class="fl-g"><span class="ft">${w[0]}</span><span class="ft">${w.slice(1)}</span><span class="ft">${w}</span></span></div></div>
+      <div class="script">Point to each part, top to bottom. <b>Say:</b> “This box says /${w[0]}/ … /${w.slice(1)}/ … ${w}. First the sound, then the chunk, then the word. Now you try.” Help until she can do the box by herself.</div>
+      <div class="btnrow"><button class="btn btn-blue" id="fl-go">Start the 1-minute page →</button></div></section>`;
+    document.getElementById('fl-go').onclick = () => { F.phase = 'run'; renderFluency(); };
+    return;
+  }
+  if (F.phase === 'run' || F.phase === 'last') {
+    const running = F.phase === 'run';
+    app.innerHTML = `<div class="fl-bar">
+        ${running ? (F.started ? `<button class="btn btn-ghost sm" id="fl-early">She finished</button>` : `<button class="btn btn-green" id="fl-begin">▶ Begin — tap when she says the first one</button>`)
+          : `<span class="fl-msg">⏱️ Time! Tap the <b>last</b> one she read.</span>`}
+        <span class="fl-time" id="fl-time">${F.showTimer && running ? '60' : ''}</span>
+        <span class="fl-count" id="fl-count">${F.marks.size} marked</span>
+        ${running ? `<button class="btn btn-ghost sm" id="fl-disc">Discontinue</button><button class="btn btn-ghost sm" id="fl-quit">✕</button>`
+          : `<button class="btn btn-blue sm" id="fl-score" ${F.last == null ? 'disabled' : ''}>Score it ✓</button>`}
+        <div class="fl-prog"><span id="fl-prog" style="width:${running && F.started ? Math.min(100, (Date.now() - F.started) / 600) : running ? 0 : 100}%"></span></div>
+      </div>
+      <div id="fl-warn"></div>
+      <div class="fl-page" id="fl-page">${fluencyPageHTML()}</div>`;
+    paintTargets();
+    document.getElementById('fl-page').onclick = e => {
+      const el = e.target.closest('.ft');
+      if (!el) return;
+      const i = +el.dataset.i;
+      if (F.phase === 'run') {
+        if (F.marks.has(i)) F.marks.delete(i); else F.marks.add(i);
+        document.getElementById('fl-count').textContent = `${F.marks.size} marked`;
+        document.getElementById('fl-warn').innerHTML = M.firstFiveRule
+          ? (F.form.sections[0].groups.slice(0, 5).every(g => g.every(k => F.marks.has(k)))
+            ? '<div class="nudge">No correct sounds in the first 5 words. The real test stops here — press <b>Discontinue</b>.</div>' : '')
+          : !M.noRunRule && longestMarkRun() >= 10
+          ? '<div class="nudge">10 in a row were wrong. The real test stops here — press <b>Discontinue</b>.</div>' : '';
+      } else {
+        F.last = i;
+        document.getElementById('fl-score').disabled = false;
+      }
+      paintTargets();
+    };
+    if (running) {
+      const begin = document.getElementById('fl-begin');
+      if (begin) begin.onclick = () => { F.started = Date.now(); F.timer = setInterval(tickFluency, 200); renderFluency(); };
+      const early = document.getElementById('fl-early');
+      if (early) early.onclick = () => endFluency('early');
+      document.getElementById('fl-disc').onclick = () => endFluency('disc');
+      document.getElementById('fl-quit').onclick = () => { stopFluencyTimer(); renderFluencyHub(); };
+    } else {
+      document.getElementById('fl-score').onclick = scoreFluency;
+    }
+    return;
+  }
+  if (F.phase === 'result') renderFluencyResult();
+}
+function renderPSRun() {
+  const sec = F.form.sections[0], wi = F.wi || 0, g = sec.groups[wi], w = sec.words[wi], lastWord = wi + 1 >= sec.groups.length;
+  app.innerHTML = `<div class="fl-bar"><span class="fl-msg">Word ${wi + 1} of ${sec.groups.length}</span>
+      <span class="fl-count">${F.marks.size} sounds marked</span><button class="btn btn-ghost sm" id="fl-quit">✕</button></div>
+    <section class="panel ps-panel">
+      <p class="small" style="font-weight:700">Say the word. She says each sound. Tap any sound she misses.</p>
+      <div class="ps-word">${esc(w)} <button class="tool" id="ps-say">🔊 Say it</button></div>
+      <div class="fl-page ps-sounds" id="fl-page"><span class="fl-g">${g.map(i => `<span class="ft" data-i="${i}">${esc(F.form.targets[i].t)}</span>`).join('')}</span></div>
+      <div class="btnrow"><button class="btn btn-ghost" id="ps-whole">She said the whole word</button>
+        <button class="btn btn-blue" id="ps-next">${lastWord ? 'Finish ✓' : 'Next word →'}</button></div>
+    </section>`;
+  paintTargets();
+  document.getElementById('fl-page').onclick = e => {
+    const el = e.target.closest('.ft'); if (!el) return;
+    const i = +el.dataset.i;
+    if (F.marks.has(i)) F.marks.delete(i); else F.marks.add(i);
+    paintTargets();
+  };
+  document.getElementById('ps-say').onclick = () => speak(w);
+  document.getElementById('ps-whole').onclick = () => { g.forEach(i => F.marks.add(i)); paintTargets(); };
+  document.getElementById('fl-quit').onclick = renderFluencyHub;
+  document.getElementById('ps-next').onclick = () => {
+    const zero = k => sec.groups[k].every(i => F.marks.has(i));
+    const fiveZero = wi >= 4 && [0, 1, 2, 3, 4].every(d => zero(wi - d));
+    if (fiveZero) { F.disc = true; toast('No sounds on 5 words in a row — the real test stops here.'); }
+    if (fiveZero || lastWord) { F.last = g[g.length - 1]; return scoreFluency(); }
+    F.wi = wi + 1;
+    renderPSRun();
+  };
+}
+function renderAVRun() {
+  const pages = F.form.sections[0].pages, i = F.ai || 0, pg = pages[i];
+  const say = pg.pos === 'noun' ? `Point to the ${pg.w}.` : `Point to ${pg.w}.`;
+  clearTimeout(F.idle);
+  app.innerHTML = `<div class="fl-bar"><span class="fl-msg">${i + 1} of ${pages.length}</span>
+      <button class="btn btn-ghost sm" id="av-again">🔊 Say it again</button><button class="btn btn-ghost sm" id="fl-quit">✕</button></div>
+    <div class="av-grid">${pg.choices.map((c, k) => `<button class="av-pic" data-k="${k}" aria-label="Picture ${k + 1}">${c.e}</button>`).join('')}</div>`;
+  setTimeout(() => speak(say), 250);
+  F.idle = setTimeout(() => speak('Make your best guess.'), 12000);
+  document.getElementById('av-again').onclick = () => speak(say);
+  document.getElementById('fl-quit').onclick = () => { clearTimeout(F.idle); renderFluencyHub(); };
+  app.querySelectorAll('.av-pic').forEach(b => b.onclick = () => {
+    clearTimeout(F.idle);
+    if (pg.choices[+b.dataset.k].w !== pg.w) F.marks.add(i);
+    // The real test stops (score 0) when the first 5 words are all missed.
+    const firstFiveMissed = i === 4 && [0, 1, 2, 3, 4].every(k => F.marks.has(k));
+    if (firstFiveMissed) F.disc = true;
+    if (firstFiveMissed || i + 1 >= pages.length) { F.last = i; hush(); return scoreFluency(); }
+    F.ai = i + 1;
+    renderAVRun();
+  });
+}
+function tickFluency() {
+  const secs = (Date.now() - F.started) / 1000;
+  const bar = document.getElementById('fl-prog'), t = document.getElementById('fl-time');
+  if (bar) bar.style.width = Math.min(100, secs / 0.6) + '%';
+  if (t && F.showTimer) t.textContent = Math.max(0, Math.ceil(60 - secs));
+  if (secs >= 60) endFluency('time');
+}
+function endFluency(reason) {
+  stopFluencyTimer();
+  F.secs = F.started ? Math.min(60, Math.round((Date.now() - F.started) / 1000)) : 0;
+  if (reason === 'time') speak('Stop.');
+  if (reason === 'disc') {
+    F.disc = true;
+    F.last = F.marks.size ? Math.max(...F.marks) : 0;
+    return scoreFluency();
+  }
+  F.phase = 'last';
+  renderFluency();
+}
+function scoreFluency() {
+  const T = F.form.targets, errors = [];
+  let score = 0;
+  for (let i = 0; i <= F.last; i++) { if (F.marks.has(i)) errors.push(T[i].key); else score++; }
+  const sec = F.form.sections[0];
+  let rec = { score, attempted: F.last + 1, errors, stories: sec.story ? [sec.story] : undefined };
+  if (F.M.kind === 'orf' && F.bench) {
+    if (!F.story1) {
+      F.story1 = rec;
+      // The real screener skips story 2 when story 1 has 10 or fewer words correct.
+      if (score > 10) {
+        F.form = buildForm('orf', null, rec.stories);
+        F.marks = new Set(); F.last = null; F.started = null; F.phase = 'story2';
+        return renderFluency();
+      }
+    } else {
+      const a = F.story1;
+      rec = { score: Math.round((a.score + score) / 2), each: [a.score, score], attempted: a.attempted + rec.attempted, errors: a.errors.concat(errors), stories: a.stories.concat(rec.stories) };
+    }
+  }
+  if (F.M.kind === 'orf') rec.acc = pct(rec.attempted - rec.errors.length, rec.attempted);
+  Store.d.fluency = Store.d.fluency || [];
+  F.prev = fluencyRuns(F.mid).slice(-1)[0];
+  F.best = Math.max(0, ...fluencyRuns(F.mid).map(r => r.score));
+  F.record = { t: Date.now(), g: pack().grade, m: F.mid, ...rec, secs: F.secs, disc: F.disc || undefined };
+  Store.d.fluency.push(F.record);
+  Store.save();
+  F.phase = 'result';
+  renderFluency();
+}
+function renderFluencyResult() {
+  const r = F.record, M = F.M, runs = fluencyRuns(F.mid);
+  const delta = F.prev ? r.score - F.prev.score : null;
+  const missed = [...new Set(r.errors.map(keyText))];
+  app.innerHTML = `<div class="center-box" style="padding:0"><div class="panel" style="text-align:center">
+      <h2>${M.icon} ${M.name}</h2>
+      <div class="score-big">${r.score}</div>
+      <p style="font-weight:700;margin-top:6px">${M.unit}${M.untimed || M.kind === 'orf' ? '' : r.disc ? ' in the time she read' : ' in one minute'}${r.each ? ` (average of ${r.each.join(' and ')})` : ''}</p>
+      ${r.acc != null ? `<p class="small" style="font-weight:700">Accuracy: ${r.acc}% of the words she read</p>` : ''}
+      <p style="font-weight:600;margin-top:10px">${F.prev ? (delta > 0 ? `🎉 ${delta} more than last time!` : delta === 0 ? 'Same as last time — steady!' : `${-delta} fewer than last time. Every day is different — keep practicing!`) : 'First try — this is her starting point.'}
+        ${r.score > F.best && F.prev ? ' <b>New personal best! ⭐</b>' : ''}</p>
+      ${sparkline(runs.slice(-12).map(x => x.score), 260, 60)}
+      <p class="small muted" style="margin-top:6px">${r.attempted} attempted · ${r.errors.length} marked wrong${r.disc ? ' · discontinued' : ''}</p>
+    </div>
+    <div class="panel"><h2>To practice</h2>
+      ${missed.length ? `<div class="chips">${missed.map(t => `<span class="skchip fl-chip">${esc(t)}</span>`).join('')}</div>
+        <p class="small" style="margin-top:8px;font-weight:600">These go to the front of the line in Sound Cards.</p>` : '<p style="font-weight:600">Nothing marked wrong. 🌟</p>'}
+    </div>
+    <div class="btnrow"><button class="btn btn-ghost" id="fr-hub">Back to Fluency</button>
+      ${missed.length ? '<button class="btn btn-purple" id="fr-cards">Practice these with Sound Cards</button>' : ''}
+      <button class="btn btn-blue" id="fr-again">New page, same drill</button></div></div>`;
+  document.getElementById('fr-hub').onclick = renderFluencyHub;
+  document.getElementById('fr-again').onclick = () => startFluency(F.mid);
+  const c = document.getElementById('fr-cards');
+  if (c) c.onclick = () => startCards(null, r.errors);
+}
+
+/* ---------- Sound Cards: untimed flash cards, missed items first ---------- */
+const DECKS = {
+  names: { name: 'Letter names', icon: '🔤', keys: () => [...LETTERS].flatMap(l => ['name:' + l.toUpperCase(), 'name:' + l]) },
+  sounds: { name: 'Letter sounds', icon: '🗣️', keys: () => [...SOUND_POOL].map(l => 'sound:' + l) },
+  chunks: { name: 'Word chunks', icon: '🧩', keys: () => [...new Set(pack().fluency.cvcWords.map(w => 'rime:' + w.slice(1)))] },
+  cvc: { name: 'Sound-it-out words', icon: '🐶', keys: () => pack().fluency.cvcWords.map(w => 'word:' + w) },
+  sight: { name: 'Sight words', icon: '👀', keys: () => pack().fluency.sightWords.map(w => 'word:' + w) },
+  segment: { name: 'Stretch the word', icon: '👂', keys: () => (pack().fluency.psWords || []).map(x => 'seg:' + x.split(':')[0]) },
+  pictures: { name: 'Picture words', icon: '🖼️', keys: () => (pack().fluency.avWords || []).map(a => 'pic:' + a[0]) },
+};
+let C = null;   // current card deck run
+function needScore(key) {
+  const fe = missedKeys(fluencyRuns().slice(-6)).find(([k]) => k === key);
+  const st = (Store.d.cards || {})[key];
+  return (fe ? fe[1] * 2 : 0) + (st ? st.n - st.ok : 0);
+}
+function renderCardsMenu() {
+  hush(); clearTimers(); document.body.className = 'young'; window.scrollTo(0, 0);
+  app.innerHTML = `<a class="back" href="#" id="home">← Back</a>
+    <header class="hero"><h1>🃏 Sound Cards</h1><p class="subtitle">Say it out loud, then tap 🔊 to check. Cards you miss come back.</p></header>
+    <div class="cards">${Object.entries(DECKS).filter(([, d]) => d.keys().length).map(([k, d]) => {
+      const keys = d.keys(), need = keys.filter(x => needScore(x) > 0).length;
+      return `<button class="mcard" data-deck="${k}" style="--tint:#fff0f6;--accent:#e86aa6"><span class="ic">${d.icon}</span><span><span class="nm">${d.name}</span>
+        <span class="ds" style="display:block">${keys.length} cards${need ? ` · <b>${need} to practice</b>` : ''}</span></span></button>`;
+    }).join('')}</div>`;
+  document.getElementById('home').onclick = e => { e.preventDefault(); renderHome(); };
+  app.querySelectorAll('[data-deck]').forEach(b => b.onclick = () => startCards(b.dataset.deck));
+}
+function startCards(deck, fromKeys) {
+  let keys;
+  if (fromKeys) keys = [...new Set(fromKeys)].slice(0, 12);
+  else {
+    const counts = Store.d.cards || {};
+    keys = shuffle(DECKS[deck].keys()).sort((a, b) => needScore(b) - needScore(a) || ((counts[a] || {}).n || 0) - ((counts[b] || {}).n || 0)).slice(0, 10);
+  }
+  C = { deck, queue: shuffle(keys), i: 0, shown: false, repeats: {}, firstTry: {}, total: keys.length };
+  renderCard();
+}
+function cardInfo(key) {
+  const kind = key.slice(0, key.indexOf(':')), t = keyText(key), lo = t.toLowerCase();
+  if (kind === 'name') return { t, ask: 'Say the letter’s name.', reveal: `${esc(t)} is called “${LETTER_NAMES[lo]}”`, speech: `the letter ${t.toUpperCase()}` };
+  if (kind === 'sound') { const [w, e] = SOUND_KEYS[lo]; return { t, ask: 'Say the letter’s sound.', reveal: `${e} <b>${esc(t)}</b> sounds like the start of <b>${w}</b>${lo === 'x' ? ' (x says /ks/ at the end of fox)' : ''}`, speech: w }; }
+  if (kind === 'seg') {
+    const e = (pack().fluency.psWords || []).find(x => x.split(':')[0] === t), ph = e ? e.split(':')[1].trim().split(/\s+/) : [];
+    return { t: '👂', ask: 'Listen to the word, then say each sound in it.', reveal: `<b>${esc(t)}</b> → ${ph.map(x => '/' + esc(x) + '/').join(' ')} (${ph.length} sounds)`, speech: t, auto: true };
+  }
+  if (kind === 'pic') {
+    const e = (pack().fluency.avWords || []).find(a => a[0] === t);
+    return { t: e ? e[1] : t, ask: 'What is this? Say its name.', reveal: `<b>${esc(t)}</b>`, speech: t };
+  }
+  if (kind === 'rime') { const w = pack().fluency.cvcWords.find(x => x.slice(1) === t) || t; return { t, ask: 'Say this chunk.', reveal: `<b>${esc(t)}</b> as in <b>${esc(w)}</b>`, speech: w }; }
+  return { t, ask: 'Read the word.', reveal: `<b>${esc(t)}</b>`, speech: t };
+}
+function renderCard() {
+  window.scrollTo(0, 0); document.body.className = 'young';
+  if (C.i >= C.queue.length) return renderCardsDone();
+  const key = C.queue[C.i], info = cardInfo(key);
+  app.innerHTML = `<div class="sbar"><button class="quit" id="cq">✕ Done</button><div class="sbar-mid">🃏 Sound Cards — ${Math.min(C.i + 1, C.queue.length)} of ${C.queue.length}
+      <div class="progress"><span style="width:${100 * C.i / C.queue.length}%"></span></div></div></div>
+    <div class="card-stage"><div class="flash">${esc(info.t)}</div>
+      <p class="card-ask">${info.ask}</p>
+      <div id="card-reveal" class="card-reveal">${C.shown ? info.reveal : ''}</div>
+      <div class="btnrow"><button class="btn btn-blue" id="c-check">🔊 Check it</button></div>
+      <div class="btnrow"><button class="btn btn-ghost" id="c-no">↻ Not yet</button><button class="btn btn-green" id="c-yes">✓ Got it</button></div></div>`;
+  document.getElementById('cq').onclick = renderCardsDone;
+  if (info.auto) setTimeout(() => speak(info.speech), 300);
+  document.getElementById('c-check').onclick = () => { C.shown = true; document.getElementById('card-reveal').innerHTML = info.reveal; speak(info.speech); };
+  const mark = ok => {
+    const st = (Store.d.cards = Store.d.cards || {})[key] || { n: 0, ok: 0 };
+    st.n++; if (ok) st.ok++; st.t = Date.now();
+    Store.d.cards[key] = st; Store.save();
+    if (C.firstTry[key] === undefined) C.firstTry[key] = ok;
+    if (!ok && (C.repeats[key] || 0) < 2) { C.repeats[key] = (C.repeats[key] || 0) + 1; C.queue.splice(Math.min(C.queue.length, C.i + 3), 0, key); }
+    C.i++; C.shown = false; renderCard();
+  };
+  document.getElementById('c-yes').onclick = () => mark(true);
+  document.getElementById('c-no').onclick = () => mark(false);
+}
+function renderCardsDone() {
+  hush();
+  const keys = Object.keys(C.firstTry), got = keys.filter(k => C.firstTry[k]), more = keys.filter(k => !C.firstTry[k]);
+  app.innerHTML = `<div class="center-box"><div class="panel" style="text-align:center"><h2>🃏 Cards done!</h2>
+      <div class="score-big">${got.length} / ${keys.length}</div><p style="font-weight:700;margin-top:6px">right on the first try</p>
+      ${more.length ? `<p style="margin-top:12px;font-weight:600">Keep practicing:</p><div class="chips" style="justify-content:center;margin-top:6px">${more.map(k => `<span class="skchip fl-chip">${esc(keyText(k))}</span>`).join('')}</div>` : ''}
+      <div class="btnrow" style="margin-top:16px"><button class="btn btn-ghost" id="cd-home">Home</button><button class="btn btn-ghost" id="cd-menu">Other decks</button>
+        ${more.length ? '<button class="btn btn-purple" id="cd-more">Practice the misses</button>' : ''}</div></div></div>`;
+  document.getElementById('cd-home').onclick = renderHome;
+  document.getElementById('cd-menu').onclick = renderCardsMenu;
+  const m = document.getElementById('cd-more');
+  if (m) m.onclick = () => startCards(C.deck, more);
+}
+function fluencyParentPanel() {
+  const fl = pack().fluency;
+  const rows = fl.measures.map(ms => {
+    const M = MEASURES[ms.id], runs = fluencyRuns(ms.id), last = runs[runs.length - 1];
+    const missed = missedKeys(runs.slice(-5)).slice(0, 8).map(([k, n]) => `${esc(keyText(k))}${n > 1 ? `<sup>×${n}</sup>` : ''}`).join(', ');
+    return `<tr><td><b>${M.short}</b><div class="small muted">${esc(ms.note || '')}</div></td>
+      <td>${last ? `${last.score}<div class="small muted">${new Date(last.t).toLocaleDateString()}</div>` : '—'}</td>
+      <td>${runs.length ? Math.max(...runs.map(r => r.score)) : '—'}</td><td>${sparkline(runs.slice(-12).map(r => r.score), 120, 34) || (runs.length ? '1 try' : '')}</td>
+      <td class="small">${missed || '<span class="muted">—</span>'}</td></tr>`;
+  }).join('');
+  const weakCards = Object.entries(Store.d.cards || {}).filter(([, s]) => s.n >= 2 && s.ok / s.n < 0.6).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).slice(0, 10);
+  return `<section class="panel"><h2>🔤 Reading fluency</h2>
+    <table class="t"><tr><th>Drill</th><th>Last</th><th>Best</th><th>Trend</th><th>Most missed (last 5 tries)</th></tr>${rows}</table>
+    ${weakCards.length ? `<p class="small" style="margin-top:10px"><b>Sound Cards still tricky:</b> ${weakCards.map(([k, s]) => `${esc(keyText(k))} (${s.ok}/${s.n})`).join(', ')}</p>` : ''}
+    <p class="small muted" style="margin-top:10px">Scores are “correct in one minute” on practice pages made by this app — not official aimswebPlus forms, and not normed. Her school report has her percentile; use this page to see whether she’s growing between screenings. A steady weekly climb matters more than any single score.</p>
+  </section>`;
+}
+
+function sourcesPanel() {
+  const src = pack().sources;
+  if (!src) return '';
+  return `<section class="panel"><h2>Where this content comes from</h2>
+    <p style="font-weight:600;line-height:1.6">${src.note}</p>
+    <ul class="small" style="margin-top:8px">${src.items.map(x => `<li>${x.url ? `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}${x.what ? ` — ${x.what}` : ''}</li>`).join('')}</ul>
+  </section>`;
+}
+function youngPlanPanel() {
+  return `<section class="panel"><h2>The plan for early reading</h2>
+    <div class="phase now"><b>Most days (5–10 minutes)</b><ul>
+      <li>One deck of Sound Cards — it starts with whatever she missed.</li>
+      <li>A few read-aloud Practice questions.</li></ul></div>
+    <div class="phase"><b>Two or three times a week</b><ul>
+      <li>One Reading Fluency drill. Start with Letter &amp; Word Sounds and Letter Names, and add Nonsense Words and Word Reading before winter screening.</li>
+      <li>Right after a drill, practice what she missed in Sound Cards.</li></ul></div>
+    <div class="phase"><b>Before each screening</b><ul>
+      <li>Grade 1 winter and spring screening uses Nonsense Word Fluency, Word Reading Fluency, and Oral Reading Fluency (reading short stories aloud) — not Letter Word Sounds.</li>
+      <li>Do a Calm Start, keep it light, and praise effort.</li></ul></div>
+    <h3>How you can help</h3><ul>
+      <li>During the timed minute, stay neutral — no hints or corrections. Teach afterward with Sound Cards.</li>
+      <li>Practice <b>short</b> vowel sounds (a as in apple). Long vowel sounds are marked wrong on these screeners.</li>
+      <li>Read to her and with her every day. Fluency grows from lots of easy, successful reading.</li>
+      <li>Celebrate her growth line more than any one score.</li></ul>
+    <details style="margin-top:10px"><summary>About these measures</summary><ul style="margin-top:8px">
+      <li>Modeled on the aimswebPlus Early Literacy Administration and Scoring Guide (Grades K–1): one minute, given one-on-one, the examiner marks errors, about 3 seconds before moving on, and stop after 10 wrong in a row.</li>
+      <li>Letter Naming Fluency is screened in kindergarten. Letter Word Sounds Fluency is screened in kindergarten and in grade 1 fall (75 points possible). Nonsense Word, Word Reading, and Oral Reading Fluency continue through grade 1.</li>
+      <li>The practice pages here are generated by the app and aren’t normed. Her school report shows how she compares nationally.</li></ul></details>
+  </section>`;
+}
+
 /* ================= calculator (grades 6+) ================= */
 function toggleCalc() { calcOpen ? closeCalc() : openCalc(); }
 function closeCalc() { const c = document.getElementById('calc'); if (c) c.remove(); calcOpen = false; }
@@ -1775,6 +2499,7 @@ function renderParent() {
   const W = d.writing.filter(w => w.g === g).slice(-6).reverse();
   const sessions = d.sessions.filter(x => x.g === g).slice(-12).reverse();
   const due = Object.values(d.review).filter(t => t <= Date.now()).length;
+  const hasWriting = subjectsAvail().some(s => itemsFor(s).some(i => i.type === 'write'));
 
   app.innerHTML = `<a class="back" href="#" id="home">← Back to the kid screen</a>
     <header class="hero"><h1>👪 Grown-ups</h1><p class="subtitle">Progress, pacing, and the plan. Everything is stored only in this browser.</p></header>
@@ -1783,8 +2508,9 @@ function renderParent() {
         <select id="grade-sel" style="font-size:1rem;padding:5px 8px;border-radius:8px;margin-left:6px">${Object.keys(TDT.packs).map(k => `<option value="${k}" ${+k === g ? 'selected' : ''}>Grade ${k}</option>`).join('')}</select></label>
       <p class="small muted" style="margin-top:8px">Calm Starts completed: <b>${d.calmCount}</b> · Review questions waiting: <b>${due}</b> · Total answers recorded: <b>${A.length}</b></p>
     </section>
-    <div class="pgrid">${subjectPanel('math')}${subjectPanel('ela')}</div>
-    <section class="panel"><h2>The plan</h2>
+    ${pack().fluency ? fluencyParentPanel() : ''}
+    <div class="pgrid">${subjectsAvail().map(subjectPanel).join('')}</div>
+    ${pack().young ? youngPlanPanel() : `<section class="panel"><h2>The plan</h2>
       ${PHASES.map(p => `<div class="phase ${p.months.includes(month) ? 'now' : ''}"><b>${p.name}</b>${p.months.includes(month) ? ' <span class="chip">now</span>' : ''}<ul>${p.todo.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}
       <h3>How you can help</h3><ul>
         <li>Keep sessions short (10–20 min) and frequent. Spacing practice out beats cramming.</li>
@@ -1804,19 +2530,20 @@ function renderParent() {
         <li><b>Thinking of nerves as “getting ready”</b> reliably makes people feel better. The effect on scores is mixed.</li>
         <li><b>Forward Exam facts:</b> untimed, no calculator in grades 3–5, text-to-speech available to all students, ~46–50 questions per subject. i-Ready flags average answer times under ~12 s (math) or ~11 s (reading) as rushing.</li>
       </ul></details>
-    </section>
-    <section class="panel"><h2>Writing samples</h2>
+    </section>`}
+    ${hasWriting ? `<section class="panel"><h2>Writing samples</h2>
       ${W.length ? W.map((w, k) => `<div class="wsample"><div class="small muted"><b>${new Date(w.t).toLocaleDateString()}</b> · ${esc(w.prompt.slice(0, 110))}${w.prompt.length > 110 ? '…' : ''}</div>
         <pre>${esc(w.text)}</pre><div class="small" style="margin-top:6px">${wordCount(w.text)} words · self-check ${w.checks}/5 ·
         <label>Your score (0–3): <select data-w="${d.writing.indexOf(w)}">${['', '0', '1', '2', '3'].map(v => `<option ${String(w.score ?? '') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div></div>`).join('')
         : '<p class="muted small">No writing yet. Short Write questions appear in Reading &amp; Writing practice and tests.</p>'}
       <p class="small muted">Forward Exam short writes are scored 0–3: a clear focus, support from the text, organization, and conventions.</p>
-    </section>
+    </section>` : ''}
     <section class="panel"><h2>Recent sessions</h2>
       ${sessions.length ? `<table class="t"><tr><th>Date</th><th>Activity</th><th>Score</th><th>Minutes</th></tr>${sessions.map(x =>
         `<tr><td>${new Date(x.t).toLocaleDateString()}</td><td>${MODES[x.m] ? MODES[x.m].label : x.m}${x.size ? ' (' + x.size + ')' : ''} · ${SUBJECTS[x.s]}${x.peak ? ' · peak L' + x.peak : ''}</td><td>${x.right}/${x.n}</td><td>${Math.max(1, Math.round(x.ms / 60000))}</td></tr>`).join('')}</table>`
         : '<p class="muted small">No sessions yet.</p>'}
     </section>
+    ${sourcesPanel()}
     <section class="panel"><h2>Data</h2>
       <div class="btnrow" style="justify-content:flex-start"><button class="btn btn-blue" id="export">Download data (JSON)</button><button class="btn btn-ghost" id="reset">Reset all data…</button></div>
     </section>`;
@@ -1843,7 +2570,7 @@ function init() {
   if (!TDT.packs[Store.d.grade]) Store.d.grade = +Object.keys(TDT.packs)[0];
   renderHome();
 }
-window.TDTEngine = { Types, gradeItem, answered, parseNum, TYPE_INFO, TOOLS };
+window.TDTEngine = { Types, gradeItem, answered, parseNum, TYPE_INFO, TOOLS, MEASURES, SOUND_POOL, buildForm };
 window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>

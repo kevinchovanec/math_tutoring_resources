@@ -39,6 +39,7 @@ TDT.registerPack({
     'grammar': { subject: 'ela', name: 'Grammar & usage' },
     'punctuation': { subject: 'ela', name: 'Capitals & punctuation' },
     'writing': { subject: 'ela', name: 'Writing paragraphs' },
+      'research': { subject: 'ela', name: 'Research & revising' },
   },
 
   math: {
@@ -927,7 +928,167 @@ TDT.registerPack({
         hint: 'Look for one special angle.',
         explain: 'A triangle with a 90° angle is a right triangle.',
       },
+
+      // ================= Modeled on DPI's 2024 Grade 4 Mathematics Practice Test =================
+      // Same formats and reasoning styles as the official sample items (answer choices that give a
+      // reason, "Select two options," prime/composite tables, area models), with original numbers and contexts.
+      {
+        id: 'm4-nf-22', type: 'mc', domain: 'NF', skill: 'decimals', level: 2,
+        prompt: 'Which statement is correct?',
+        options: [
+          { t: 'The comparison 0.46 > 0.6 is true because 46 is greater than 6.', why: 'Compared 46 and 6 like whole numbers. 0.6 is 60 hundredths, which is more than 46 hundredths.' },
+          { t: 'The comparison 0.46 < 0.6 is true because 0.46 is less than [[1/2]] and 0.6 is greater than [[1/2]].', ok: true },
+          { t: 'The comparison 0.46 > 0.6 is true because 0.46 has more digits.', why: 'More digits does not make a decimal bigger.' },
+          { t: 'The comparison 0.46 < 0.6 is true because 6 tenths is less than 4 tenths.', why: 'The comparison is right, but the reason is wrong — 6 tenths is MORE than 4 tenths.' },
+        ],
+        hint: 'Check BOTH parts of each answer: is the comparison right, and is the reason right?',
+        explain: '0.46 is less than 0.50 ([[1/2]]), and 0.6 is more than 0.50, so 0.46 < 0.6.',
+      },
+      {
+        id: 'm4-oa-17', type: 'table', domain: 'OA', skill: 'factors', level: 2,
+        prompt: 'For each number in the table, decide whether it is <b>prime</b> or <b>composite</b>.',
+        columns: ['Prime', 'Composite'],
+        rows: [{ t: '3', answer: 0 }, { t: '9', answer: 1 }, { t: '13', answer: 0 }, { t: '21', answer: 1 }],
+        hint: 'Prime numbers have exactly two factors: 1 and the number itself.',
+        explain: '3 and 13 are prime. 9 = 3 × 3 and 21 = 3 × 7, so they are composite.',
+      },
+      {
+        id: 'm4-oa-18', type: 'ms', domain: 'OA', skill: 'mult-compare', level: 1, pick: 2,
+        prompt: 'Select the two statements that represent <b>42 = 6 × 7</b>.<br>Select two options.',
+        options: [
+          { t: 'The number 42 is 6 times as many as the number 7.', ok: true },
+          { t: 'The number 42 is 7 times as many as the number 6.', ok: true },
+          { t: 'The number 42 is 6 more than the number 7.' },
+          { t: 'The number 7 is 6 times as many as the number 42.' },
+          { t: 'The number 42 is 7 more than the number 6.' },
+        ],
+        hint: '"Times as many" statements match multiplication. "More than" statements match addition.',
+        explain: '42 = 6 × 7 can be read as "6 times as many as 7" or "7 times as many as 6."',
+      },
+      {
+        id: 'm4-oa-19', type: 'short', domain: 'OA', skill: 'mult-compare', level: 2, format: 'expr',
+        answer: ['9 × 7', '7 × 9'],
+        prompt: 'Mateo is 9 years old. His grandmother is 7 times as old as Mateo. Write an expression that could be used to find how many years old Mateo’s grandmother is. <span class="small muted">(Type x for ×.)</span>',
+        hint: '"7 times as old as 9" — which operation?',
+        explain: '9 × 7 (or 7 × 9). His grandmother is 63.',
+      },
+      {
+        id: 'm4-oa-20', type: 'mc', domain: 'OA', skill: 'mult-compare', level: 2,
+        prompt: 'Ava has 3 markers. She has 5 times as many crayons as markers. Which statement describes one way to find the number of crayons Ava has?',
+        options: [
+          { t: 'Subtract 3 from 5 because 3 of the art supplies are markers.', why: 'Subtracting finds a difference, but "5 times as many" means multiply.' },
+          { t: 'Multiply 3 and 5 because there are 5 times as many crayons as markers.', ok: true },
+          { t: 'Divide 5 by 3 because the supplies are split into two groups.', why: 'Nothing is being split up — the crayons are 5 groups of 3.' },
+          { t: 'Add 3 and 5 because there is a set of markers and a set of crayons.', why: 'Adding would be "5 more than," not "5 times as many."' },
+        ],
+        hint: '"Times as many" means equal groups.',
+        explain: '5 times as many as 3 means 5 × 3 = 15 crayons.',
+      },
+      {
+        id: 'm4-nbt-22', type: 'dropdown', domain: 'NBT', skill: 'multiply', level: 2,
+        prompt: 'Lucas used an area model to find <b>16 × 23</b>. He split 16 into 10 + 6 and 23 into 20 + 3. Choose the numbers that complete his equation.',
+        text: '(10 × 20) + (10 × 3) + (6 × {0}) + (6 × {1})',
+        menus: [
+          { options: ['3', '6', '10', '20'], answer: 3 },
+          { options: ['3', '16', '20', '23'], answer: 0 },
+        ],
+        hint: 'Every part of 16 gets multiplied by every part of 23.',
+        explain: '16 × 23 = (10 × 20) + (10 × 3) + (6 × 20) + (6 × 3) = 200 + 30 + 120 + 18 = 368.',
+      },
+      {
+        id: 'm4-oa-21', type: 'dropdown', domain: 'OA', skill: 'multiply', level: 1,
+        prompt: 'Bianca correctly solved <b>8 × 7</b> by breaking it into two easier problems. Choose the numbers that complete her expression.',
+        text: '(5 × 7) + ({0} × {1})',
+        menus: [
+          { options: ['2', '3', '5', '8'], answer: 1 },
+          { options: ['3', '5', '7', '8'], answer: 2 },
+        ],
+        hint: '8 groups of 7 = 5 groups of 7 + how many more groups of 7?',
+        explain: '8 × 7 = (5 × 7) + (3 × 7) = 35 + 21 = 56.',
+      },
+      {
+        id: 'm4-nf-23', type: 'mc', domain: 'NF', skill: 'fraction-ops', level: 1,
+        prompt: 'Which expression is equivalent to [[4/5]]?',
+        options: [
+          { t: '4 + [[1/5]]', why: 'That is 4 wholes and one fifth — much more than [[4/5]].' },
+          { t: '5 × [[1/4]]', why: 'That is 5 fourths, or [[5/4]].' },
+          { t: '[[1/5]] + [[1/5]] + [[1/5]] + [[1/5]]', ok: true },
+          { t: '[[1/4]] + [[1/4]] + [[1/4]] + [[1/4]] + [[1/4]]', why: 'Those are fourths, not fifths. They add up to [[5/4]].' },
+        ],
+        hint: '[[4/5]] means 4 pieces that are each one fifth.',
+        explain: '4 fifths = [[1/5]] + [[1/5]] + [[1/5]] + [[1/5]].',
+      },
+      {
+        id: 'm4-nf-24', type: 'mc', domain: 'NF', skill: 'compare-fractions', level: 3,
+        prompt: 'Kai ate [[1/2]] of a small pizza. Lena ate [[1/2]] of a large pizza. Kai says they ate the same amount of pizza. Which statement best explains whether Kai is correct?',
+        options: [
+          { t: 'Kai is correct because [[1/2]] = [[1/2]].', why: 'The fractions match, but the wholes are different sizes.' },
+          { t: 'Kai is correct because they each ate 1 piece.', why: 'Counting pieces doesn’t work when the pieces are different sizes.' },
+          { t: 'Kai is not correct because [[1/2]] + [[1/2]] is more than [[1/2]].', why: 'Adding the two halves doesn’t tell who ate more.' },
+          { t: 'Kai is not correct because the pizzas were different sizes, so half of each is a different amount.', ok: true },
+        ],
+        hint: 'A fraction is part of a whole. Are the two wholes the same?',
+        explain: 'Half of a large pizza is more than half of a small pizza. Fractions only compare fairly when the wholes are the same size.',
+      },
+      {
+        id: 'm4-nf-25', type: 'short', domain: 'NF', skill: 'decimals', level: 2, format: 'fraction', answer: ['75/100'],
+        prompt: 'A bean plant grew [[3/10]] meter in May and [[45/100]] meter in June. How many meters did it grow in all? Write your answer as a fraction in hundredths.',
+        hint: 'Rename tenths as hundredths first.',
+        explain: '[[3/10]] = [[30/100]]. [[30/100]] + [[45/100]] = [[75/100]] meter.',
+      },
+      {
+        id: 'm4-nbt-20', type: 'mc', domain: 'NBT', skill: 'place-value', level: 2,
+        prompt: 'Look at the number <b>77,315</b>. How many times greater is the value of the first 7 than the value of the second 7?',
+        options: [
+          { t: '10', ok: true },
+          { t: '7', why: 'Compared the digits instead of their values (70,000 and 7,000).' },
+          { t: '100', why: 'Moved two places. The 7s are next to each other — one place apart.' },
+          { t: '1,000', why: 'The values are 70,000 and 7,000. 7,000 × 1,000 is far too big.' },
+        ],
+        hint: 'Write the value of each 7. How many times does the smaller one fit into the bigger one?',
+        explain: 'The first 7 is 70,000 and the second is 7,000. 70,000 = 10 × 7,000.',
+      },
+      {
+        id: 'm4-nbt-21', type: 'mc', domain: 'NBT', skill: 'rounding', level: 2,
+        prompt: 'The table shows how many students go to five schools.<table style="border-collapse:collapse;margin:10px 0"><tr><th style="border:2px solid #d8cfc0;padding:5px 12px">School</th><th style="border:2px solid #d8cfc0;padding:5px 12px">Students</th></tr>' +
+          [['Adams', '612'], ['Birch', '389'], ['Cedar', '805'], ['Dane', '497'], ['Elm', '1,104']].map(([a, b]) => `<tr><td style="border:2px solid #d8cfc0;padding:5px 12px">${a}</td><td style="border:2px solid #d8cfc0;padding:5px 12px;text-align:right">${b}</td></tr>`).join('') +
+          '</table>Which number is the best estimate for the total number of students at all five schools?',
+        options: [
+          { t: 'about 2,300', why: 'Left out one school (Elm, with 1,104).' },
+          { t: 'about 3,400', ok: true },
+          { t: 'about 1,100', why: 'Used only the biggest school.' },
+          { t: 'about 34,000', why: 'That is ten times too big — check the place values when you add.' },
+        ],
+        hint: 'Round each number to the nearest hundred, then add.',
+        explain: '600 + 400 + 800 + 500 + 1,100 = 3,400.',
+      },
+      {
+        id: 'm4-md-22', type: 'mc', domain: 'MD', skill: 'units', level: 1,
+        prompt: 'Nadia practiced piano for 4 hours this week. For how many minutes did she practice?',
+        options: [
+          { t: '64', why: 'Added 60 + 4 instead of multiplying.' },
+          { t: '400', why: 'Used 100 minutes in an hour. An hour has 60 minutes.' },
+          { t: '240', ok: true },
+          { t: '24', why: 'Multiplied 4 × 6 and dropped the zero.' },
+        ],
+        hint: '1 hour = 60 minutes.',
+        explain: '4 × 60 = 240 minutes.',
+      },
+      {
+        id: 'm4-g-10', type: 'table', domain: 'G', skill: 'shapes', level: 3,
+        prompt: 'For each shape, decide whether it <b>always</b> has at least one pair of perpendicular sides.',
+        columns: ['Always', 'Not always'],
+        rows: [
+          { t: 'square', answer: 0 }, { t: 'rhombus', answer: 1 }, { t: 'right triangle', answer: 0 },
+          { t: 'trapezoid', answer: 1 }, { t: 'rectangle', answer: 0 },
+        ],
+        hint: 'Perpendicular sides meet at a square corner (90°). Picture a shape that leans.',
+        explain: 'Squares, rectangles, and right triangles always have a right angle. A rhombus or trapezoid can lean, so not always.',
+      },
     ],
+    // Points per domain from the Spring 2025 Forward Exam blueprint, grade 4 (Technical Report Table 3-2,
+    // midpoints of 10–12, 10–12, 13–15, 6–8, 4–6). Test Mode samples math questions in these proportions.
+    blueprint: { OA: 11, NBT: 11, NF: 14, MD: 7, G: 5 },
   },
 
   ela: {
@@ -995,6 +1156,44 @@ TDT.registerPack({
           'In July, Priya stood beside the tallest sunflower while Grandpa Lou took a picture. The flower’s face was higher than her head, and it turned toward the sun as if it were listening.',
           '“You were right,” Grandpa Lou said. “Taller than you.”',
           'Priya grinned. “You were right too. Roots come first.”',
+        ],
+      },
+      {
+        // A paired set, like "Introducing the Rubik's Cube" / "Taking on the Cube" in DPI's grade 4 practice test.
+        id: 'p4-monarch', title: 'Monarchs (paired passages)', genre: 'Paired passages',
+        parts: [
+          {
+            title: 'The Great Monarch Journey', genre: 'Informational',
+            paragraphs: [
+              'Every fall, millions of orange-and-black monarch butterflies do something amazing. They leave their summer homes in the northern United States and Canada and fly south to the mountains of central Mexico. Some of them travel up to 3,000 miles.',
+              'The monarchs that make this trip are different from the monarchs born earlier in the summer. Summer monarchs live only about two to six weeks. The monarchs born at the end of summer can live for eight or nine months. Their long lives give them enough time to fly south, rest through the winter, and begin the trip north in the spring.',
+              'How do monarchs find their way? Scientists have learned that monarchs use the sun like a compass. They also seem to sense Earth’s magnetic field, which may help on cloudy days. No butterfly has ever made the trip before, yet each one finds its way to the same forests its great-great-grandparents visited.',
+              'In Mexico, the monarchs cluster together on fir trees. So many butterflies crowd onto the branches that the trees look orange. Huddling together helps keep them warm in the cool mountain air.',
+              'In the spring, the monarchs fly north and lay eggs on milkweed plants. Milkweed is the only plant monarch caterpillars eat. The caterpillars hatch, grow, and turn into butterflies, and those butterflies continue the trip north. It takes several generations of monarchs to travel all the way back to places like Wisconsin.',
+              'Today, monarchs face problems. Many fields of milkweed have been replaced by roads, buildings, and farms. Without milkweed, monarchs cannot raise their young. The number of monarchs that reach Mexico each winter has dropped greatly since the 1990s.',
+              'People can help. Planting milkweed and other flowers in yards, schoolyards, and parks gives monarchs places to lay eggs and drink nectar. Some students even put tiny stickers on monarchs’ wings so scientists can track where the butterflies fly. Every garden can become a rest stop on the monarchs’ long road.',
+            ],
+          },
+          {
+            title: 'Rest Stop', genre: 'Literary',
+            paragraphs: [
+              'Grandpa Abe’s backyard had always been mostly lawn, flat and green and boring. So when he said he wanted to dig up a big square of it, Theo stared at him.',
+              '“What for?” Theo asked.',
+              '“A rest stop,” Grandpa said, handing Theo a shovel. “For travelers.”',
+              'Theo had no idea what that meant, but he started digging anyway. The ground was hard, and after twenty minutes his shoulders ached. He wanted to quit, but Grandpa kept humming as he worked, so Theo kept going too.',
+              'When the square was finally clear, Grandpa opened a paper bag full of tiny brown seeds, each one attached to a puff of white silk. “Milkweed,” he said. “Monarch butterflies lay their eggs on it, and it’s the only thing their caterpillars will eat.”',
+              'Theo pressed the seeds into the soil one by one. “So this is a rest stop for butterflies?”',
+              '“Exactly,” said Grandpa. “Monarchs fly all the way to Mexico in the fall. They need places to stop along the way.”',
+              'All spring, Theo checked the garden after school. The milkweed grew slowly at first, then shot up taller than his knees. Still, he did not see a single monarch. “Maybe they don’t know it’s here,” he worried.',
+              '“Be patient,” Grandpa said. “Travelers find good rest stops.”',
+              'One hot morning in July, Theo spotted something on a milkweed leaf: a caterpillar striped with yellow, black, and white, munching steadily. Theo ran to get Grandpa. Over the next two weeks, they watched the caterpillar grow fat and then hang upside down, wrapping itself in a green case dotted with gold.',
+              'Then one afternoon, the case split open. A damp, crumpled butterfly crawled out and clung to the leaf, slowly opening and closing its orange wings as they dried.',
+              'Theo held his breath. “Where will it go?” he whispered.',
+              '“North for the summer, maybe,” Grandpa said. “And its great-grandchildren might fly to Mexico this fall.”',
+              'The butterfly lifted into the air, circled the garden once, and floated over the fence. Theo watched until it disappeared. Then he turned to Grandpa. “Can we make the rest stop bigger next year?”',
+              'Grandpa smiled and handed him the shovel.',
+            ],
+          },
         ],
       },
     ],
@@ -1080,12 +1279,12 @@ TDT.registerPack({
       },
       {
         id: 'e4-wall-6', type: 'write', domain: 'W', skill: 'writing', level: 3, passage: 'p4-wall',
-        prompt: 'How does Nora change from the beginning of the story to the end? Write a paragraph. Use details from the story to support your answer.',
+        prompt: 'Write one paragraph explaining how Nora changes from the beginning of the story to the end. Be sure to answer the question, use details from the story to support your answer, and include a summary sentence.',
         checklist: [
           'My first sentence answers the question.',
           'I used at least TWO details from the story.',
           'I explained how the details show Nora changing.',
-          'I have a closing sentence.',
+          'I have a summary (closing) sentence.',
           'I reread for capitals, punctuation, and spelling.',
         ],
         minWords: 40,
@@ -1322,12 +1521,12 @@ TDT.registerPack({
       },
       {
         id: 'e4-lang-8', type: 'write', domain: 'W', skill: 'writing', level: 2,
-        prompt: 'Some schools have recess <b>before</b> lunch. Other schools have recess <b>after</b> lunch. Which do you think is better? Write a paragraph that states your opinion and gives reasons.',
+        prompt: 'Some schools have recess <b>before</b> lunch. Other schools have recess <b>after</b> lunch. Write one paragraph explaining which you think is better. Be sure to state your opinion, use descriptive words and details to support your opinion, and include a summary sentence.',
         checklist: [
           'My first sentence clearly states my opinion.',
           'I gave at least TWO reasons.',
           'I used linking words (because, also, for example).',
-          'I have a closing sentence.',
+          'I have a summary (closing) sentence.',
           'I reread for capitals, punctuation, and spelling.',
         ],
         minWords: 40,
@@ -1425,12 +1624,12 @@ TDT.registerPack({
       },
       {
         id: 'e4-ice-7', type: 'write', domain: 'W', skill: 'writing', level: 3, passage: 'p4-ice',
-        prompt: 'Explain how a glacier can change the land. Write a paragraph that uses at least <b>two</b> examples from the passage.',
+        prompt: 'Write one paragraph explaining how a glacier can change the land. Be sure to introduce your topic, use at least <b>two</b> examples from the passage, and include a summary sentence.',
         checklist: [
           'My first sentence introduces the topic.',
           'I explained at least TWO examples from the passage.',
           'I used linking words (for example, also, another).',
-          'I have a closing sentence.',
+          'I have a summary (closing) sentence.',
           'I reread for capitals, punctuation, and spelling.',
         ],
         minWords: 40,
@@ -1596,16 +1795,212 @@ TDT.registerPack({
       },
       {
         id: 'e4-lang-15', type: 'write', domain: 'W', skill: 'writing', level: 2,
-        prompt: 'Think of a time you tried something that was hard at first. Write a paragraph that tells what happened and how you felt by the end.',
+        prompt: 'Write a one-paragraph story about a time you tried something that was hard at first. Be sure to tell the events in order, use descriptive words, and include how you felt at the end.',
         checklist: [
           'My first sentence tells what I tried.',
           'I told the events in order (first, then, finally).',
           'I described how I felt at the beginning and at the end.',
-          'I have a closing sentence.',
+          'I have a summary (closing) sentence.',
           'I reread for capitals, punctuation, and spelling.',
         ],
         minWords: 40,
       },
+
+      // ================= Modeled on DPI's 2024 Grade 4 ELA Practice Test =================
+      // ---------- Monarchs (paired passages): cross-text questions like the Rubik's Cube pair ----------
+      {
+        id: 'e4-mon-1', type: 'mc', domain: 'RI', skill: 'key-details', level: 2, passage: 'p4-monarch',
+        prompt: 'In “The Great Monarch Journey,” why are the monarchs born at the end of summer able to make the trip to Mexico?',
+        options: [
+          { t: 'They are bigger and stronger than other monarchs.', why: 'The passage never compares their size or strength.' },
+          { t: 'They follow older monarchs that have made the trip before.', why: 'Paragraph 3 says no butterfly has ever made the trip before.' },
+          { t: 'They live much longer than monarchs born earlier in the summer.', ok: true },
+          { t: 'They eat more milkweed than other monarchs.', why: 'The passage doesn’t say this.' },
+        ],
+        hint: 'Reread paragraph 2.',
+        explain: 'End-of-summer monarchs live eight or nine months — long enough to fly south, rest, and start back.',
+      },
+      {
+        id: 'e4-mon-2', type: 'multipart', domain: 'RL', skill: 'character', level: 3, passage: 'p4-monarch',
+        prompt: 'This question has two parts. First, answer part A. Then, answer part B.',
+        parts: [
+          {
+            type: 'mc', prompt: 'How does Theo change in “Rest Stop”?',
+            options: [
+              { t: 'He goes from loving the garden to feeling bored by it.', why: 'Reversed — he starts out unsure and ends up excited.' },
+              { t: 'He goes from not seeing the point of the garden to wanting to make it bigger.', ok: true },
+              { t: 'He goes from being patient to being worried.', why: 'He worries in the middle, but that isn’t how he ends up.' },
+              { t: 'He goes from being afraid of butterflies to liking them.', why: 'The story never says he is afraid of butterflies.' },
+            ],
+          },
+          {
+            type: 'mc', prompt: 'Which sentence from the passage best supports the answer to part A?',
+            options: [
+              { t: '“What for?” Theo asked.', why: 'This shows only how he feels at the beginning.' },
+              { t: '“Maybe they don’t know it’s here,” he worried.', why: 'This is from the middle of the story, before he changes.' },
+              { t: 'The ground was hard, and after twenty minutes his shoulders ached.', why: 'This is about the digging, not about how he changes.' },
+              { t: '“Can we make the rest stop bigger next year?”', ok: true },
+            ],
+          },
+        ],
+        hint: 'Compare how Theo acts in paragraph 2 with what he asks at the end.',
+        explain: 'At first he asks “What for?” At the end he wants to make the garden bigger.',
+      },
+      {
+        id: 'e4-mon-3', type: 'mc', domain: 'RL', skill: 'word-meaning', level: 2, passage: 'p4-monarch',
+        prompt: 'Read the sentence from “Rest Stop.”<br><i>One hot morning in July, Theo spotted something on a milkweed leaf: a caterpillar striped with yellow, black, and white, munching steadily.</i><br>What does the phrase <b>munching steadily</b> suggest about the caterpillar?',
+        options: [
+          { t: 'It was eating without stopping.', ok: true },
+          { t: 'It was making a loud noise.', why: '“Munching” is about eating, not about sound.' },
+          { t: 'It was hiding from Theo.', why: 'Nothing in the sentence says it was hiding.' },
+          { t: 'It was about to turn into a butterfly.', why: 'That happens later, in paragraphs 10 and 11.' },
+        ],
+        hint: '“Steadily” means in a smooth, constant way.',
+        explain: 'Munching means chewing, and steadily means without stopping.',
+      },
+      {
+        id: 'e4-mon-4', type: 'mc', domain: 'RI', skill: 'main-idea', level: 3, passage: 'p4-monarch',
+        prompt: 'What can the reader conclude based on <b>both</b> “The Great Monarch Journey” and “Rest Stop”?',
+        options: [
+          { t: 'Monarchs spend their whole lives in Wisconsin.', why: 'Both passages say monarchs travel to Mexico.' },
+          { t: 'Monarch caterpillars eat many kinds of plants.', why: 'Both passages say milkweed is the ONLY plant they eat.' },
+          { t: 'Planting milkweed can help monarchs survive.', ok: true },
+          { t: 'All monarchs live for about nine months.', why: 'Only the monarchs born at the end of summer live that long.' },
+        ],
+        hint: 'Find an idea that BOTH passages support.',
+        explain: 'The article says people can help by planting milkweed, and in the story a milkweed garden gives a monarch a place to grow.',
+      },
+      {
+        id: 'e4-mon-5', type: 'ms', domain: 'RI', skill: 'key-details', level: 2, passage: 'p4-monarch', pick: 2,
+        prompt: 'Which <b>two</b> ideas are presented in <b>both</b> “The Great Monarch Journey” and “Rest Stop”? Choose two answers.',
+        options: [
+          { t: 'Monarchs lay their eggs on milkweed.', ok: true },
+          { t: 'Monarchs use the sun like a compass.' },
+          { t: 'Monarchs travel to Mexico in the fall.', ok: true },
+          { t: 'A monarch’s case is green with gold dots.' },
+          { t: 'The number of monarchs has dropped since the 1990s.' },
+        ],
+        hint: 'For each choice, ask: is it in the article? Is it in the story? It must be in both.',
+        explain: 'Both passages say monarchs lay eggs on milkweed and fly to Mexico in the fall. The other ideas appear in only one passage.',
+      },
+      {
+        id: 'e4-mon-6', type: 'mc', domain: 'RL', skill: 'main-idea', level: 2, passage: 'p4-monarch',
+        prompt: 'Read the incomplete summary of “Rest Stop.”<div class="tipbox" style="margin-top:8px;font-weight:600">Grandpa Abe asks Theo to help dig up part of the lawn for a “rest stop.” They plant milkweed seeds for monarch butterflies. ________ Finally, a butterfly comes out of its case and flies away, and Theo wants to make the garden bigger.</div>Which detail would be most important to include in the summary?',
+        options: [
+          { t: 'Theo’s shoulders ache after twenty minutes of digging.', why: 'A small detail — a summary keeps only the most important events.' },
+          { t: 'The milkweed seeds are attached to puffs of white silk.', why: 'An interesting detail, but not important to the story’s events.' },
+          { t: 'After weeks of waiting, Theo finds a caterpillar that turns into a chrysalis.', ok: true },
+          { t: 'Grandpa hums while he works.', why: 'A small detail, not a key event.' },
+        ],
+        hint: 'What important event happens between planting the seeds and the butterfly flying away?',
+        explain: 'Finding the caterpillar is the key event that connects the planting to the ending.',
+      },
+      {
+        id: 'e4-mon-7', type: 'write', domain: 'W', skill: 'writing', level: 3, passage: 'p4-monarch',
+        prompt: 'Write one paragraph explaining how people can help monarch butterflies. Be sure to introduce your topic, use details from <b>both</b> passages, and include a summary sentence.',
+        checklist: [
+          'My first sentence introduces the topic.',
+          'I used at least one detail from EACH passage.',
+          'I used linking words (also, another, for example).',
+          'I have a summary sentence.',
+          'I reread for capitals, punctuation, and spelling.',
+        ],
+        minWords: 40,
+      },
+
+      // ---------- Writing & language (the Forward Exam's Writing/Language Arts category) ----------
+      {
+        id: 'e4-lang-16', type: 'mc', domain: 'L', skill: 'grammar', level: 2,
+        prompt: 'Read the journal entry that a student wrote. Then, answer the question that follows.<div class="tipbox" style="margin-top:8px;font-weight:600"><sup>1</sup>Last Saturday, my cousin and I went to the county fair. <sup>2</sup>We rode the Ferris wheel, which was taller than any building in our town. <sup>3</sup>Then we visited the barn, where a farmer showed us a calf that was born that morning. <sup>4</sup>My cousin and me shared a giant pretzel before we went home. <sup>5</sup>It was the best day of the summer.</div>Which edit should be made to correct a grammar mistake in the journal entry?',
+        options: [
+          { t: 'change <b>I</b> to <b>me</b> in sentence 1', why: '“My cousin and I went” is correct — I is the subject.' },
+          { t: 'change <b>which</b> to <b>who</b> in sentence 2', why: '“Which” is right for a thing like a Ferris wheel.' },
+          { t: 'change <b>where</b> to <b>when</b> in sentence 3', why: '“Where” is right for a place like a barn.' },
+          { t: 'change <b>me</b> to <b>I</b> in sentence 4', ok: true },
+        ],
+        hint: 'Take out “my cousin and.” Would you say “me shared” or “I shared”?',
+        explain: '“My cousin and I shared” — I is the subject of the sentence.',
+      },
+      {
+        id: 'e4-lang-17', type: 'ms', domain: 'L', skill: 'grammar', level: 2, pick: 2,
+        prompt: 'Which <b>two</b> sentences use the adjectives in the correct order? Choose two answers.',
+        options: [
+          { t: 'We found a small brown puppy on the porch.', ok: true },
+          { t: 'She carried a red big balloon to the party.' },
+          { t: 'Dad wore his old blue jacket in the rain.', ok: true },
+          { t: 'They lived in a stone tiny cottage.' },
+          { t: 'He ate a crunchy green delicious apple.' },
+        ],
+        hint: 'The usual order is: opinion, size, age, shape, color, material. Read each one aloud — which sound natural?',
+        explain: 'Size before color (“small brown”), and age before color (“old blue”).',
+      },
+      {
+        id: 'e4-lang-18', type: 'mc', domain: 'L', skill: 'punctuation', level: 1,
+        prompt: 'Read the sentence.<br><i>Coach Ramos said “Everyone needs to bring a water bottle tomorrow.”</i><br>Where should a comma be added?',
+        options: [
+          { t: 'after <b>Coach</b>', why: '“Coach Ramos” is a name — don’t split it with a comma.' },
+          { t: 'after <b>said</b>', ok: true },
+          { t: 'after <b>Everyone</b>', why: 'That would break up the sentence Coach Ramos said.' },
+          { t: 'after <b>bottle</b>', why: 'The sentence already ends with a period inside the quotation marks.' },
+        ],
+        hint: 'A comma separates the speaker tag from the exact words being said.',
+        explain: 'Coach Ramos said, “Everyone needs to bring a water bottle tomorrow.”',
+      },
+      {
+        id: 'e4-lang-19', type: 'mc', domain: 'W', skill: 'research', level: 2,
+        prompt: 'Read the paragraph from a research report a student is writing about honeybees.<div class="tipbox" style="margin-top:8px;font-weight:600">Honeybees are important to the foods we eat. <u>Many fruits and vegetables need bees to help them grow.</u> Bees carry pollen from flower to flower as they collect nectar. A single hive can hold thousands of bees.</div>Which detail would best develop the underlined idea in the paragraph?',
+        options: [
+          { t: 'Honeybees have five eyes.', why: 'True, but it isn’t about fruits and vegetables.' },
+          { t: 'Apples, cucumbers, and almonds all depend on bees to carry pollen between their flowers.', ok: true },
+          { t: 'Some people are allergic to bee stings.', why: 'This is off topic for the underlined idea.' },
+          { t: 'Beekeepers wear special suits to protect themselves.', why: 'This is about beekeepers, not about how bees help food grow.' },
+        ],
+        hint: 'Which choice gives an EXAMPLE that supports the underlined sentence?',
+        explain: 'Naming foods that need bees develops the idea that fruits and vegetables need bees.',
+      },
+      {
+        id: 'e4-lang-20', type: 'dropdown', domain: 'W', skill: 'research', level: 1,
+        prompt: 'Complete the paragraph by choosing the best words to complete the sentences.',
+        text: 'To make a paper airplane, first fold a sheet of paper in half the long way. {0}, fold the top corners down to the middle crease. After that, fold the new edges to the middle one more time. {1}, fold the plane in half and throw it gently forward.',
+        menus: [
+          { options: ['Before that', 'Therefore', 'Next', 'Until then'], answer: 2 },
+          { options: ['Instead', 'Finally', 'Before that', 'However'], answer: 1 },
+        ],
+        hint: 'These are steps in order. Which words show what comes next, and what comes last?',
+        explain: '“Next” moves to the second step, and “Finally” signals the last step.',
+      },
+      {
+        id: 'e4-lang-21', type: 'ms', domain: 'W', skill: 'research', level: 1, pick: 2,
+        prompt: 'A student is gathering facts to write a report about bike riding. Which facts belong in the section of the report about <b>safety</b>? Choose two answers.',
+        options: [
+          { t: 'Wearing a helmet protects your head in a fall.', ok: true },
+          { t: 'The first bicycles were made in the 1800s.' },
+          { t: 'Riders should use hand signals before turning.', ok: true },
+          { t: 'Mountain bikes have wide, bumpy tires.' },
+          { t: 'Some bikes have a basket in the front.' },
+        ],
+        hint: 'Which facts help keep a rider from getting hurt?',
+        explain: 'Helmets and hand signals are about staying safe. The others are about history and bike parts.',
+      },
+      {
+        id: 'e4-lang-22', type: 'dropdown', domain: 'L', skill: 'grammar', level: 1,
+        prompt: 'Choose the word that correctly completes the sentence.',
+        text: 'The puppy {0} chewing on a slipper when Mom walked into the room.',
+        menus: [{ options: ['is', 'was', 'were'], answer: 1 }],
+        hint: '“When Mom walked in” tells you this already happened. Is there one puppy or more?',
+        explain: '“Was chewing” — it happened in the past, and there is one puppy.',
+      },
+    ],
+  },
+  // Shown on the Grown-ups page under "Where this content comes from."
+  sources: {
+    note: 'All questions and passages are original. Their formats, wording patterns, and topic mix are modeled on official Forward Exam materials listed below. Original questions modeled on DPI’s 2024 Grade 4 Practice Test are marked in the content file. The real reading passages are longer than most here (about 700–800 words), and the real test is about 46–50 questions per subject.',
+    items: [
+      { t: 'DPI Forward Exam Grade 4 Practice Tests (Math and ELA, 2024)', url: 'https://dpi.wi.gov/assessment/forward/sample-items', what: 'question styles: reasons in answer choices, “Select two options,” tables, paired passages, editing and research items, short-write wording' },
+      { t: 'Forward Exam Spring 2025 Technical Report, Tables 3-1 and 3-2', url: 'https://dpi.wi.gov/sites/default/files/imce/assessment/pdf/Forward_Exam_Technical_Report_2025.pdf', what: 'test blueprint: Test Mode math follows these topic weights (fractions 13–15 of 48 points), and reading tests include writing and language (28 of 52 points)' },
+      { t: 'Forward Exam Item Types', url: 'https://dpi.wi.gov/sites/default/files/imce/assessment/pdf/Forward_Item_Types.pdf', what: 'interactive question formats and how wrong answers are built from common mistakes' },
+      { t: 'Forward Exam FAQ', url: 'https://dpi.wi.gov/assessment/forward/faq', what: 'untimed, no calculator in grades 3–5, text-to-speech for everyone' },
+      { t: 'Not modeled on real items', what: 'The Climb copies i-Ready’s adaptive behavior (harder after a right answer), not i-Ready’s questions.' },
     ],
   },
 });

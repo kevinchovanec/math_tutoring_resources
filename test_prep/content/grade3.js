@@ -54,6 +54,7 @@
       'grammar': { subject: 'ela', name: 'Grammar & usage' },
       'punctuation': { subject: 'ela', name: 'Capitals & punctuation' },
       'writing': { subject: 'ela', name: 'Writing paragraphs' },
+      'research': { subject: 'ela', name: 'Research & revising' },
     },
 
     math: {
@@ -618,7 +619,96 @@
           hint: 'A quadrilateral has exactly 4 straight sides.',
           explain: 'Squares, trapezoids, rhombuses, and rectangles have 4 sides. Triangles have 3, and hexagons have 6.',
         },
+
+        // ================= Modeled on DPI's 2024 Grade 3 Mathematics Practice Test =================
+        // Operations & Algebraic Thinking is the biggest grade 3 domain (13–15 of 44 points), so most additions are here.
+        {
+          id: 'm3-oa-13', type: 'table', domain: 'OA', skill: 'mult-meaning', level: 2,
+          prompt: 'For each equation in the table, decide whether it could be used to help solve <b>24 ÷ 4 = <i>n</i></b>.',
+          columns: ['Yes', 'No'],
+          rows: [
+            { t: '4 × <i>n</i> = 24', answer: 0 }, { t: '24 − 4 = <i>n</i>', answer: 1 },
+            { t: '<i>n</i> × 4 = 24', answer: 0 }, { t: '4 + <i>n</i> = 24', answer: 1 },
+          ],
+          hint: 'Division and multiplication are a fact family. Which equations use multiplication with the same numbers?',
+          explain: '24 ÷ 4 = n is the same as 4 × n = 24 or n × 4 = 24. Adding and subtracting don’t help.',
+        },
+        {
+          id: 'm3-oa-14', type: 'mc', domain: 'OA', skill: 'mult-meaning', level: 2,
+          prompt: 'Which situation can be represented by the expression <b>36 ÷ 9</b>?',
+          options: [
+            { t: '36 apples are shared equally in 9 bags.', ok: true },
+            { t: 'There are 9 bags with 36 apples in each bag.', why: 'That is 9 groups of 36, which is 9 × 36.' },
+            { t: 'There are 36 apples, and 9 more are added.', why: 'Adding more apples is 36 + 9.' },
+            { t: 'There are 36 apples, and 9 are eaten.', why: 'Eating some apples is 36 − 9.' },
+          ],
+          hint: 'Division means sharing equally or making equal groups.',
+          explain: 'Sharing 36 apples equally into 9 bags is 36 ÷ 9 = 4 apples in each bag.',
+        },
+        {
+          id: 'm3-oa-15', type: 'short', domain: 'OA', skill: 'facts', level: 1, format: 'number', answer: ['32'], unit: 'chairs',
+          prompt: 'There are 4 rows of chairs set up for a meeting. There are 8 chairs in each row. How many chairs are there in all?',
+          hint: '4 equal rows of 8.',
+          explain: '4 × 8 = 32 chairs.',
+        },
+        {
+          id: 'm3-oa-16', type: 'mc', domain: 'OA', skill: 'mult-meaning', level: 2,
+          prompt: 'Leo says that 6 × 4 has the same product as 4 × 6. Which statement best explains why Leo is correct?',
+          options: [
+            { t: 'Both expressions have a 4 in them.', why: 'Sharing a digit isn’t the reason — 4 × 5 also has a 4.' },
+            { t: 'Multiplying always gives the bigger number.', why: 'That doesn’t explain why the two products match.' },
+            { t: 'Changing the order of the factors does not change the product.', ok: true },
+            { t: '6 + 4 and 4 + 6 both equal 10.', why: 'That is about adding, not multiplying.' },
+          ],
+          hint: 'Picture 6 rows of 4 and 4 rows of 6. Is it the same array turned sideways?',
+          explain: 'You can multiply factors in any order: 6 × 4 = 4 × 6 = 24.',
+        },
+        {
+          id: 'm3-oa-17', type: 'ms', domain: 'OA', skill: 'mult-meaning', level: 2, pick: 2,
+          prompt: 'Select the two expressions that are equivalent to <b>4 × 12</b>.<br>Select two options.',
+          options: [
+            { t: '(4 × 10) + (4 × 2)', ok: true },
+            { t: '4 + 12' },
+            { t: '12 × 4', ok: true },
+            { t: '(4 × 10) + 2' },
+            { t: '4 × 1 × 2' },
+          ],
+          hint: 'Find 4 × 12 first (48). Then check each expression.',
+          explain: '40 + 8 = 48, and 12 × 4 = 48.',
+        },
+        {
+          id: 'm3-oa-18', type: 'dropdown', domain: 'OA', skill: 'facts', level: 1,
+          prompt: 'Thomas is solving the equation <b>7 × ☐ = 56</b>. Complete his thinking.',
+          text: 'I know 56 ÷ 7 = {0}, so the missing number is {1}.',
+          menus: [
+            { options: ['6', '7', '8', '9'], answer: 2 },
+            { options: ['6', '7', '8', '9'], answer: 2 },
+          ],
+          hint: 'Use the fact family: 7 × ? = 56.',
+          explain: '56 ÷ 7 = 8, so 7 × 8 = 56.',
+        },
+        {
+          id: 'm3-oa-19', type: 'short', domain: 'OA', skill: 'word-problems', level: 2, format: 'number', answer: ['33'], unit: 'cupcakes',
+          prompt: 'Clara and Tony each brought cupcakes to school.<ul style="margin:6px 0 0 20px"><li>Clara brought 3 boxes with 8 cupcakes in each box.</li><li>Tony brought 9 cupcakes.</li></ul>How many cupcakes did they bring in all?',
+          hint: 'Two steps: find Clara’s cupcakes first, then add Tony’s.',
+          explain: '3 × 8 = 24, and 24 + 9 = 33 cupcakes.',
+        },
+        {
+          id: 'm3-md-16', type: 'mc', domain: 'MD', skill: 'area-perimeter', level: 1,
+          prompt: 'Which unit of measurement can be used to describe <b>area</b>?',
+          options: [
+            { t: 'inches', why: 'Inches measure length — how long something is.' },
+            { t: 'square inches', ok: true },
+            { t: 'pounds', why: 'Pounds measure weight.' },
+            { t: 'liters', why: 'Liters measure liquid volume.' },
+          ],
+          hint: 'Area counts how many squares cover a shape.',
+          explain: 'Area is measured in square units, like square inches.',
+        },
       ],
+      // Points per domain from the Spring 2025 Forward Exam blueprint, grade 3 (Technical Report Table 3-2,
+      // midpoints of 13–15, 4–6, 8–10, 10–12, 4–6). Test Mode samples math questions in these proportions.
+      blueprint: { OA: 14, NBT: 5, NF: 9, MD: 11, G: 5 },
     },
 
     ela: {
@@ -749,12 +839,12 @@
         },
         {
           id: 'e3-turtle-7', type: 'write', domain: 'W', skill: 'writing', level: 3, passage: 'p3-turtle',
-          prompt: 'At the end, Turtle says, "<b>We</b> did it," instead of "<b>I</b> did it." Why do you think he says "we"? Write a paragraph and use details from the story.',
+          prompt: 'At the end, Turtle says, "<b>We</b> did it," instead of "<b>I</b> did it." Write one paragraph explaining why you think he says "we." Be sure to answer the question, use details from the story, and include a summary sentence.',
           checklist: [
             'My first sentence answers the question.',
             'I used at least TWO details from the story.',
             'I explained how the details support my answer.',
-            'I have a closing sentence.',
+            'I have a summary (closing) sentence.',
             'I reread for capitals, punctuation, and spelling.',
           ],
           minWords: 30,
@@ -999,16 +1089,110 @@
         },
         {
           id: 'e3-lang-9', type: 'write', domain: 'W', skill: 'writing', level: 2,
-          prompt: 'What is the best season of the year? Write a paragraph that tells your opinion and gives reasons.',
+          prompt: 'Some people love winter and the fun things they can do in the snow. Other people like warmer seasons. Write one paragraph explaining which season (spring, summer, fall, or winter) is your favorite and why. Be sure to state your opinion, give reasons, and include a summary sentence.',
           checklist: [
             'My first sentence tells my opinion.',
             'I gave at least TWO reasons.',
             'I used linking words (because, also, another reason).',
-            'I have a closing sentence.',
+            'I have a summary (closing) sentence.',
             'I reread for capitals, punctuation, and spelling.',
           ],
           minWords: 30,
         },
+
+        // ================= Modeled on DPI's 2024 Grade 3 ELA Practice Test (sessions 2 and 3) =================
+        {
+          id: 'e3-lang-10', type: 'mc', domain: 'L', skill: 'punctuation', level: 2,
+          prompt: 'Which sentence uses quotation marks correctly?',
+          options: [
+            { t: '“Can we go to the park?” asked Mia.', ok: true },
+            { t: 'Can we go to the park? “asked Mia.”', why: 'Quotation marks go around the words Mia SAID, not around “asked Mia.”' },
+            { t: '“Can we go to the park? asked Mia.”', why: '“Asked Mia” isn’t part of what she said, so it goes outside the quotation marks.' },
+            { t: 'Can we go “to the park?” asked Mia.', why: 'All of Mia’s words go inside the quotation marks.' },
+          ],
+          hint: 'Put quotation marks around exactly the words the person said.',
+          explain: 'Mia said, “Can we go to the park?” so those words are inside the quotation marks.',
+        },
+        {
+          id: 'e3-lang-11', type: 'drag', domain: 'W', skill: 'research', level: 1, cap: 1,
+          prompt: 'A student is writing a story. Put the events of the story in the correct order.',
+          zones: ['First', 'Next', 'Then', 'Last'],
+          tokens: [
+            { t: 'Jada finds a lost kitten under the porch.', zone: 0 },
+            { t: 'She makes signs with a picture of the kitten.', zone: 1 },
+            { t: 'A neighbor calls to say the kitten is hers.', zone: 2 },
+            { t: 'Jada brings the kitten home to its owner.', zone: 3 },
+          ],
+          hint: 'What has to happen before the next thing can happen?',
+          explain: 'Jada finds the kitten, makes signs, gets a call, and then returns the kitten.',
+        },
+        {
+          id: 'e3-lang-12', type: 'ms', domain: 'W', skill: 'research', level: 1, pick: 2,
+          prompt: 'A student is gathering facts to write a report about frogs. Which facts belong in the section of the report about <b>what frogs eat</b>? Choose two answers.',
+          options: [
+            { t: 'Frogs catch insects with their long, sticky tongues.', ok: true },
+            { t: 'Frogs lay their eggs in water.' },
+            { t: 'Some large frogs eat small fish and even mice.', ok: true },
+            { t: 'A group of frogs is called an army.' },
+            { t: 'Frogs can breathe through their skin.' },
+          ],
+          hint: 'Which facts are about food?',
+          explain: 'Insects, fish, and mice are all frog food. The other facts are about eggs, names, and breathing.',
+        },
+        {
+          id: 'e3-lang-13', type: 'mc', domain: 'W', skill: 'research', level: 2,
+          prompt: 'Read the paragraph from a student’s report about the moon.<div class="tipbox" style="margin-top:8px;font-weight:600">The moon is Earth’s closest neighbor in space. <u>The moon seems to change shape during the month.</u> It does not make its own light. Instead, it shines because sunlight bounces off it.</div>Which detail best supports the underlined sentence?',
+          options: [
+            { t: 'Some nights we see a full circle, and other nights only a thin sliver.', ok: true },
+            { t: 'Astronauts first walked on the moon in 1969.', why: 'A true fact, but it isn’t about the moon’s shape changing.' },
+            { t: 'The moon has no air to breathe.', why: 'This is about air, not shape.' },
+            { t: 'Many people like to look at the moon.', why: 'This doesn’t explain how the moon seems to change.' },
+          ],
+          hint: 'Which choice gives an example of the moon looking different?',
+          explain: 'A full circle one night and a sliver another night shows the moon seeming to change shape.',
+        },
+        {
+          id: 'e3-lang-14', type: 'mc', domain: 'L', skill: 'punctuation', level: 2,
+          prompt: 'A student is addressing an envelope. Which line shows the city, state, and ZIP code written correctly?',
+          options: [
+            { t: 'Madison Wisconsin, 53703', why: 'The comma goes between the city and the state.' },
+            { t: 'madison, Wisconsin 53703', why: 'The name of a city starts with a capital letter.' },
+            { t: 'Madison, Wisconsin 53703', ok: true },
+            { t: 'Madison, wisconsin 53703', why: 'The name of a state starts with a capital letter.' },
+          ],
+          hint: 'Check the capital letters and where the comma goes.',
+          explain: 'City, State ZIP: “Madison, Wisconsin 53703.”',
+        },
+        {
+          id: 'e3-lang-15', type: 'dropdown', domain: 'L', skill: 'grammar', level: 1,
+          prompt: 'Choose the verb that correctly completes the sentence.',
+          text: 'Last summer, my family {0} to the lake for a whole week.',
+          menus: [{ options: ['goes', 'went', 'will go'], answer: 1 }],
+          hint: '“Last summer” tells you when it happened.',
+          explain: '“Last summer” is in the past, so the verb is “went.”',
+        },
+        {
+          id: 'e3-lang-16', type: 'write', domain: 'W', skill: 'writing', level: 2,
+          prompt: 'Write a one-paragraph story about a dog who finds something surprising at the park. Be sure to include characters, tell the events in order, and include an ending.',
+          checklist: [
+            'My story has a beginning that tells who and where.',
+            'I told the events in order (first, next, then).',
+            'I used describing words.',
+            'My story has an ending.',
+            'I reread for capitals, punctuation, and spelling.',
+          ],
+          minWords: 30,
+        },
+      ],
+    },
+    // Shown on the Grown-ups page under "Where this content comes from."
+    sources: {
+      note: 'All questions and passages are original. Their formats, wording patterns, and topic mix are modeled on official Forward Exam materials listed below. Original questions modeled on DPI’s 2024 Grade 3 Practice Test are marked in the content file. The real reading passages are longer than the ones here.',
+      items: [
+        { t: 'DPI Forward Exam Grade 3 Practice Tests (Math and ELA, 2024)', url: 'https://dpi.wi.gov/assessment/forward/sample-items', what: 'question styles: answer choices with reasons, “Select two options,” yes/no tables, editing and research items, short-write wording' },
+        { t: 'Forward Exam Spring 2025 Technical Report, Tables 3-1 and 3-2', url: 'https://dpi.wi.gov/sites/default/files/imce/assessment/pdf/Forward_Exam_Technical_Report_2025.pdf', what: 'test blueprint: Test Mode math follows these topic weights (operations & algebraic thinking 13–15 of 44 points), and reading tests include writing and language (28 of 52 points)' },
+        { t: 'Forward Exam Item Types', url: 'https://dpi.wi.gov/sites/default/files/imce/assessment/pdf/Forward_Item_Types.pdf', what: 'interactive question formats and how wrong answers are built from common mistakes' },
+        { t: 'Forward Exam FAQ', url: 'https://dpi.wi.gov/assessment/forward/faq', what: 'untimed, no calculator in grades 3–5, text-to-speech for everyone' },
       ],
     },
   });

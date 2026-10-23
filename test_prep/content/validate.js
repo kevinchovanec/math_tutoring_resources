@@ -51,6 +51,7 @@ function keyResponse(it) {
     case 'lineplot': return { counts: it.answer.slice() };
     case 'angle': return { deg: it.answer, touched: true };
     case 'highlight': return { sel: it.answer.slice() };
+    case 'table': return { sel: it.rows.map(r => r.answer) };
     case 'multipart': return { parts: it.parts.map(keyResponse) };
     default: return {};
   }
@@ -69,6 +70,7 @@ function wrongResponse(it) {
     case 'lineplot': return { counts: it.answer.map(v => v + 1) };
     case 'angle': return { deg: it.answer === 90 ? 45 : 90, touched: true };
     case 'highlight': return { sel: [it.sentences.findIndex((_, i) => !it.answer.includes(i))] };
+    case 'table': return { sel: it.rows.map((r, i) => i === 0 ? (r.answer + 1) % it.columns.length : r.answer) };
     case 'multipart': return { parts: [wrongResponse(it.parts[0]), ...it.parts.slice(1).map(keyResponse)] };
     default: return {};
   }
@@ -100,11 +102,54 @@ function checkShape(it, id, isPart) {
     if (slots !== it.menus.length) err(id, `text has ${slots} slots but ${it.menus.length} menus`);
   }
   if (it.type === 'bargraph' && it.answer.some(v => v > it.max)) err(id, 'answer exceeds max');
+  if (it.type === 'table') it.rows.forEach(r => { if (!(r.answer >= 0 && r.answer < it.columns.length)) err(id, `table row "${r.t}" has a bad answer`); });
   if (it.type === 'multipart') it.parts.forEach((p, k) => checkShape(p, `${id} part ${'ABCD'[k]}`, true));
   if (!isPart && it.type !== 'write') {
     const good = gradeItem(it, keyResponse(it)), bad = gradeItem(it, wrongResponse(it));
     if (good !== true) err(id, 'answer key does not grade as correct');
     if (bad !== false) err(id, 'a wrong response grades as correct');
+  }
+}
+
+// Reading-fluency word lists and the pages generated from them.
+function checkFluency(grade, fl) {
+  const id = `grade ${grade} fluency`;
+  const { MEASURES, SOUND_POOL, buildForm } = ctx.window.TDTEngine;
+  const sizes = { lnf: 100, lwsf: 75, nwf: 220, wrf: 99, ps: 49, av: 25 };   // official maximum scores
+  const used = new Set((fl.measures || []).map(m => m.id));
+  if (used.has('ps')) {
+    const ph = (fl.psWords || []).map(x => x.split(':'));
+    ph.forEach(([w, s]) => { if (!w || !s || !s.trim()) err(id, `psWords: "${w}" needs the form "word: s o u n d s"`); });
+    const n = k => ph.filter(([, s]) => s && s.trim().split(/\s+/).length === k).length;
+    if (n(3) < 11 || n(4) < 4) err(id, `psWords needs at least 11 three-sound and 4 four-sound words (has ${n(3)} and ${n(4)})`);
+  }
+  if (used.has('av')) {
+    const av = fl.avWords || [];
+    for (const pos of new Set(av.map(a => a[2]))) if (av.filter(a => a[2] === pos).length < 4) err(id, `avWords: need at least 4 "${pos}" words for wrong choices`);
+    [[1, 8], [2, 9], [3, 8]].forEach(([lv, k]) => { if (av.filter(a => a[3] === lv).length < k) err(id, `avWords: need at least ${k} level-${lv} words`); });
+    if (new Set(av.map(a => a[1])).size !== av.length) err(id, 'avWords: two words share the same picture');
+  }
+  if (used.has('orf')) {
+    if ((fl.stories || []).length < 2) err(id, 'orf needs at least 2 stories (screening reads two)');
+    (fl.stories || []).forEach(st => { const n = st.text.split(/\s+/).length; if (n < 80) warn(id, `story "${st.id}" has only ${n} words`); });
+  }
+  for (const ms of fl.measures || []) if (!MEASURES[ms.id]) err(id, `unknown measure "${ms.id}" (known: ${Object.keys(MEASURES).join(', ')})`);
+  for (const w of fl.cvcWords || []) {
+    if (!/^[a-z][aeiou][a-z]$/.test(w)) err(id, `cvcWords: "${w}" is not a consonant-vowel-consonant word`);
+    else if (!SOUND_POOL.includes(w[0])) err(id, `cvcWords: "${w}" starts with a letter that has no common sound in the pool`);
+  }
+  if (new Set(fl.sightWords || []).size < 99) warn(id, 'fewer than 99 different sightWords — Word Reading pages will repeat words');
+  const avoid = new Set([...(fl.cvcWords || []), ...(fl.sightWords || []), ...(fl.avoid || [])]);
+  for (const ms of fl.measures || []) {
+    if (!MEASURES[ms.id]) continue;
+    for (let trial = 0; trial < 20; trial++) {   // pages are random; check several
+      const form = buildForm(ms.id, fl);
+      if (sizes[ms.id] && form.targets.length !== sizes[ms.id]) { err(id, `${ms.id} page has ${form.targets.length} items, expected ${sizes[ms.id]}`); break; }
+      if (ms.id === 'nwf') {
+        const real = form.sections[0].groups.map(g => g.map(i => form.targets[i].t).join('')).filter(w => avoid.has(w));
+        if (real.length) { err(id, `nwf page contains real words: ${real.join(', ')}`); break; }
+      }
+    }
   }
 }
 
@@ -117,10 +162,14 @@ for (const [grade, pack] of Object.entries(ctx.TDT.packs)) {
     if (!sk.name) err(`grade ${grade} skill ${k}`, 'missing name');
     if (sk.tool && !TOOLS[sk.tool]) err(`grade ${grade} skill ${k}`, `unknown tool "${sk.tool}" (see TOOLS in test-day-trainer.html)`);
   }
+  // A pack may cover one subject (grade 1 is reading only), but needs at least one.
+  if (!pack.math && !pack.ela) err(`grade ${grade}`, 'needs a math or ela section');
+  if (pack.fluency) checkFluency(grade, pack.fluency);
   for (const subj of ['math', 'ela']) {
     const sec = pack[subj];
-    if (!sec) { err(`grade ${grade}`, `missing ${subj} section`); continue; }
+    if (!sec) continue;
     const passages = new Set((sec.passages || []).map(p => p.id));
+    if (sec.blueprint) for (const d of Object.keys(sec.blueprint)) { if (!sec.domains[d]) err(`grade ${grade} ${subj}`, `blueprint names unknown domain "${d}"`); else if (!sec.items.some(i => i.domain === d)) err(`grade ${grade} ${subj}`, `blueprint domain "${d}" has no items`); }
     for (const it of sec.items) {
       const id = it.id || '(no id)';
       checked++;
