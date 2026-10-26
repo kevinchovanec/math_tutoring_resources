@@ -1,0 +1,2 @@
+# Test Day Trainer backups contain a child's answers and writing; keep them out of the repo.
+test-day-trainer-*.json

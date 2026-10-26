@@ -409,6 +409,19 @@
   .mcell.wrong { border-color:var(--wrong); background:var(--wrong-bg); color:var(--wrong); }
   .mcell.missed { border-style:dashed; border-color:var(--right); }
   body.exam .mcell.on { border-color:var(--exam-blue); color:var(--exam-blue); background:#eef4ff; }
+  .move-panel { text-align:center; }
+  .move-emoji { font-size:clamp(5rem, 20vw, 8rem); line-height:1.1; margin:6px 0; animation:bounce 1.2s ease-in-out infinite; }
+  @keyframes bounce { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+  .move-panel h2 { font-size:1.7rem; text-transform:none; letter-spacing:0; color:var(--text); }
+  .move-panel .move-title { font-family:'Nunito',sans-serif; font-size:1.6rem; font-weight:900; margin:4px 0; }
+  .move-desc { font-size:1.15rem !important; color:var(--text) !important; font-weight:700 !important; }
+  .move-note { background:#e9f8ec; border-radius:12px; padding:8px 12px; color:#23793a !important; font-weight:800 !important; }
+  .move-bar { height:12px; background:#eef1f8; border-radius:99px; overflow:hidden; max-width:420px; margin:8px auto; }
+  .move-bar span { display:block; height:100%; background:var(--green); transition:width 1s linear; }
+  .focus-opts { display:flex; flex-direction:column; gap:10px; margin:6px 0 4px 26px; font-weight:600; }
+  .focus-opts input[type=number] { width:56px; font-size:1rem; padding:3px 6px; border-radius:8px; border:2px solid #d8cfc0; }
+  .focus-opts select { font-size:1rem; padding:3px 6px; border-radius:8px; }
+  @media (prefers-reduced-motion: reduce) { .move-emoji { animation:none; } }
   .spark { display:block; margin:6px auto 0; }
   .fl-card .spark { margin:8px 0 0; }
   .fl-chip { font-family:'Andika','Nunito Sans',sans-serif; font-size:1.05rem; }
@@ -563,7 +576,7 @@ const Store = {
   load() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { d = null; }
-    this.d = Object.assign({ grade: 4, subject: 'math', attempts: [], sessions: [], review: {}, writing: [], calmCount: 0, fluency: [], cards: {} }, d || {});
+    this.d = Object.assign({ grade: 4, subject: 'math', attempts: [], sessions: [], review: {}, writing: [], calmCount: 0, fluency: [], cards: {}, focus: {}, focusLog: [], lastBackup: null }, d || {});
   },
   save() {
     if (this.d.attempts.length > 5000) this.d.attempts = this.d.attempts.slice(-5000);
@@ -1225,6 +1238,150 @@ function startSkillPractice(subj, key) {
   startSession('play', subj, items, { focusSkill: key });
 }
 
+/* ================= focus: sprints, movement breaks, and the focus-window tracker =================
+   Short work sprints with brief movement breaks (acute exercise gives a small-to-moderate boost to
+   attention control, and kids with ADHD often think better while moving). Settings are per grade,
+   so siblings using different grades keep their own. */
+const MOVES = [
+  { e: '⭐', t: 'Star jumps', d: 'Do 10 jumping jacks with your arms up high like a star.' },
+  { e: '🦘', t: 'Kangaroo hops', d: 'Hop in place with both feet together. Count to 15!' },
+  { e: '🧱', t: 'Wall push-ups', d: 'Put your hands on a wall. Lean in and push back 10 times.' },
+  { e: '🐻', t: 'Bear walk', d: 'Hands and feet on the floor. Walk like a bear across the room and back.' },
+  { e: '🦩', t: 'Flamingo balance', d: 'Stand on one foot and count to 10. Then switch feet.' },
+  { e: '🥁', t: 'Cross crawl', d: 'March in place and touch each hand to the opposite knee. 20 touches!' },
+  { e: '🌊', t: 'Shake it out', d: 'Shake your hands, then your arms, then your whole body!' },
+  { e: '🐸', t: 'Frog squats', d: 'Squat down low like a frog, then jump up. 8 times!' },
+  { e: '🌳', t: 'Tall tree stretch', d: 'Reach up as tall as you can, then fold down and touch your toes. 5 times.' },
+  { e: '🏃', t: 'Run in place', d: 'Run in place as fast as you can, then slow down to a jog.' },
+];
+function focusCfg() {
+  const g = pack().grade, all = Store.d.focus = Store.d.focus || {};
+  if (!all[g]) all[g] = { on: false, q: pack().young ? 4 : 5, min: pack().young ? 5 : 6, breakSec: 60, grow: false, warmup: false, streak: 0 };
+  return all[g];
+}
+const onTaskMs = upto => S.time.slice(0, upto == null ? S.time.length : upto + 1).reduce((a, b) => a + (b || 0), 0);
+// Move to the next question, inserting a movement break when a sprint is finished.
+function advance(go) {
+  const f = focusCfg();
+  const firstVisit = S.i + 1 > (S.maxSeen ?? -1);
+  if (!f.on || S.mode === 'gym' || !firstVisit) return go();
+  const sprintMs = onTaskMs() - (S.sprintStart || 0);
+  if (S.sprintPos < f.q && sprintMs < f.min * 60000) return go();
+  // Sprint over: log it, maybe grow the next one, then take a break.
+  const idx = Object.keys(S.spOf).map(Number).filter(i => S.spOf[i].n === S.sprintN);
+  const graded = idx.map(i => gradeItem(S.items[i], S.resp[i] || {})).filter(x => x === true || x === false);
+  const acc = graded.length ? graded.filter(Boolean).length / graded.length : null;
+  (Store.d.focusLog = Store.d.focusLog || []).push({ t: Date.now(), g: pack().grade, s: S.subject, m: S.mode, n: idx.length, ms: Math.round(sprintMs), acc });
+  let grew = false;
+  if (f.grow && acc != null) {
+    f.streak = acc >= 0.75 ? (f.streak || 0) + 1 : 0;
+    if (f.streak >= 3 && f.q < 15) { f.q++; f.min = Math.min(20, f.min + 1); f.streak = 0; grew = true; }
+  }
+  Store.save();
+  renderMoveBreak(1, f.breakSec, grew ? `Your sprints just grew to ${f.q} questions. Your focus muscles are getting stronger! 💪` : '', () => {
+    S.sprintN++; S.sprintPos = 0; S.sprintStart = onTaskMs();
+    go();
+  });
+}
+// A guided movement break (also used as a warm-up before a session).
+function renderMoveBreak(count, secs, note, done) {
+  hush(); clearTimers();
+  document.body.className = pack().young ? 'young' : ''; window.scrollTo(0, 0);
+  const moves = shuffle(MOVES).slice(0, count);
+  let k = 0, timer = null;
+  const show = () => {
+    const mv = moves[k];
+    let left = secs;
+    app.innerHTML = `<div class="calm panel move-panel">
+      <h2>${count > 1 ? `🏃 Move first — ${k + 1} of ${count}` : '🎉 Brain break!'}</h2>
+      ${note && k === 0 ? `<p class="move-note">${esc(note)}</p>` : ''}
+      <div class="move-emoji">${mv.e}</div>
+      <h3 class="move-title">${esc(mv.t)}</h3>
+      <p class="move-desc">${esc(mv.d)}</p>
+      <div class="move-bar"><span id="mv-bar" style="width:0%"></span></div>
+      <p class="small muted" id="mv-left">${left} seconds</p>
+      <div class="btnrow"><button class="btn btn-ghost" id="mv-skip">${k + 1 < count ? 'Next move' : 'Skip'}</button><button class="btn btn-green" id="mv-done" disabled>${k + 1 < count ? 'Next move →' : 'Back to work →'}</button></div>
+    </div>`;
+    speak(mv.t + '. ' + mv.d);
+    const finish = () => { clearInterval(timer); if (++k < count) show(); else done(); };
+    document.getElementById('mv-skip').onclick = finish;
+    document.getElementById('mv-done').onclick = finish;
+    timer = setInterval(() => {
+      left--;
+      const bar = document.getElementById('mv-bar');
+      if (!bar) return clearInterval(timer);
+      bar.style.width = (100 * (secs - left) / secs) + '%';
+      document.getElementById('mv-left').textContent = left > 0 ? `${left} seconds` : 'Nice moving!';
+      if (left <= 0) { clearInterval(timer); const b = document.getElementById('mv-done'); b.disabled = false; speak(k + 1 < count ? 'Next move!' : 'Great job. Back to work!'); }
+    }, 1000);
+  };
+  show();
+}
+const withWarmup = go => (focusCfg().on && focusCfg().warmup) ? renderMoveBreak(2, 60, 'A quick warm-up gets your brain ready to focus.', go) : go();
+
+// ---- Focus-window tracker (grown-ups) ----
+function focusStats(A, key, buckets) {
+  return buckets.map(([label, test]) => {
+    const list = A.filter(a => test(key(a)));
+    const right = list.filter(a => a.ok).length, rushed = list.filter(a => a.ms / 1000 < RUSH[a.s]).length;
+    return { label, n: list.length, acc: list.length ? right / list.length : null, rush: list.length ? rushed / list.length : null };
+  });
+}
+function focusPanel() {
+  const g = pack().grade, f = focusCfg();
+  const A = Store.d.attempts.filter(a => a.g === g && isScored(a) && a.el != null && SCORED_MODES.includes(a.m) && !a.skip);
+  const range = (lo, hi) => v => v >= lo && v < hi;
+  const byMin = focusStats(A, a => a.el / 60000, [['0–5 min', range(0, 5)], ['5–10 min', range(5, 10)], ['10–15 min', range(10, 15)], ['15–20 min', range(15, 20)], ['20–30 min', range(20, 30)], ['30+ min', range(30, 1e9)]]);
+  const byPos = focusStats(A, a => a.pos, [['Questions 1–5', range(1, 6)], ['6–10', range(6, 11)], ['11–15', range(11, 16)], ['16–20', range(16, 21)], ['21+', range(21, 1e9)]]);
+  const byHour = focusStats(A, a => new Date(a.t).getHours(), [['Before noon', range(0, 12)], ['Noon–3 pm', range(12, 15)], ['3–6 pm', range(15, 18)], ['After 6 pm', range(18, 24)]]);
+  const bySq = focusStats(A.filter(a => a.sq), a => a.sq, [['1st–2nd question of a sprint', range(1, 3)], ['3rd–4th', range(3, 5)], ['5th–6th', range(5, 7)], ['7th or later', range(7, 1e9)]]);
+  const pc = x => x == null ? '—' : Math.round(x * 100) + '%';
+  const table = (title, rows) => rows.some(r => r.n) ? `<h3>${title}</h3><table class="t"><tr><th></th><th>Accuracy</th><th>Rushed</th><th>Answers</th></tr>${rows.filter(r => r.n).map(r =>
+    `<tr><td>${r.label}</td><td><span class="meter"><span style="width:${Math.round((r.acc || 0) * 100)}%"></span></span>${pc(r.acc)}</td><td>${pc(r.rush)}</td><td class="muted">${r.n}</td></tr>`).join('')}</table>` : '';
+  // Where does accuracy fall off? Compare later stretches with the first one (only with enough answers).
+  let insight = `Practice with timing data so far: <b>${A.length}</b> answers. Patterns get reliable after about 40.`, suggest = null;
+  const solid = byMin.filter(r => r.n >= 6);
+  if (A.length >= 30 && solid.length >= 2 && solid[0] === byMin[0]) {
+    const base = solid[0], drop = solid.slice(1).find(r => r.acc <= base.acc - 0.15 || r.rush >= base.rush + 0.15);
+    if (drop) {
+      const mins = parseInt(drop.label, 10);
+      suggest = Math.max(4, mins);
+      insight = `Her accuracy is <b>${pc(base.acc)}</b> in the first 5 minutes but <b>${pc(drop.acc)}</b> at ${drop.label}${drop.rush >= base.rush + 0.15 ? `, and rushed answers jump to ${pc(drop.rush)}` : ''}. Her focus window looks like about <b>${mins} minutes</b> right now.`;
+    } else insight = `So far her accuracy holds steady across the session (${solid.map(r => `${r.label}: ${pc(r.acc)}`).join(', ')}). She may be ready for longer sprints.`;
+  }
+  return `<section class="panel"><h2>🎯 Focus</h2>
+    <h3 style="margin-top:0">Sprints &amp; movement breaks</h3>
+    <label class="check-line"><input type="checkbox" id="f-on" ${f.on ? 'checked' : ''}> Work in focus sprints with a movement break between them</label>
+    <div class="focus-opts" ${f.on ? '' : 'style="opacity:.5"'}>
+      <label>Sprint ends after <input type="number" id="f-q" min="2" max="20" value="${f.q}"> questions or <input type="number" id="f-min" min="2" max="30" value="${f.min}"> minutes, whichever comes first.</label>
+      <label>Break length: <select id="f-br">${[30, 60, 90, 120].map(s => `<option value="${s}" ${f.breakSec === s ? 'selected' : ''}>${s} seconds</option>`).join('')}</select></label>
+      <label class="check-line"><input type="checkbox" id="f-grow" ${f.grow ? 'checked' : ''}> Build stamina: add one question after 3 strong sprints in a row (75%+)</label>
+      <label class="check-line"><input type="checkbox" id="f-warm" ${f.warmup ? 'checked' : ''}> Start each Practice, Test, or Climb with a 2-minute movement warm-up</label>
+    </div>
+    <p class="small muted">Sprints apply to Practice, Test Mode, and The Climb. Break time doesn’t count toward her time on a question.</p>
+    <h3>Her focus window</h3>
+    <div class="insight">${insight}${suggest ? ` <button class="btn btn-purple sm" id="f-use" data-min="${suggest}" style="margin-left:6px">Use ${suggest}-minute sprints</button>` : ''}</div>
+    ${table('By minutes into a session (time on questions, breaks not counted)', byMin)}
+    ${table('By question number in the session', byPos)}
+    ${table('By time of day', byHour)}
+    ${table('By place within a sprint', bySq)}
+    <p class="small muted" style="margin-top:8px">Watch for accuracy falling <i>or</i> rushed answers rising as a session goes on — both are signs her attention is fading. A pediatrician or teacher may find these tables useful too.</p>
+  </section>`;
+}
+function bindFocusPanel() {
+  const f = focusCfg(), save = () => { Store.save(); };
+  const on = document.getElementById('f-on');
+  if (!on) return;
+  on.onchange = e => { f.on = e.target.checked; save(); renderParent(); };
+  document.getElementById('f-q').onchange = e => { f.q = Math.max(2, Math.min(20, +e.target.value || 5)); f.streak = 0; save(); };
+  document.getElementById('f-min').onchange = e => { f.min = Math.max(2, Math.min(30, +e.target.value || 6)); save(); };
+  document.getElementById('f-br').onchange = e => { f.breakSec = +e.target.value; save(); };
+  document.getElementById('f-grow').onchange = e => { f.grow = e.target.checked; f.streak = 0; save(); };
+  document.getElementById('f-warm').onchange = e => { f.warmup = e.target.checked; save(); };
+  const use = document.getElementById('f-use');
+  if (use) use.onclick = () => { f.on = true; f.min = +use.dataset.min; save(); toast(`Sprints set to ${f.min} minutes.`); renderParent(); };
+}
+
 /* ================= home ================= */
 function renderHome() {
   hush(); clearTimers(); closeCalc();
@@ -1268,7 +1425,7 @@ function renderHome() {
   app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
     const act = b.dataset.act;
     if (act === 'calm') renderCalm(renderHome);
-    if (act === 'play') startPlay(subj);
+    if (act === 'play') withWarmup(() => startPlay(subj));
     if (act === 'gym') renderGym(subj);
     if (act === 'test') setupModal('test', subj);
     if (act === 'climb') setupModal('climb', subj);
@@ -1306,7 +1463,7 @@ function setupModal(mode, subj) {
     m.querySelector('#m-cancel').onclick = closeModal;
     m.querySelector('#m-go').onclick = () => {
       closeModal();
-      const go = () => isTest ? startTest(subj, size) : startClimb(subj);
+      const go = () => withWarmup(() => isTest ? startTest(subj, size) : startClimb(subj));
       calm ? renderCalm(go) : go();
     };
   };
@@ -1394,7 +1551,8 @@ function renderGym(subj) {
 /* ================= sessions ================= */
 function startSession(mode, subj, items, extra) {
   hush(); clearTimers(); Tools.hl = false;
-  S = Object.assign({ mode, subject: subj, items, i: 0, resp: [], time: [], flags: [], checked: [], results: [], rushOk: [], att: [], hl: {}, startedAt: Date.now() }, extra || {});
+  S = Object.assign({ mode, subject: subj, items, i: 0, resp: [], time: [], flags: [], checked: [], results: [], rushOk: [], att: [], hl: {}, startedAt: Date.now(),
+    maxSeen: -1, sprintN: 1, sprintPos: 0, sprintStart: 0, spOf: {} }, extra || {});
   if (items.length) renderSession();
 }
 function startPlay(subj) {
@@ -1442,6 +1600,8 @@ function renderPassage(ps, marks) {
 function renderSession() {
   clearTimers();
   const it = S.items[S.i], cfg = MODES[S.mode], r = S.resp[S.i] || (S.resp[S.i] = {});
+  if (S.spOf[S.i] == null && S.mode !== 'gym') S.spOf[S.i] = { n: S.sprintN, k: ++S.sprintPos };
+  S.maxSeen = Math.max(S.maxSeen, S.i);
   const passage = it.passage ? passageById(it.passage) : null;
   const total = S.mode === 'climb' ? S.climb.N : S.items.length;
   const checked = !!S.checked[S.i];
@@ -1520,14 +1680,14 @@ function renderNav() {
     const chk = document.getElementById('b-check');
     if (chk) chk.onclick = checkAnswer;
     const nx = document.getElementById('b-next');
-    if (nx) nx.onclick = () => { if (last) finishPlay(); else { S.i++; renderSession(); } };
+    if (nx) nx.onclick = () => { if (last) finishPlay(); else advance(() => { S.i++; renderSession(); }); };
   } else if (S.mode === 'test') {
     nav.innerHTML = `<button class="xbtn" id="b-back" ${S.i === 0 ? 'disabled' : ''}>◀ Back</button>
       <button class="xbtn" id="b-review">Review</button>
       <button class="xbtn primary" id="b-next">${last ? 'Review &amp; Submit ▶' : 'Next ▶'}</button>`;
     document.getElementById('b-back').onclick = () => { stamp(); S.i--; renderSession(); };
     document.getElementById('b-review').onclick = renderReview;
-    document.getElementById('b-next').onclick = () => { if (last) renderReview(); else { stamp(); S.i++; renderSession(); } };
+    document.getElementById('b-next').onclick = () => { if (last) renderReview(); else { stamp(); advance(() => { S.i++; renderSession(); }); } };
   } else {
     nav.innerHTML = `<button class="xbtn primary" id="b-next">Next ▶</button>`;
     document.getElementById('b-next').onclick = climbNext;
@@ -1590,7 +1750,9 @@ function feedbackHTML(it, r, ok) {
 }
 
 function record(it, i, ok) {
-  const a = { t: Date.now(), id: it.id, s: S.subject, m: S.mode, ok, ms: Math.round(S.time[i] || 0), ty: it.type, d: it.domain, g: pack().grade, lv: it.level };
+  const a = { t: Date.now(), id: it.id, s: S.subject, m: S.mode, ok, ms: Math.round(S.time[i] || 0), ty: it.type, d: it.domain, g: pack().grade, lv: it.level,
+    pos: i + 1, el: Math.round(onTaskMs(i)) };   // question number, and on-task time through this question (breaks excluded)
+  if (S.spOf[i] && focusCfg().on) { a.sp = S.spOf[i].n; a.sq = S.spOf[i].k; }
   const r = S.resp[i] || {};
   if (r.skipped) a.skip = true;
   if (S.hinted && S.hinted[i]) a.hint = true;
@@ -1618,7 +1780,8 @@ function climbNext() {
   Store.save();
   const nx = S.i + 1 < S.climb.N ? climbPick() : null;
   if (!nx) { S.done = true; recordSession(); return renderResults(); }
-  S.items.push(nx); S.i++; renderSession();
+  S.items.push(nx);
+  advance(() => { S.i++; renderSession(); });
 }
 
 function renderReview() {
@@ -2508,6 +2671,7 @@ function renderParent() {
         <select id="grade-sel" style="font-size:1rem;padding:5px 8px;border-radius:8px;margin-left:6px">${Object.keys(TDT.packs).map(k => `<option value="${k}" ${+k === g ? 'selected' : ''}>Grade ${k}</option>`).join('')}</select></label>
       <p class="small muted" style="margin-top:8px">Calm Starts completed: <b>${d.calmCount}</b> · Review questions waiting: <b>${due}</b> · Total answers recorded: <b>${A.length}</b></p>
     </section>
+    ${focusPanel()}
     ${pack().fluency ? fluencyParentPanel() : ''}
     <div class="pgrid">${subjectsAvail().map(subjectPanel).join('')}</div>
     ${pack().young ? youngPlanPanel() : `<section class="panel"><h2>The plan</h2>
@@ -2544,16 +2708,48 @@ function renderParent() {
         : '<p class="muted small">No sessions yet.</p>'}
     </section>
     ${sourcesPanel()}
-    <section class="panel"><h2>Data</h2>
-      <div class="btnrow" style="justify-content:flex-start"><button class="btn btn-blue" id="export">Download data (JSON)</button><button class="btn btn-ghost" id="reset">Reset all data…</button></div>
+    <section class="panel"><h2>Data &amp; backups</h2>
+      <p style="font-weight:600;line-height:1.6">Everything is saved <b>only in this browser on this device</b>. It isn’t sent anywhere and isn’t stored on GitHub. It stays when you close the browser, but clearing browsing data, using a private window, or switching browsers or devices starts fresh. Opening the app from GitHub Pages and from a downloaded copy also keeps separate data.</p>
+      <p class="small" style="margin:8px 0;font-weight:700">Last backup: ${d.lastBackup ? new Date(d.lastBackup).toLocaleDateString() + (Date.now() - d.lastBackup > 30 * DAY ? ' — time for a new one' : '') : 'never'}</p>
+      <div class="btnrow" style="justify-content:flex-start"><button class="btn btn-blue" id="export">Download backup</button>
+        <button class="btn btn-ghost" id="restore">Restore from backup…</button><input type="file" id="restore-file" accept="application/json,.json" hidden>
+        <button class="btn btn-ghost" id="reset">Reset all data…</button></div>
+      <p class="small muted" style="margin-top:8px">Keep backups somewhere private, like your own computer or cloud drive. The backup file has her answers and writing in it, so don’t add it to the GitHub repo.</p>
     </section>`;
   document.getElementById('home').onclick = e => { e.preventDefault(); renderHome(); };
   document.getElementById('grade-sel').onchange = e => { Store.d.grade = +e.target.value; Store.save(); renderParent(); };
+  bindFocusPanel();
   app.querySelectorAll('[data-w]').forEach(s => s.onchange = () => { const w = Store.d.writing[+s.dataset.w]; w.score = s.value === '' ? null : +s.value; Store.save(); });
   document.getElementById('export').onclick = () => {
+    Store.d.lastBackup = Date.now(); Store.save();
     const blob = new Blob([JSON.stringify(Store.d, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `test-day-trainer-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setTimeout(renderParent, 300);
+  };
+  const file = document.getElementById('restore-file');
+  document.getElementById('restore').onclick = () => file.click();
+  file.onchange = () => {
+    const f = file.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      let data = null;
+      try { data = JSON.parse(rd.result); } catch (e) { data = null; }
+      if (!data || !Array.isArray(data.attempts) || !Array.isArray(data.sessions)) return toast('That file isn’t a Test Day Trainer backup.');
+      const when = data.lastBackup ? new Date(data.lastBackup).toLocaleDateString() : 'an unknown date';
+      modal(`<h2>Restore this backup?</h2><p>Backup from <b>${when}</b> with <b>${data.attempts.length}</b> answers and <b>${(data.fluency || []).length}</b> fluency drills.</p>
+        <p>This <b>replaces</b> everything currently saved in this browser.</p>
+        <div class="btnrow"><button class="btn btn-ghost" id="rs-no">Cancel</button><button class="btn btn-blue" id="rs-yes">Restore</button></div>`, m => {
+        m.querySelector('#rs-no').onclick = closeModal;
+        m.querySelector('#rs-yes').onclick = () => {
+          try { localStorage.setItem(Store.KEY, JSON.stringify(data)); } catch (e) { /* storage blocked */ }
+          Store.load(); Store.save();
+          closeModal(); toast('Backup restored.'); renderParent();
+        };
+      });
+    };
+    rd.readAsText(f);
+    file.value = '';
   };
   document.getElementById('reset').onclick = () => modal(`<h2>Reset all data?</h2><p>This permanently erases every answer, session, and writing sample in this browser.</p>
     <div class="btnrow"><button class="btn btn-ghost" id="x-no">Cancel</button><button class="btn btn-red" id="x-yes">Erase everything</button></div>`, m => {
@@ -2568,6 +2764,7 @@ function init() {
   if (!Object.keys(TDT.packs).length) { app.innerHTML = '<p class="panel">No content packs loaded. Check the content/ folder.</p>'; return; }
   Store.load();
   if (!TDT.packs[Store.d.grade]) Store.d.grade = +Object.keys(TDT.packs)[0];
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* not supported */ }
   renderHome();
 }
 window.TDTEngine = { Types, gradeItem, answered, parseNum, TYPE_INFO, TOOLS, MEASURES, SOUND_POOL, buildForm };
