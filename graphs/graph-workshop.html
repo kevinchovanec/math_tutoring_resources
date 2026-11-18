@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Workshop</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  Graph Workshop — practice for the bar graph and line plot questions in Test Day Trainer.
+
+  "Make" questions use the same tools as the trainer's bargraph and lineplot items (click or drag a
+  bar to its height on a scale of 1s, 2s, or 5s; + and − to stack X's). "Read" questions follow
+  CCSS 3.MD.3 (scaled bar graphs: how many, how many more / fewer, in all) and 3.MD.4 / 4.MD.4
+  (line plots of measurements in halves, fourths, and eighths; grade 4 adds the difference between
+  the longest and shortest). The data is generated.
+-->
+<style>
+  :root {
+    --bg: #FFF8EE; --card: #FFFFFF; --text: #2D2D2D; --muted: #999;
+    --purple: #A78BFA; --purple-d: #7c5fcf; --green: #6BCB77; --red: #FF6B6B; --blue: #4ECDC4;
+    --line: #F0E8D8; --shadow: 0 4px 20px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 28px 16px 48px;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(255,217,61,0.16) 0%, transparent 40%),
+      radial-gradient(circle at 88% 80%, rgba(78,205,196,0.13) 0%, transparent 40%);
+  }
+  h1 { font-family: 'Nunito', sans-serif; font-size: 2rem; font-weight: 900; margin-bottom: 4px; letter-spacing: -0.5px; text-align: center; }
+  .subtitle { font-size: .95rem; color: var(--muted); margin-bottom: 22px; font-weight: 600; text-align: center; }
+  .wrap { width: 100%; max-width: 820px; font-family: 'Nunito', sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
+  .seg { display: flex; background: #fff; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg button, .chip { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: .85rem; border: none; background: #fff; color: #777; padding: 8px 12px; cursor: pointer; }
+  .seg button.on { background: var(--text); color: #fff; }
+  .chip { border: 2px solid #E0D8CC; border-radius: 99px; padding: 6px 12px; }
+  .chip.on { background: #F3F0FF; color: var(--purple-d); border-color: var(--purple); }
+  .card { background: var(--card); border-radius: 24px; padding: 24px 28px 28px; box-shadow: var(--shadow); border: 2px solid var(--line); }
+  .top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 800; font-size: .85rem; color: var(--muted); margin-bottom: 10px; }
+  .dots { display: flex; gap: 4px; align-items: center; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #EEE6D8; display: inline-block; }
+  .dots i.ok { background: var(--green); } .dots i.no { background: var(--red); } .dots i.now { outline: 2px solid var(--purple); outline-offset: 1px; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 800; color: var(--purple-d); background: #F3F0FF; border-radius: 99px; padding: 3px 10px; margin-bottom: 8px; }
+  .prompt { font-size: 1.25rem; font-weight: 800; line-height: 1.55; margin-bottom: 14px; }
+  .question { font-size: 1.2rem; font-weight: 800; line-height: 1.5; margin: 14px 0 12px; text-align: center; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-weight: 900; font-size: .9em; }
+  .frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 3px; }
+  .frac > span:last-child { padding: 0 3px; }
+  .mixed { white-space: nowrap; }
+  .graph { display: flex; justify-content: center; margin: 4px 0 8px; }
+  .graph svg { width: 100%; max-width: 600px; display: block; touch-action: none; }
+  .graph svg.edit { cursor: pointer; }
+  .tip { text-align: center; font-size: .85rem; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+
+  /* line plot */
+  .lp { max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
+  .lp-title { text-align: center; font-weight: 900; margin-bottom: 6px; }
+  .lp-cols { display: flex; justify-content: center; min-width: min-content; }
+  .lp-col { display: flex; flex-direction: column; align-items: center; width: 84px; }
+  .lp-col.edit { cursor: pointer; border-radius: 10px; }
+  .lp-col.edit:hover { background: #F7F3FF; }
+  .lp-stack { display: flex; flex-direction: column-reverse; align-items: center; gap: 1px; }
+  .lp-x { font-weight: 900; font-size: 1.2rem; line-height: 24px; height: 24px; color: #5b45b8; }
+  .lp-col.right .lp-x { color: #3a9a48; } .lp-col.wrong .lp-x { color: #e04848; }
+  .lp-col.hi { background: #FFF6CC; border-radius: 10px; }
+  .lp-axis { display: flex; justify-content: center; min-width: min-content; position: relative; }
+  .lp-axis > div { width: 84px; border-top: 3px solid var(--text); position: relative; text-align: center; }
+  .lp-axis > div::before { content: ''; position: absolute; left: 50%; top: -3px; width: 3px; height: 12px; margin-left: -1.5px; background: var(--text); }
+  .lp-label { font-weight: 800; margin-top: 12px; min-height: 36px; display: flex; align-items: center; justify-content: center; }
+  .lp-btns { display: flex; gap: 4px; justify-content: center; margin-top: 2px; }
+  .lp-btns button { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.1rem; width: 32px; height: 32px; border-radius: 9px; border: 2px solid #E0D8CC; background: #fff; cursor: pointer; }
+  .lp-btns button:hover { border-color: var(--purple); }
+  .lp-should { font-size: .8rem; font-weight: 800; color: #e04848; min-height: 1.2em; }
+  .lp-unit { text-align: center; font-weight: 800; color: var(--muted); font-size: .9rem; margin-top: 2px; }
+
+  .answers { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 14px; }
+  .opt { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.15rem; min-width: 84px; padding: 12px 18px; border-radius: 14px; border: 2.5px solid #E0D8CC; background: #fff; color: var(--text); cursor: pointer; }
+  .opt:hover:not(:disabled) { border-color: #BBAA99; }
+  .opt.sel { border-color: var(--purple); background: #F3F0FF; }
+  .opt.right { border-color: var(--green); background: #EAF8EC; }
+  .opt.wrong { border-color: var(--red); background: #FFECEC; }
+  .opt:disabled { cursor: default; }
+  .num { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 14px; font-weight: 800; font-size: 1.1rem; }
+  .num input { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.5rem; width: 110px; text-align: center; padding: 8px; border: 2.5px solid #E0D8CC; border-radius: 12px; }
+  .num input:focus { outline: none; border-color: var(--purple); }
+  .num input.right { border-color: var(--green); background: #EAF8EC; }
+  .num input.wrong { border-color: var(--red); background: #FFECEC; }
+  .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1rem; border: none; border-radius: 12px; padding: 11px 22px; cursor: pointer; }
+  .btn.go { background: var(--purple); color: #fff; box-shadow: 0 3px 0 var(--purple-d); }
+  .btn.go:disabled { background: #D9D0F5; box-shadow: none; cursor: default; }
+  .btn.soft { background: #fff; color: #777; border: 2px solid #E0D8CC; }
+  .btn.next { background: var(--green); color: #fff; box-shadow: 0 3px 0 #4fa95b; }
+  .hint { margin-top: 14px; background: #FFF8DC; border: 2px solid #FFE58A; border-radius: 14px; padding: 10px 16px; font-weight: 700; line-height: 1.6; }
+  .fb { margin-top: 16px; border-radius: 16px; padding: 14px 18px; font-weight: 700; line-height: 1.65; }
+  .fb.ok { background: #EAF8EC; border: 2px solid #BFE8C5; }
+  .fb.no { background: #FFF1F1; border: 2px solid #FFD0D0; }
+  .fb b.h { font-size: 1.15rem; display: block; margin-bottom: 4px; }
+  .fb .why { margin-bottom: 6px; }
+  .sum { text-align: center; }
+  .sum h2 { font-size: 2rem; font-weight: 900; margin-bottom: 4px; }
+  .rows { max-width: 420px; margin: 16px auto; text-align: left; }
+  .row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-weight: 700; }
+  .row span:first-child { width: 170px; }
+  .meter { flex: 1; height: 12px; background: #EEE6D8; border-radius: 99px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--green); }
+  .note { font-size: .8rem; color: var(--muted); font-weight: 600; margin-top: 14px; line-height: 1.5; }
+  @media (max-width: 520px) {
+    h1 { font-size: 1.5rem; }
+    .card { padding: 18px 12px 22px; }
+    .prompt { font-size: 1.1rem; }
+    .lp-col, .lp-axis > div { width: 64px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>📊 Graph Workshop</h1>
+<p class="subtitle">Make and read bar graphs and line plots — just like on the test.</p>
+<div class="wrap" id="app"></div>
+
+<script>
+'use strict';
+/* ---------------- helpers ---------------- */
+const ri = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const weighted = list => { const t = list.reduce((s, x) => s + x[1], 0); let r = Math.random() * t; for (const [v, w] of list) { if ((r -= w) < 0) return v; } return list[0][0]; };
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const sum = a => a.reduce((s, x) => s + x, 0);
+const pl = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + 's')}`;
+const F = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+// A measurement in units of 1/den, e.g. lab(13, 4) -> 3 1/4
+function lab(u, den) {
+  const w = Math.floor(u / den), r = u % den;
+  if (!r) return String(w);
+  const g = gcd(r, den), f = F(r / g, den / g);
+  return w ? `<span class="mixed">${w}${f}</span>` : f;
+}
+
+/* ---------------- data themes ---------------- */
+// {A} and {B} are category names. Defaults suit "favorite ___" surveys.
+const SURVEY = {
+  count: 'How many students chose {A}?', more: 'How many more students chose {A} than {B}?',
+  fewer: 'How many fewer students chose {A} than {B}?', both: 'How many students chose {A} or {B}?',
+  all: 'How many students voted in all?', most: 'Which choice got the most votes?', least: 'Which choice got the fewest votes?',
+};
+const BAR_THEMES = [
+  { title: 'Favorite Fruit', y: 'Students', cats: ['Apple', 'Banana', 'Grape', 'Orange', 'Pear'], q: SURVEY },
+  { title: 'Favorite Ice Cream', y: 'Students', cats: ['Vanilla', 'Chocolate', 'Strawberry', 'Mint', 'Cookie'], q: SURVEY },
+  { title: 'Recess Games', y: 'Students', cats: ['Tag', 'Swings', 'Soccer', 'Jump Rope', 'Slide'], q: SURVEY },
+  { title: 'Class Pets', y: 'Students', cats: ['Dogs', 'Cats', 'Fish', 'Birds', 'Hamsters'],
+    q: { count: 'How many students have {a}?', more: 'How many more students have {a} than {b}?', fewer: 'How many fewer students have {a} than {b}?',
+      both: 'How many students have {a} or {b}?', all: 'How many pets are shown in all?', most: 'Which pet do the most students have?', least: 'Which pet do the fewest students have?' } },
+  { title: 'Favorite Sport', y: 'Votes', cats: ['Soccer', 'Hockey', 'Baseball', 'Swimming', 'Basketball'],
+    q: { count: 'How many votes did {A} get?', more: 'How many more votes did {A} get than {B}?', fewer: 'How many fewer votes did {A} get than {B}?',
+      both: 'How many votes did {A} and {B} get together?', all: 'How many votes were there in all?', most: 'Which sport got the most votes?', least: 'Which sport got the fewest votes?' } },
+  { title: 'Weather This Month', y: 'Days', cats: ['Sunny', 'Cloudy', 'Rainy', 'Snowy', 'Windy'],
+    q: { count: 'How many days were {a}?', more: 'How many more days were {a} than {b}?', fewer: 'How many fewer days were {a} than {b}?',
+      both: 'How many days were {a} or {b}?', all: 'How many days are shown in all?', most: 'Which kind of weather happened the most?', least: 'Which kind of weather happened the least?' } },
+];
+const BIG_THEMES = [ // for scales of 5
+  { title: 'Books Read', y: 'Books', cats: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'], keepOrder: true,
+    q: { count: 'How many books were read in {A}?', more: 'How many more books were read in {A} than in {B}?', fewer: 'How many fewer books were read in {A} than in {B}?',
+      both: 'How many books were read in {A} and {B} together?', all: 'How many books were read in all?', most: 'Which week had the most books read?', least: 'Which week had the fewest books read?' } },
+  { title: 'Cans Collected', y: 'Cans', cats: ['Room 1', 'Room 2', 'Room 3', 'Room 4', 'Room 5'], keepOrder: true,
+    q: { count: 'How many cans did {A} collect?', more: 'How many more cans did {A} collect than {B}?', fewer: 'How many fewer cans did {A} collect than {B}?',
+      both: 'How many cans did {A} and {B} collect together?', all: 'How many cans were collected in all?', most: 'Which room collected the most cans?', least: 'Which room collected the fewest cans?' } },
+  { title: 'Tickets Sold', y: 'Tickets', cats: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], keepOrder: true,
+    q: { count: 'How many tickets were sold on {A}?', more: 'How many more tickets were sold on {A} than on {B}?', fewer: 'How many fewer tickets were sold on {A} than on {B}?',
+      both: 'How many tickets were sold on {A} and {B} together?', all: 'How many tickets were sold in all?', most: 'On which day were the most tickets sold?', least: 'On which day were the fewest tickets sold?' } },
+];
+const PLOT_THEMES = [
+  { title: 'Ribbon Lengths', noun: 'ribbon', cmp: 'longer', size: 'long', ends: ['longest', 'shortest'] },
+  { title: 'Pencil Lengths', noun: 'pencil', cmp: 'longer', size: 'long', ends: ['longest', 'shortest'] },
+  { title: 'Plant Heights', noun: 'plant', cmp: 'taller', size: 'tall', ends: ['tallest', 'shortest'] },
+  { title: 'Bug Lengths', noun: 'bug', cmp: 'longer', size: 'long', ends: ['longest', 'shortest'] },
+  { title: 'Shell Lengths', noun: 'shell', cmp: 'longer', size: 'long', ends: ['longest', 'shortest'] },
+  { title: 'Crayon Lengths', noun: 'crayon', cmp: 'longer', size: 'long', ends: ['longest', 'shortest'] },
+];
+function fill(t, A, B) {
+  return t.replace('{A}', `<b>${A}</b>`).replace('{B}', `<b>${B || ''}</b>`)
+    .replace('{a}', `<b>${A.toLowerCase()}</b>`).replace('{b}', `<b>${(B || '').toLowerCase()}</b>`);
+}
+
+const GRADES = {
+  3: { steps: [[1, 3], [2, 3], [5, 2]], dens: [[2, 1], [4, 1]], odd: false },
+  4: { steps: [[1, 1], [2, 3], [5, 3]], dens: [[2, 1], [4, 2], [8, 1]], odd: true },
+};
+const TOPICS = {
+  makebar:  { icon: '📊', label: 'Make a bar graph' },
+  readbar:  { icon: '🔎', label: 'Read a bar graph' },
+  makeplot: { icon: '✖️', label: 'Make a line plot' },
+  readplot: { icon: '📏', label: 'Read a line plot' },
+};
+const MIX = [['makebar', 2], ['readbar', 3], ['makeplot', 2], ['readplot', 3]];
+const ROUND = 8;
+
+/* ---------------- data generators ---------------- */
+function barData(g) {
+  const step = weighted(GRADES[g].steps);
+  const th = pick(step === 5 ? BIG_THEMES : BAR_THEMES);
+  const n = g === 4 && Math.random() < 0.4 ? 5 : 4;
+  const cats = th.keepOrder ? th.cats.slice(0, n) : shuffle(th.cats).slice(0, n);
+  let pool;
+  if (step === 1) pool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  else if (step === 2) pool = [2, 4, 6, 8, 10, 12, 14, 16, 18];
+  else pool = [5, 10, 15, 20, 25, 30, 35, 40, 45];
+  const vals = shuffle(pool).slice(0, n);
+  // Grade 4: on a scale of 2s, one bar may end halfway between two lines
+  if (step === 2 && GRADES[g].odd && Math.random() < 0.5) {
+    const i = ri(0, n - 1);
+    const odd = shuffle([vals[i] - 1, vals[i] + 1]).find(v => v > 0 && !vals.includes(v));
+    if (odd) vals[i] = odd;
+  }
+  const max = (Math.floor(Math.max(...vals) / step) + 1) * step;
+  return { th, cats, vals, step, max: Math.max(max, step * 5), snap: step === 5 ? 5 : 1 };
+}
+
+function plotData(g) {
+  const th = pick(PLOT_THEMES);
+  const den = weighted(GRADES[g].dens);
+  const w = den === 8 ? ri(0, 2) : ri(1, 6);
+  const m0 = den === 8 ? w * 8 + ri(1, 3) : w * den;
+  const marks = [0, 1, 2, 3, 4].map(k => m0 + k);
+  let counts;
+  do {
+    counts = marks.map(() => ri(0, 4));
+    counts[ri(0, 4)] = Math.max(1, counts[ri(0, 4)]);
+  } while (sum(counts) < 6 || sum(counts) > 11 || counts.filter(c => c > 0).length < 3 ||
+           counts.filter(c => c === Math.max(...counts)).length > 1 || counts[0] + counts[4] === 0);
+  const list = shuffle(marks.flatMap((m, i) => Array(counts[i]).fill(m)));
+  return { th, den, marks, counts, list, max: 6 };
+}
+const plotList = d => d.list.map(u => lab(u, d.den)).join(', ');
+
+/* ---------------- problems ----------------
+ * kind 'barmake' | 'plotmake' : the child builds the graph; check(values) -> { ok, why }
+ * kind 'number'               : read the graph, type a number; check(n)
+ * kind 'choice'               : read the graph, pick one; choices [{ html, ok, why }]
+ */
+function genMakeBar(g) {
+  const d = barData(g);
+  const listing = d.cats.map((c, i) => `${c} ${d.vals[i]}`).join(', ');
+  return {
+    topic: 'makebar', kind: 'barmake', d, sig: 'mb' + d.vals,
+    prompt: `Make a bar graph of the data for “${d.th.title}”: <b>${listing}</b>.${d.step > 1 ? ' Look carefully at the scale!' : ''}`,
+    hint: d.step === 1 ? 'Click in each bar’s column at the right height.' : `This scale counts by ${d.step}s. Each grid line is ${d.step} more than the one below it.`,
+    explain: d.step === 1 ? 'Each bar reaches its number on the scale.' : `Counting by ${d.step}s: ${d.cats.map((c, i) => `${c} ${d.vals[i]}`).join(', ')}.` +
+      (d.vals.some(v => v % d.step) ? ` An odd number ends halfway between two lines.` : ''),
+    check(v) {
+      if (d.vals.every((x, i) => v[i] === x)) return { ok: true };
+      const why = new Set();
+      d.vals.forEach((x, i) => {
+        if (v[i] === x) return;
+        if (d.step > 1 && v[i] * d.step === x) why.add(`The ${d.cats[i]} bar: you counted grid lines by 1s. This scale counts by ${d.step}s.`);
+        else if (v[i] === 0) why.add(`Don’t forget the ${d.cats[i]} bar.`);
+        else if (x % d.step && Math.abs(v[i] - x) === 1) why.add(`The ${d.cats[i]} bar should stop halfway between ${x - 1} and ${x + 1}.`);
+        else why.add(`The ${d.cats[i]} bar should reach ${x}, but it reaches ${v[i]}.`);
+      });
+      return { ok: false, why: [...why].join('<br>') };
+    },
+  };
+}
+
+function genReadBar(g) {
+  const d = barData(g);
+  const n = d.cats.length;
+  const qtype = weighted(g === 3
+    ? [['count', 3], ['more', 3], ['fewer', 1], ['all', 1], ['most', 1], ['least', 1]]
+    : [['count', 2], ['more', 3], ['fewer', 2], ['both', 2], ['all', 1], ['most', 1], ['least', 1]]);
+  const tip = d.step > 1 ? ` Remember, this scale counts by ${d.step}s.` : '';
+  const base = { topic: 'readbar', d, sig: `rb${d.vals}${qtype}` };
+  if (qtype === 'most' || qtype === 'least') {
+    const target = qtype === 'most' ? Math.max(...d.vals) : Math.min(...d.vals);
+    const i = d.vals.indexOf(target);
+    return Object.assign(base, {
+      kind: 'choice', hi: [i],
+      prompt: d.th.q[qtype],
+      choices: d.cats.map((c, k) => ({ html: c, ok: k === i,
+        why: qtype === 'most' ? `${c} has ${d.vals[k]}. Look for the tallest bar.` : `${c} has ${d.vals[k]}. Look for the shortest bar.` })),
+      hint: qtype === 'most' ? 'Which bar is the tallest?' : 'Which bar is the shortest?',
+      explain: `The ${d.cats[i]} bar is the ${qtype === 'most' ? 'tallest' : 'shortest'}: ${d.vals[i]}.`,
+    });
+  }
+  const [i, j] = shuffle([...Array(n).keys()]).slice(0, 2);
+  const a = d.vals[i], b = d.vals[j];
+  let A = i, B = j;
+  if ((qtype === 'more' && a < b) || (qtype === 'fewer' && a > b)) { A = j; B = i; }
+  const va = d.vals[A], vb = d.vals[B];
+  const read = `${d.cats[A]} is ${va} and ${d.cats[B]} is ${vb}`;
+  let ans, prompt, hint, explain, hi = [A, B];
+  if (qtype === 'count') {
+    ans = va; hi = [A]; prompt = fill(d.th.q.count, d.cats[A]);
+    hint = `Find the top of the ${d.cats[A]} bar. Look straight across to the numbers on the side.${tip}`;
+    explain = `The ${d.cats[A]} bar reaches ${va}.` + (va % d.step ? ` It stops halfway between ${va - 1} and ${va + 1}.` : '');
+  } else if (qtype === 'more' || qtype === 'fewer') {
+    ans = Math.abs(va - vb); prompt = fill(d.th.q[qtype], d.cats[A], d.cats[B]);
+    hint = `Read both bars first. "How many ${qtype}" means find the difference.${tip}`;
+    explain = `${read}. ${Math.max(va, vb)} − ${Math.min(va, vb)} = ${ans}.`;
+  } else if (qtype === 'both') {
+    ans = va + vb; prompt = fill(d.th.q.both, d.cats[A], d.cats[B]);
+    hint = `Read both bars, then add.${tip}`;
+    explain = `${read}. ${va} + ${vb} = ${ans}.`;
+  } else {
+    ans = sum(d.vals); hi = [...Array(n).keys()]; prompt = d.th.q.all;
+    hint = `Read every bar, then add them all.${tip}`;
+    explain = `${d.vals.join(' + ')} = ${ans}.`;
+  }
+  return Object.assign(base, {
+    kind: 'number', ans, hi, prompt, hint, explain, unit: d.th.y.toLowerCase(),
+    check(v) {
+      if (v === ans) return { ok: true };
+      let why = '';
+      const lines = x => x / d.step;
+      if (d.step > 1 && (v === lines(ans) || (qtype !== 'count' && [lines(va), lines(vb)].includes(v)) || v === lines(va) - lines(vb) || v === lines(vb) - lines(va)))
+        why = `It looks like you counted grid lines. This scale counts by ${d.step}s, so each line is worth ${d.step}.`;
+      else if ((qtype === 'more' || qtype === 'fewer') && v === va + vb) why = `You added. "How many ${qtype}" means compare — subtract the smaller number from the bigger one.`;
+      else if (qtype === 'both' && v === Math.abs(va - vb)) why = `You subtracted. "${/together/.test(prompt) ? 'Together' : 'Or'}" means add both bars.`;
+      else if (qtype !== 'count' && (v === va || v === vb)) why = 'That’s just one bar. Use both numbers.';
+      else if (qtype === 'count' && va % d.step && Math.abs(v - va) === 1) why = 'This bar stops halfway between two lines. What number is halfway?';
+      else if (qtype === 'count' && d.vals.includes(v)) why = `That’s a different bar. Find the bar labeled ${d.cats[A]}.`;
+      else why = 'Read the bars again carefully — put your finger on the top of each bar and slide it across to the scale.';
+      return { ok: false, why };
+    },
+  });
+}
+
+function genMakePlot(g) {
+  const d = plotData(g);
+  return {
+    topic: 'makeplot', kind: 'plotmake', d, sig: 'mp' + d.list,
+    prompt: `${d.th.title}, in inches: <b>${plotList(d)}</b>. Make a line plot of the data.`,
+    hint: `There are ${d.list.length} measurements. Cross each one off on scratch paper as you plot it.`,
+    explain: d.marks.map((m, i) => d.counts[i] ? `${lab(m, d.den)}: ${pl(d.counts[i], 'X', 'X’s')}` : '').filter(Boolean).join(' · ') + '.',
+    check(v) {
+      if (d.counts.every((c, i) => v[i] === c)) return { ok: true };
+      const tot = sum(v);
+      if (tot !== d.list.length) return { ok: false, why: `You plotted ${pl(tot, 'X', 'X’s')}, but there are ${d.list.length} measurements. Every measurement gets exactly one X.` };
+      const bad = d.marks.map((m, i) => (v[i] !== d.counts[i] ? lab(m, d.den) : null)).filter(Boolean);
+      return { ok: false, why: `Check these columns: ${bad.join(', ')}. Count how many times each one is in the list.` };
+    },
+  };
+}
+
+function genReadPlot(g) {
+  const d = plotData(g), th = d.th;
+  const qtype = weighted(g === 3 ? [['count', 3], ['total', 2], ['most', 2], ['over', 2]] : [['count', 2], ['total', 1], ['most', 1], ['over', 2], ['diff', 3]]);
+  const used = d.marks.map((m, i) => i).filter(i => d.counts[i] > 0);
+  const base = { topic: 'readplot', d, sig: `rp${d.list}${qtype}` };
+  if (qtype === 'most') {
+    const i = d.counts.indexOf(Math.max(...d.counts));
+    return Object.assign(base, {
+      kind: 'choice', hi: [i],
+      prompt: `Which ${th.noun} length is the most common?`.replace('plant length', 'plant height'),
+      choices: d.marks.map((m, k) => ({ html: `${lab(m, d.den)} in.`, ok: k === i, why: `${lab(m, d.den)} has ${pl(d.counts[k], 'X', 'X’s')}. Look for the tallest stack of X’s.` })),
+      hint: 'The most common measurement has the tallest stack of X’s.',
+      explain: `${lab(d.marks[i], d.den)} inches has the most X’s: ${d.counts[i]}.`,
+    });
+  }
+  if (qtype === 'diff') {
+    const lo = used[0], hiI = used[used.length - 1];
+    const ans = d.marks[hiI] - d.marks[lo];
+    const fmt = u => `${lab(u, d.den)} ${u > d.den ? 'inches' : 'inch'}`;
+    const cands = [[ans + 1, 'Counted the tick marks instead of the spaces between them.'], [ans - 1, 'One step short — count the jumps from the shortest to the longest.'],
+      [d.counts[hiI] === d.counts[lo] ? null : Math.abs(d.counts[hiI] - d.counts[lo]) * d.den, 'That compares the number of X’s. The question asks about the lengths.'],
+      [d.marks[hiI] + d.marks[lo], 'Added the lengths. "Difference" means subtract.']];
+    const seen = new Set([ans]);
+    const wrong = [];
+    for (const [u, why] of cands) { if (u == null || u <= 0 || seen.has(u)) continue; seen.add(u); wrong.push({ html: fmt(u), why }); }
+    return Object.assign(base, {
+      kind: 'choice', hi: [lo, hiI],
+      prompt: `What is the difference in length between the ${th.ends[0]} ${th.noun} and the ${th.ends[1]} ${th.noun}?`.replace('difference in length', th.noun === 'plant' ? 'difference in height' : 'difference in length'),
+      choices: shuffle([{ html: fmt(ans), ok: true }, ...wrong.slice(0, 3)]),
+      hint: `Find the X farthest to the right and the X farthest to the left. Then subtract.`,
+      explain: `${th.ends[0][0].toUpperCase() + th.ends[0].slice(1)}: ${lab(d.marks[hiI], d.den)}. ${th.ends[1][0].toUpperCase() + th.ends[1].slice(1)}: ${lab(d.marks[lo], d.den)}. ` +
+        `${lab(d.marks[hiI], d.den)} − ${lab(d.marks[lo], d.den)} = ${lab(ans, d.den)} ${ans > d.den ? 'inches' : 'inch'}.`,
+    });
+  }
+  let ans, prompt, hint, explain, hi;
+  if (qtype === 'count') {
+    const i = pick(used);
+    ans = d.counts[i]; hi = [i];
+    prompt = `How many ${th.noun}s are ${lab(d.marks[i], d.den)} inches ${th.size}?`;
+    hint = 'Each X is one measurement. Count the X’s in that one column.';
+    explain = `There ${ans === 1 ? 'is' : 'are'} ${pl(ans, 'X', 'X’s')} above ${lab(d.marks[i], d.den)}.`;
+    base.check = v => (v === ans ? { ok: true } : { ok: false,
+      why: v === d.list.length ? 'That’s all of them. Count only the X’s in that column.' : d.counts.includes(v) ? 'That’s a different column. Find the label under the line first.' : 'Count the X’s in that column one more time.' });
+  } else if (qtype === 'total') {
+    ans = d.list.length; hi = used;
+    prompt = `How many ${th.noun}s were measured in all?`;
+    hint = 'Each X is one measurement. Count every X.';
+    explain = `${used.map(i => d.counts[i]).join(' + ')} = ${ans} X’s, so ${ans} ${th.noun}s.`;
+    base.check = v => (v === ans ? { ok: true } : { ok: false,
+      why: v === used.length ? 'You counted the columns. Count every X.' : v === 5 ? 'You counted the labels on the line. Count every X.' : 'Count every X — try touching each one as you count.' });
+  } else { // over: how many are longer than a mark
+    const k = ri(1, 3);
+    ans = sum(d.counts.slice(k + 1));
+    if (ans === 0) return genReadPlot(g);
+    hi = d.marks.map((m, i) => i).filter(i => i > k);
+    prompt = `How many ${th.noun}s are ${th.cmp} than ${lab(d.marks[k], d.den)} inches?`;
+    hint = `Only count the X’s to the RIGHT of ${lab(d.marks[k], d.den)}.`;
+    explain = `To the right of ${lab(d.marks[k], d.den)}: ${hi.map(i => d.counts[i]).join(' + ')} = ${ans}.`;
+    base.check = v => (v === ans ? { ok: true } : { ok: false,
+      why: v === ans + d.counts[k] ? `"${th.cmp[0].toUpperCase() + th.cmp.slice(1)} than ${lab(d.marks[k], d.den)}" doesn’t include ${lab(d.marks[k], d.den)} itself.`
+        : v === sum(d.counts.slice(0, k)) ? `You counted the shorter ones on the left. ${th.cmp[0].toUpperCase() + th.cmp.slice(1)} ones are to the RIGHT.`
+        : 'Count only the X’s to the right of that mark.' });
+  }
+  return Object.assign(base, { kind: 'number', ans, hi, prompt, hint, explain, unit: th.noun + 's' });
+}
+
+function generate(topic, g) {
+  return { makebar: genMakeBar, readbar: genReadBar, makeplot: genMakePlot, readplot: genReadPlot }[topic](g);
+}
+
+/* ---------------- drawing ---------------- */
+const BG = { W: 560, H: 320, L: 70, T: 44, B: 262, R: 545 };
+// bar graph SVG markup. o: { vals, answer (show right/wrong), hi (highlight indices + guide lines) }
+function barSVG(d, vals, o) {
+  const { L, T, B, R } = BG, n = d.cats.length, slot = (R - L) / n, bw = slot * 0.56;
+  const Y = v => B - (B - T) * v / d.max;
+  let s = `<text x="${(L + R) / 2}" y="24" text-anchor="middle" font-weight="900" font-size="18" fill="#2D2D2D">${d.th.title}</text>`;
+  for (let v = 0; v <= d.max; v += d.step) s += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E2DCD0" stroke-width="1.5"/><text x="${L - 10}" y="${Y(v) + 5}" text-anchor="end" font-weight="800" font-size="14" fill="#555">${v}</text>`;
+  s += `<text transform="translate(20 ${(T + B) / 2}) rotate(-90)" text-anchor="middle" font-weight="800" font-size="14" fill="#555">${d.th.y}</text>`;
+  d.cats.forEach((c, i) => {
+    const cx = L + slot * i + slot / 2, v = vals[i];
+    const hi = o.hi && o.hi.includes(i);
+    let fill = hi ? '#FF9F43' : '#A78BFA';
+    if (o.answer) fill = v === o.answer[i] ? '#6BCB77' : '#FF6B6B';
+    if (v > 0) s += `<rect x="${cx - bw / 2}" y="${Y(v)}" width="${bw}" height="${B - Y(v)}" fill="${fill}" rx="3"/>`;
+    if (o.answer && v !== o.answer[i]) s += `<rect x="${cx - bw / 2}" y="${Y(o.answer[i])}" width="${bw}" height="${B - Y(o.answer[i])}" fill="none" stroke="#3a9a48" stroke-width="3" stroke-dasharray="6 4"/>`;
+    if (hi && o.guides) {
+      s += `<line x1="${L}" x2="${cx}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e07a1f" stroke-width="2" stroke-dasharray="5 4"/>`;
+      s += `<text x="${cx}" y="${Y(v) - 7}" text-anchor="middle" font-weight="900" font-size="15" fill="#c2620d">${v}</text>`;
+    }
+    s += `<text x="${cx}" y="${B + 24}" text-anchor="middle" font-weight="800" font-size="${n > 4 ? 12 : 14}" fill="#2D2D2D">${c}</text>`;
+  });
+  s += `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#2d2d2d" stroke-width="3"/><line x1="${L}" x2="${L}" y1="${T - 6}" y2="${B}" stroke="#2d2d2d" stroke-width="3"/>`;
+  return s;
+}
+function svgPt(svg, e) {
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+// Interactive bar graph. Returns { get(), lock() }
+function barMaker(el, d, onChange) {
+  const vals = d.cats.map(() => 0);
+  let locked = false;
+  el.innerHTML = `<div class="graph"><svg class="edit" viewBox="0 0 ${BG.W} ${BG.H}" role="img" aria-label="Bar graph to fill in"></svg></div><p class="tip">Click or drag in each column to set the bar’s height.</p>`;
+  const svg = el.querySelector('svg');
+  const draw = () => { svg.innerHTML = barSVG(d, vals, {}) + `<rect x="${BG.L}" y="${BG.T - 10}" width="${BG.R - BG.L}" height="${BG.B - BG.T + 14}" fill="transparent"/>`; };
+  const setFrom = e => {
+    const p = svgPt(svg, e), n = d.cats.length, slot = (BG.R - BG.L) / n, i = Math.floor((p.x - BG.L) / slot);
+    if (i < 0 || i >= n) return;
+    const v = Math.round((BG.B - p.y) / (BG.B - BG.T) * d.max / d.snap) * d.snap;
+    vals[i] = Math.max(0, Math.min(d.max, v));
+    draw(); onChange(true);
+  };
+  let dragging = false;
+  svg.onpointerdown = e => { if (locked) return; dragging = true; svg.setPointerCapture(e.pointerId); setFrom(e); };
+  svg.onpointermove = e => { if (dragging) setFrom(e); };
+  svg.onpointerup = svg.onpointercancel = () => { dragging = false; };
+  draw();
+  return {
+    get: () => vals.slice(),
+    lock(answer) { locked = true; svg.classList.remove('edit'); svg.innerHTML = barSVG(d, vals, { answer }); el.querySelector('.tip').remove(); },
+  };
+}
+function barStatic(el, d, o) {
+  el.innerHTML = `<div class="graph"><svg viewBox="0 0 ${BG.W} ${BG.H}" role="img" aria-label="Bar graph: ${d.th.title}">${barSVG(d, d.vals, o || {})}</svg></div>`;
+}
+
+// Line plot (HTML). o: { edit, answer (right/wrong), hi }
+function plotHTML(d, counts, o) {
+  const cols = d.marks.map((m, i) => {
+    let cls = o.edit ? 'edit' : '';
+    if (o.answer) cls = counts[i] === o.answer[i] ? 'right' : 'wrong';
+    if (o.hi && o.hi.includes(i)) cls += ' hi';
+    return `<div class="lp-col ${cls}" data-i="${i}"><div class="lp-stack" style="height:${d.max * 25}px">${'<span class="lp-x">✕</span>'.repeat(counts[i])}</div></div>`;
+  }).join('');
+  const axis = d.marks.map((m, i) => `<div><div class="lp-label">${lab(m, d.den)}</div>` +
+    (o.edit ? `<div class="lp-btns"><button data-i="${i}" data-d="-1" aria-label="Remove an X">−</button><button data-i="${i}" data-d="1" aria-label="Add an X">+</button></div>` : '') +
+    (o.answer ? `<div class="lp-should">${counts[i] !== o.answer[i] ? `should be ${o.answer[i]}` : ''}</div>` : '') + `</div>`).join('');
+  return `<div class="lp-title">${d.th.title}</div><div class="lp"><div class="lp-cols">${cols}</div><div class="lp-axis">${axis}</div></div><div class="lp-unit">Length in inches</div>`
+    .replace('Length in inches', d.th.noun === 'plant' ? 'Height in inches' : 'Length in inches');
+}
+function plotMaker(el, d, onChange) {
+  const counts = d.marks.map(() => 0);
+  let locked = false;
+  const draw = () => {
+    el.innerHTML = `<div class="graph" style="display:block">${plotHTML(d, counts, { edit: true })}</div><p class="tip">Click above a mark (or press +) to add an X. Press − to take one away.</p>`;
+    const bump = (i, dd) => { if (locked) return; counts[i] = Math.max(0, Math.min(d.max, counts[i] + dd)); draw(); onChange(sum(counts) > 0); };
+    el.querySelectorAll('.lp-btns button').forEach(b => b.onclick = () => bump(+b.dataset.i, +b.dataset.d));
+    el.querySelectorAll('.lp-col').forEach(c => c.onclick = () => bump(+c.dataset.i, 1));
+  };
+  draw();
+  return {
+    get: () => counts.slice(),
+    lock(answer) { locked = true; el.innerHTML = `<div class="graph" style="display:block">${plotHTML(d, counts, { answer })}</div>`; },
+  };
+}
+function plotStatic(el, d, o) {
+  el.innerHTML = `<div class="graph" style="display:block">${plotHTML(d, d.counts, o || {})}</div>`;
+}
+
+/* ---------------- quiz shell ---------------- */
+const LS = 'graphWorkshop.v1';
+const prefs = (() => {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(LS)); } catch (e) { p = null; }
+  if (!p || !GRADES[p.grade]) {
+    let g = 4;
+    try { const t = JSON.parse(localStorage.getItem('testDayTrainer.v1')); if (t && GRADES[t.grade]) g = t.grade; } catch (e) { /* ignore */ }
+    p = { grade: g, topic: (p && p.topic) || 'mix' };
+  }
+  if (p.topic !== 'mix' && !TOPICS[p.topic]) p.topic = 'mix';
+  return p;
+})();
+const savePrefs = () => { try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (e) { /* storage blocked */ } };
+let S = null;
+const app = () => document.getElementById('app');
+const $ = id => document.getElementById(id);
+
+function newRound(retry) {
+  S = { queue: retry ? shuffle(retry) : null, i: 0, results: [], missed: [], sigs: new Set(), cur: null };
+  next();
+}
+function makeProblem() {
+  for (let t = 0; t < 30; t++) {
+    const p = generate(prefs.topic === 'mix' ? weighted(MIX) : prefs.topic, prefs.grade);
+    if (!S.sigs.has(p.sig) || t === 29) { S.sigs.add(p.sig); return p; }
+  }
+}
+const total = () => (S.queue ? S.queue.length : ROUND);
+function next() {
+  if (S.i >= total()) return summary();
+  S.cur = S.queue ? S.queue[S.i] : makeProblem();
+  render(); // choices stay in graph order (categories left to right; lengths smallest to largest)
+}
+function topBar() {
+  const chip = (k, t) => `<button class="chip ${prefs.topic === k ? 'on' : ''}" data-topic="${k}">${t}</button>`;
+  return `<div class="bar"><div class="seg">${[3, 4].map(g => `<button data-grade="${g}" class="${prefs.grade === g ? 'on' : ''}">Grade ${g}</button>`).join('')}</div>
+    ${chip('mix', '🎲 Mix')}${Object.entries(TOPICS).map(([k, t]) => chip(k, `${t.icon} ${t.label}`)).join('')}</div>`;
+}
+function bindBar() {
+  app().querySelectorAll('[data-grade]').forEach(b => b.onclick = () => { prefs.grade = +b.dataset.grade; savePrefs(); newRound(); });
+  app().querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { prefs.topic = b.dataset.topic; savePrefs(); newRound(); });
+}
+
+function render() {
+  const p = S.cur, t = TOPICS[p.topic];
+  const dots = Array.from({ length: total() }, (_, i) => `<i class="${i < S.results.length ? (S.results[i].ok ? 'ok' : 'no') : i === S.i ? 'now' : ''}"></i>`).join('');
+  const reading = p.kind === 'number' || p.kind === 'choice';
+  app().innerHTML = `${topBar()}<div class="card">
+    <div class="top"><span>${S.queue ? '🔁 Practicing missed questions · ' : ''}Question ${S.i + 1} of ${total()}</span><span class="dots">${dots}</span></div>
+    <span class="tag">${t.icon} ${t.label}</span>
+    ${reading ? '' : `<div class="prompt">${p.prompt}</div>`}
+    <div id="graph"></div>
+    ${reading ? `<div class="question">${p.prompt}</div>` : ''}
+    <div id="ans"></div>
+    <div class="actions" id="actions"><button class="btn soft" id="hintbtn">💡 Hint</button><button class="btn go" id="check" disabled>Check</button></div>
+    <div id="hint"></div><div id="fb"></div></div>`;
+  bindBar();
+  const check = $('check');
+  const started = Date.now();
+  let ctrl = null, value = null;
+
+  if (p.kind === 'barmake') ctrl = barMaker($('graph'), p.d, ok => { check.disabled = !ok; });
+  else if (p.kind === 'plotmake') ctrl = plotMaker($('graph'), p.d, ok => { check.disabled = !ok; });
+  else (p.topic === 'readbar' ? barStatic : plotStatic)($('graph'), p.d);
+
+  if (p.kind === 'number') {
+    $('ans').innerHTML = `<div class="num"><input id="numin" inputmode="numeric" autocomplete="off" aria-label="Your answer"> <span>${p.unit}</span></div>`;
+    const inp = $('numin');
+    inp.oninput = () => { inp.value = inp.value.replace(/[^0-9]/g, '').slice(0, 4); value = inp.value === '' ? null : +inp.value; check.disabled = value === null; };
+    inp.onkeydown = e => { if (e.key === 'Enter' && !check.disabled) check.click(); };
+    setTimeout(() => inp.focus({ preventScroll: true }), 0);
+  } else if (p.kind === 'choice') {
+    $('ans').innerHTML = `<div class="answers">${p.choices.map((c, i) => `<button class="opt" data-i="${i}">${c.html}</button>`).join('')}</div>`;
+    $('ans').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled) return;
+      value = +b.dataset.i;
+      $('ans').querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+      check.disabled = false;
+    };
+  }
+
+  $('hintbtn').onclick = () => { $('hint').innerHTML = `<div class="hint">💡 ${p.hint}</div>`; $('hintbtn').disabled = true; };
+
+  check.onclick = () => {
+    let res;
+    if (p.kind === 'barmake') { res = p.check(ctrl.get()); ctrl.lock(p.d.vals); }
+    else if (p.kind === 'plotmake') { res = p.check(ctrl.get()); ctrl.lock(p.d.counts); }
+    else if (p.kind === 'number') {
+      res = p.check(value);
+      const inp = $('numin'); inp.disabled = true; inp.classList.add(res.ok ? 'right' : 'wrong');
+      if (!res.ok) inp.insertAdjacentHTML('afterend', `<span style="color:#3a9a48">→ ${p.ans}</span>`);
+    } else {
+      const c = p.choices[value];
+      res = c.ok ? { ok: true } : { ok: false, why: c.why };
+      $('ans').querySelectorAll('.opt').forEach(b => { const k = +b.dataset.i; b.disabled = true; if (p.choices[k].ok) b.classList.add('right'); else if (k === value) b.classList.add('wrong'); });
+    }
+    // Reading questions: point at the bars or columns the question is about
+    if (p.topic === 'readbar') barStatic($('graph'), p.d, { hi: p.hi, guides: true });
+    if (p.topic === 'readplot') plotStatic($('graph'), p.d, { hi: p.hi });
+
+    const fast = !res.ok && Date.now() - started < 4000;
+    S.results.push({ topic: p.topic, ok: res.ok });
+    if (!res.ok) S.missed.push(p);
+    $('fb').innerHTML = `<div class="fb ${res.ok ? 'ok' : 'no'}"><b class="h">${res.ok ? '✅ ' + pick(['Nice!', 'You got it!', 'Great reading!', 'Yes!', 'Exactly right!']) : '❌ Not quite.'}</b>
+      ${!res.ok && res.why ? `<div class="why">${res.why}</div>` : ''}
+      ${fast ? '<div class="why">⏱️ That was quick! Next time, read the question and the scale before you answer.</div>' : ''}
+      <div>${p.explain}</div></div>`;
+    $('actions').innerHTML = `<button class="btn next" id="next">${S.i + 1 >= total() ? 'See my score ▶' : 'Next ▶'}</button>`;
+    $('next').onclick = () => { S.i++; next(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    $('next').focus({ preventScroll: true });
+  };
+}
+
+function summary() {
+  const right = S.results.filter(r => r.ok).length, n = S.results.length;
+  const by = {};
+  S.results.forEach(r => { (by[r.topic] = by[r.topic] || { n: 0, ok: 0 }).n++; if (r.ok) by[r.topic].ok++; });
+  const rows = Object.entries(by).map(([k, v]) => `<div class="row"><span>${TOPICS[k].icon} ${TOPICS[k].label}</span><span class="meter"><i style="width:${Math.round(100 * v.ok / v.n)}%"></i></span><span>${v.ok}/${v.n}</span></div>`).join('');
+  const msg = right === n ? 'Perfect round! 🏆' : right >= n * 0.8 ? 'Great work! 🌟' : right >= n * 0.5 ? 'Good practice! 💪' : 'Every mistake teaches your brain something. 🧠';
+  app().innerHTML = `${topBar()}<div class="card sum"><h2>${right} of ${n} right</h2><p style="font-weight:700;color:var(--purple-d)">${msg}</p>
+    <div class="rows">${rows}</div>
+    <div class="actions">${S.missed.length ? `<button class="btn go" id="retry">🔁 Try the ${S.missed.length} I missed</button>` : ''}
+    <button class="btn ${S.missed.length ? 'soft' : 'go'}" id="new">New round</button></div>
+    <p class="note">Grade ${prefs.grade} questions use the same bar graph and line plot tools as Test Day Trainer.</p></div>`;
+  bindBar();
+  if (S.missed.length) $('retry').onclick = () => newRound(S.missed);
+  $('new').onclick = () => newRound();
+}
+
+// Deep link: ?topic=readbar&grade=3
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('topic') === 'mix' || TOPICS[q.get('topic')]) prefs.topic = q.get('topic');
+  if (GRADES[+q.get('grade')]) prefs.grade = +q.get('grade');
+})();
+window.GraphWorkshop = { generate, GRADES, TOPICS };
+if (document.getElementById('app')) newRound();
+</script>
+</body>
+</html>

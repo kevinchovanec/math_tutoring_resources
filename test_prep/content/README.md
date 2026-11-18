@@ -36,7 +36,7 @@ skills: {
 
 `tool` is optional. It links a related app elsewhere in this repo, using a key from `TOOLS` in
 `test-day-trainer.html` (`clock`, `telescope`, `blocks`, `multdiv`, `fracline`, `fracshapes`,
-`story`). When you add a new app to the repo, add it to `TOOLS` so the coach can suggest it. A skill
+`graphs`, `story`, and the fraction quiz topics `fqcompare`, `fqequiv`, `fqline`, `fqname`). When you add a new app to the repo, add it to `TOOLS` so the coach can suggest it. A skill
 counts as **going well** at 80% or better over its last 10 answers (with at least 3 answers), and as
 **brush up** below 70% (with at least 2 answers).
 

@@ -65,14 +65,17 @@
   .placeholder-text { font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1rem; color: #CCC; text-align: center; margin-top: 8px; }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
   .legend-item { display: flex; align-items: center; gap: 6px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem; color: var(--muted); }
+  .explore { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  #quiz-root { display: flex; justify-content: center; width: 100%; }
   @media (max-width: 520px) { .ruler-card { padding: 24px 16px 24px; } h1 { font-size: 1.5rem; } .frac-num, .frac-den { font-size: 2.2rem; } }
 </style>
 </head>
 <body>
 
 <h1>⚡ Fraction Number Line</h1>
-<p class="subtitle">Click anywhere on the ruler to see the fraction!</p>
+<p class="subtitle">Explore fractions on the ruler, then test yourself with the quiz!</p>
 
+<div id="explore" class="explore">
 <div class="controls">
   <div class="control-group">
     <label>Divide into</label>
@@ -88,11 +91,11 @@
     </select>
   </div>
   <button class="reset-btn" onclick="resetSelection()">✕ Clear</button>
-  <button class="quiz-btn" id="quiz-btn" onclick="toggleQuiz()">🎯 Quiz mode: Off</button>
+  <button class="quiz-btn" id="quiz-btn" onclick="toggleQuiz()">🙈 Hide labels: Off</button>
 </div>
 
 <div class="quiz-banner" id="quiz-banner">
-  🎯 Quiz mode on — labels are hidden! Click a section to reveal its fraction.
+  🙈 Labels are hidden! Guess each fraction, then click a section to check.
 </div>
 
 <div class="ruler-card">
@@ -112,7 +115,11 @@
     <div class="equiv-row" id="equiv-row"></div>
   </div>
 </div>
+</div>
 
+<div id="quiz-root"></div>
+
+<script src="fraction-quiz.js"></script>
 <script>
   let denominator = 4;
   let selectedSection = null;
@@ -318,13 +325,143 @@
     selectedSection=null;
     const btn=document.getElementById("quiz-btn");
     const banner=document.getElementById("quiz-banner");
-    btn.textContent="\ud83c\udfaf Quiz mode: "+(quizMode?"On":"Off");
+    btn.textContent="\ud83d\ude48 Hide labels: "+(quizMode?"On":"Off");
     btn.classList.toggle("active",quizMode);
     banner.classList.toggle("show",quizMode);
     drawRuler(); hideFraction();
   }
 
   drawRuler();
+
+  // ── Practice Quiz: number-line pictures ───────────────────────────────────
+  const QCOL = ["#A78BFA","#4ECDC4","#FF9F43"];
+  const QH = 26; // bar height
+
+  function qSvg(el, h){
+    el.innerHTML="";
+    const s=mkEl("svg"); s.setAttribute("viewBox","0 0 680 "+h);
+    el.appendChild(s); return s;
+  }
+  // A stacked fraction drawn in SVG (for labels beside a line)
+  function qFrac(s,x,y,n,d,color){
+    s.appendChild(mkText(x,y-4,String(n),"middle",color,"900",18));
+    const l=mkEl("line");
+    l.setAttribute("x1",x-13);l.setAttribute("x2",x+13);l.setAttribute("y1",y+1);l.setAttribute("y2",y+1);
+    l.setAttribute("stroke",color);l.setAttribute("stroke-width",2.5);l.setAttribute("stroke-linecap","round");
+    s.appendChild(l);
+    s.appendChild(mkText(x,y+19,String(d),"middle",color,"900",18));
+  }
+  // One number line. o = { x0, w, y, parts (per whole), wholes, fill, point, color }
+  // fill / point are tick counts from 0. Returns the tick x-positions.
+  function qLine(s,o){
+    const N=o.parts*o.wholes, step=o.w/N, xs=[];
+    for(let i=0;i<=N;i++) xs.push(o.x0+i*step);
+    s.appendChild(mkRect(o.x0,o.y,o.w,QH,6,"#F5F0E8",null,0));
+    if(o.fill) { const f=mkRect(o.x0,o.y,o.fill*step,QH,6,o.color,null,0); f.setAttribute("opacity","0.85"); s.appendChild(f); }
+    for(let i=1;i<N;i++){
+      const dv=mkEl("line");
+      dv.setAttribute("x1",xs[i]);dv.setAttribute("x2",xs[i]);dv.setAttribute("y1",o.y);dv.setAttribute("y2",o.y+QH);
+      dv.setAttribute("stroke",i%o.parts===0?"#8A8070":"#C8C0B0");dv.setAttribute("stroke-width",i%o.parts===0?2:1);
+      s.appendChild(dv);
+    }
+    s.appendChild(mkRect(o.x0,o.y,o.w,QH,6,"none","#B8AE9C",1.5));
+    for(let i=0;i<=N;i++){
+      const whole=i%o.parts===0, t=mkEl("line");
+      t.setAttribute("x1",xs[i]);t.setAttribute("x2",xs[i]);t.setAttribute("y1",o.y-(whole?16:9));t.setAttribute("y2",o.y);
+      t.setAttribute("stroke",whole?"#444":"#999");t.setAttribute("stroke-width",whole?2.5:1.5);t.setAttribute("stroke-linecap","round");
+      s.appendChild(t);
+      if(whole && o.numbers!==false) s.appendChild(mkText(xs[i],o.y-22,String(i/o.parts),"middle","#333","800",16));
+    }
+    if(o.point!=null) qDot(s,xs[o.point],o.y,"#FF6B6B",1);
+    return xs;
+  }
+  function qDot(s,x,y,color,op){
+    const c=mkEl("circle");
+    c.setAttribute("cx",x);c.setAttribute("cy",y+QH/2);c.setAttribute("r",10);
+    c.setAttribute("fill",color);c.setAttribute("stroke","#fff");c.setAttribute("stroke-width",3);
+    c.setAttribute("opacity",op); c.setAttribute("pointer-events","none");
+    s.appendChild(c); return c;
+  }
+  // Invisible click targets around each tick. onPick(i) gets the tick count from 0.
+  function qHits(s,xs,y,onPick,ghostColor){
+    const step=xs[1]-xs[0];
+    const ghost=qDot(s,-100,y,ghostColor,0.35);
+    const g=mkEl("g"); g.setAttribute("cursor","pointer");
+    xs.forEach((x,i)=>{
+      const r=mkRect(x-step/2,y-34,step,QH+44,0,"transparent",null,0);
+      r.addEventListener("mouseenter",()=>{ if(!g.locked) ghost.setAttribute("cx",x); });
+      r.addEventListener("mouseleave",()=>ghost.setAttribute("cx",-100));
+      r.addEventListener("click",()=>{ if(!g.locked) onPick(i); });
+      g.appendChild(r);
+    });
+    s.appendChild(g);
+    return { lock(){ g.locked=true; g.setAttribute("cursor","default"); ghost.setAttribute("cx",-100); } };
+  }
+
+  const LineVisual = {
+    // name it: a point on the line
+    show(el,sp){
+      const s=qSvg(el,80);
+      qLine(s,{x0:40,w:600,y:44,parts:sp.f[1],wholes:sp.wholes,point:sp.f[0]});
+    },
+    // place it: click a tick
+    build(el,sp,onChange){
+      let v=null, hits;
+      const draw=()=>{
+        const s=qSvg(el,80);
+        const xs=qLine(s,{x0:40,w:600,y:44,parts:sp.p,wholes:sp.wholes,point:v});
+        const locked=hits&&hits.locked;
+        hits=qHits(s,xs,44,i=>{ v=i; draw(); onChange(v); },"#FF6B6B");
+        if(locked) hits.lock(), hits.locked=true;
+      };
+      draw();
+      return { get:()=>v, lock(){ hits.lock(); hits.locked=true; } };
+    },
+    // equivalent: top line shows a, child fills the bottom line
+    twin(el,sp,onChange){
+      let v=null, hits;
+      const draw=()=>{
+        const s=qSvg(el,170);
+        qLine(s,{x0:90,w:550,y:44,parts:sp.a[1],wholes:1,fill:sp.a[0],color:QCOL[0]});
+        qFrac(s,40,52,sp.a[0],sp.a[1],QCOL[0]);
+        const xs=qLine(s,{x0:90,w:550,y:124,parts:sp.d2,wholes:1,fill:v,color:QCOL[1],numbers:false});
+        qFrac(s,40,132,v==null?"?":v,sp.d2,QCOL[1]);
+        const locked=hits&&hits.locked;
+        hits=qHits(s,xs,124,i=>{ v=i; draw(); onChange(v); },QCOL[1]);
+        if(locked) hits.lock(), hits.locked=true;
+      };
+      draw();
+      return { get:()=>v, lock(){ hits.lock(); hits.locked=true; } };
+    },
+    // after answering: each fraction on its own line, lined up, plus a 1/2 or 1 guide
+    reveal(el,sp){
+      const wholes=sp.fracs.some(f=>f[0]>f[1])?2:(sp.wholes||1);
+      const top=sp.ref?60:44, gap=72;
+      const s=qSvg(el,top+gap*(sp.fracs.length-1)+50);
+      sp.fracs.forEach((f,i)=>{
+        const y=top+i*gap;
+        qLine(s,{x0:90,w:550,y,parts:f[1],wholes,fill:f[0],color:QCOL[i%3],numbers:i===0});
+        qFrac(s,40,y+8,f[0],f[1],QCOL[i%3]);
+      });
+      if(sp.ref){
+        const x=90+550*(sp.ref[0]/sp.ref[1])/wholes;
+        const l=mkEl("line");
+        l.setAttribute("x1",x);l.setAttribute("x2",x);l.setAttribute("y1",8);l.setAttribute("y2",top+gap*(sp.fracs.length-1)+QH+8);
+        l.setAttribute("stroke","#2D2D2D");l.setAttribute("stroke-width",2);l.setAttribute("stroke-dasharray","5 4");
+        s.appendChild(l);
+        const right=x>560;
+        s.appendChild(mkText(right?x-8:x+8,14,sp.ref[0]===sp.ref[1]?"1 whole":"½",right?"end":"start","#2D2D2D","800",15));
+      }
+    },
+  };
+
+  FracQuiz.attach({
+    app: "line",
+    explore: document.getElementById("explore"),
+    root: document.getElementById("quiz-root"),
+    labels: { name: { label: "Name the point" } },
+    visual: LineVisual,
+  });
 </script>
 </body>
 </html>
