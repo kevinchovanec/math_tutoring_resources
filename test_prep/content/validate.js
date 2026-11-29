@@ -115,7 +115,13 @@ function checkShape(it, id, isPart) {
 function checkFluency(grade, fl) {
   const id = `grade ${grade} fluency`;
   const { MEASURES, SOUND_POOL, buildForm } = ctx.window.TDTEngine;
-  const sizes = { lnf: 100, lwsf: 75, nwf: 220, wrf: 99, ps: 49, av: 25 };   // official maximum scores
+  // Official maximum scores / items per form (math: Early Numeracy guide; NCF-T and MCF: Development Manual Tables 7–8).
+  const sizes = { lnf: 100, lwsf: 75, nwf: 220, wrf: 99, ps: 49, av: 25, ncfp: 50, mff1: 40, mfft: 32, ncft: 40, mcf: 42 };
+  const { DECKS, factValue } = ctx.window.TDTEngine;
+  for (const k of fl.decks || []) {
+    if (!DECKS[k]) { err(id, `unknown deck "${k}" (known: ${Object.keys(DECKS).join(', ')})`); continue; }
+    if (DECKS[k].subject === 'math') DECKS[k].keys().filter(x => x.startsWith('fact:')).forEach(x => { const v = factValue(x.slice(5)); if (!(v >= 0)) err(id, `deck ${k}: "${x}" has no sensible answer`); });
+  }
   const used = new Set((fl.measures || []).map(m => m.id));
   if (used.has('ps')) {
     const ph = (fl.psWords || []).map(x => x.split(':'));
@@ -138,7 +144,7 @@ function checkFluency(grade, fl) {
     if (!/^[a-z][aeiou][a-z]$/.test(w)) err(id, `cvcWords: "${w}" is not a consonant-vowel-consonant word`);
     else if (!SOUND_POOL.includes(w[0])) err(id, `cvcWords: "${w}" starts with a letter that has no common sound in the pool`);
   }
-  if (new Set(fl.sightWords || []).size < 99) warn(id, 'fewer than 99 different sightWords — Word Reading pages will repeat words');
+  if (used.has('wrf') && new Set(fl.sightWords || []).size < 99) warn(id, 'fewer than 99 different sightWords — Word Reading pages will repeat words');
   const avoid = new Set([...(fl.cvcWords || []), ...(fl.sightWords || []), ...(fl.avoid || [])]);
   for (const ms of fl.measures || []) {
     if (!MEASURES[ms.id]) continue;
@@ -148,6 +154,24 @@ function checkFluency(grade, fl) {
       if (ms.id === 'nwf') {
         const real = form.sections[0].groups.map(g => g.map(i => form.targets[i].t).join('')).filter(w => avoid.has(w));
         if (real.length) { err(id, `nwf page contains real words: ${real.join(', ')}`); break; }
+      }
+      // Math pages: every fact in range and every answer key right.
+      const T = form.targets, bad = [];
+      if (ms.id === 'ncfp') T.forEach(t => { const [a, b] = t.key.slice(4).split(' or ').map(Number); if (a === b || a > 120 || b > 120) bad.push(t.t); });
+      if (ms.id === 'mff1') T.forEach(t => { const q = t.key.slice(5), v = factValue(q); if (v < 0 || v > 10 || q.split(' ').some(x => +x > 10)) bad.push(q); });
+      if (ms.id === 'mfft') T.forEach(t => { const v = factValue(t.key.slice(5)); if (v < 0 || v > 100) bad.push(t.key); });
+      if (ms.id === 'ncft') T.forEach(t => {
+        const [T0, L, R] = t.tri, dl = Math.abs(T0 - L), dr = Math.abs(R - T0), want = dl === dr ? 1 : dl < dr ? 0 : 2;
+        if (t.ans !== want || !(L < R)) bad.push(t.t);
+      });
+      if (ms.id === 'mcf') T.forEach(t => {
+        const v = factValue(t.t);
+        if (t.opts[t.ans] !== v || new Set(t.opts).size !== 3 || t.opts.some(o => o < 0)) bad.push(t.t);
+      });
+      if (bad.length) { err(id, `${ms.id} page has bad items: ${bad.slice(0, 5).join('; ')}`); break; }
+      if (ms.id === 'ncft') {
+        const n = [0, 1, 2].map(a => T.filter(t => t.ans === a).length);
+        if (Math.min(...n) < 12) { err(id, `ncft answers are unbalanced: ${n.join('/')}`); break; }
       }
     }
   }

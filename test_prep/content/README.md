@@ -40,7 +40,7 @@ skills: {
 counts as **going well** at 80% or better over its last 10 answers (with at least 3 answers), and as
 **brush up** below 70% (with at least 2 answers).
 
-**Young readers (K–2):** packs may include only `ela` (no `math`). Set `young: true` for the simpler
+**Young readers (K–2):** packs may include only one subject. Set `young: true` for the simpler
 home screen and Calm Start, and `readAloud: true` to speak every question automatically. Give each
 item a `say` string, which is exactly what a teacher would read aloud, including the names of the
 pictures in order. Set `fixed: true` on choice items so the pictures stay in that spoken order.
@@ -68,8 +68,28 @@ Measure ids:
 - `orf` Oral Reading Fluency. Needs `stories: [{ id, title, text }]`, with at least 2 stories and
   blank lines between paragraphs. Screening style reads two different stories and averages the scores.
 
-The validator builds sample pages and checks their sizes, that no nonsense word is a real word, and
-that the word lists are complete.
+Math measures (they appear under the **Math** tab as **Math Fluency**; pages are generated, so they
+need no word lists):
+- `ncfp` Number Comparison Fluency–Pairs (grade 1): 50 pairs, she says the larger number. One minute, grown-up scored.
+- `mff1` Math Facts Fluency–1 Digit (grade 1): 40 facts within 0–10. One minute, grown-up scored.
+- `mfft` Math Facts Fluency–Tens (grade 1 winter and spring): 32 items of 10 more or 10 less. One minute, grown-up scored.
+- `ncft` Number Comparison Fluency–Triads (grades 2+): 40 triads, 3 minutes, self-run on screen. Set the digit
+  mix with `triads: { 2: 17, 3: 23 }` (from Development Manual Table 7).
+- `mcf` Mental Computation Fluency (grade 2): 42 problems, 4 minutes, 3 choices each, self-run on screen. The
+  generator currently follows the grade 2 blueprint (Table 8). Later grades need their own topic mix in `buildForm`.
+
+`decks: [...]` picks the flash-card decks (Sound Cards under Reading, Fact Cards under Math). Reading decks:
+`names`, `sounds`, `chunks`, `cvc`, `sight`, `segment`, `pictures`. Math decks: `add10`, `sub10`, `compare`,
+`tens`, `add20`, `sub20`, `round`. Missed drill items always become cards, even without a deck.
+
+The validator builds sample pages and checks their sizes, that no nonsense word is a real word, that
+the word lists are complete, and that every math page has correct answer keys.
+
+## Optional pack settings
+
+- `steps: { math: [...], ela: [...] }`: the test-taking steps shown on the home screen and in Practice.
+- `plan: { title, blocks: [{ name, items }], help: [...], links: [{ t, url, what }], about: [...] }`: the plan on
+  the Grown-ups page. Without it, grades 3+ show the Forward Exam plan.
 
 **Passages:** `{ id, title, genre, paragraphs: [ ... ], poem?: true }`. For poems, put each
 stanza in one string and separate the lines with `\n`. Paragraphs and stanzas are numbered on
