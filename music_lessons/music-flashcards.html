@@ -265,6 +265,95 @@
     align-items: center;
   }
   .duration-chip span { color: rgba(26,20,16,0.45); }
+  .staff-container svg { max-width: 100%; height: auto; }
+
+  /* ─── Mode switch ─── */
+  [hidden] { display: none !important; }
+  .modebar {
+    display: flex; gap: 4px; padding: 4px; margin-bottom: 18px;
+    background: rgba(245,240,232,0.07); border-radius: 40px;
+  }
+  .mode {
+    background: transparent; border: 0; cursor: pointer;
+    color: rgba(245,240,232,0.6);
+    font-family: 'DM Mono', monospace; font-size: 0.74rem;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 9px 20px; border-radius: 40px; transition: all 0.2s;
+  }
+  .mode.active { background: var(--paper); color: var(--ink); }
+  .mode:hover:not(.active) { color: var(--gold-light); }
+  .view { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+  /* ─── Quiz ─── */
+  .qtypes { margin-top: -14px; }
+  .qdots { display: flex; gap: 7px; margin-bottom: 14px; }
+  .qdot { width: 10px; height: 10px; border-radius: 50%; background: rgba(245,240,232,0.15); }
+  .qdot.cur { background: transparent; box-shadow: 0 0 0 2px var(--gold); }
+  .qdot.ok { background: #5fa36b; }
+  .qdot.miss { background: var(--red); }
+  .qask {
+    font-family: 'Playfair Display', serif; color: var(--paper);
+    font-size: clamp(1.05rem, 3.5vw, 1.35rem); text-align: center;
+    margin-bottom: 14px;
+  }
+  .qcard {
+    position: relative; width: min(480px, 95vw); height: 230px;
+    border-radius: 18px; background: var(--paper); box-shadow: var(--card-shadow);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .qcard .staff-container { padding-top: 16px; }
+  .qchoices {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+    width: min(480px, 95vw);
+  }
+  .qchoices.beats { grid-template-columns: repeat(4, 1fr); }
+  .choice {
+    background: var(--paper); color: var(--ink);
+    border: 2px solid transparent; border-radius: 12px; cursor: pointer;
+    font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.6rem;
+    padding: 8px 0; transition: all 0.15s;
+  }
+  .qchoices.beats .choice {
+    font-family: 'DM Mono', monospace; font-style: normal; font-size: 0.9rem; padding: 14px 0;
+  }
+  .choice:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-2px); }
+  .choice:disabled { cursor: default; }
+  .choice.right { background: #5fa36b; color: #fff; }
+  .choice.wrong { background: var(--red); color: #fff; }
+  .choice.dim { opacity: 0.4; }
+  .qfb {
+    width: min(480px, 95vw); margin-top: 16px; min-height: 1em;
+    color: rgba(245,240,232,0.85);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 0.95rem; line-height: 1.55;
+  }
+  .qfb p { margin-top: 6px; }
+  .qfb b { color: var(--gold-light); }
+  .qfb-h { font-family: 'Playfair Display', serif; font-size: 1.25rem; }
+  .qfb-h.ok { color: #8fd19b; }
+  .qfb-h.no { color: #f0a097; }
+  .qhint { color: var(--gold-light); }
+  .qactions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+  .qkeys { font-size: 0.62rem; color: rgba(245,240,232,0.3); letter-spacing: 0.1em; margin-top: 18px; text-align: center; }
+
+  /* Summary */
+  .qsum {
+    width: min(480px, 95vw); background: var(--paper); border-radius: 18px;
+    box-shadow: var(--card-shadow); padding: 28px 24px; text-align: center; color: var(--ink);
+  }
+  .qsum-score { font-family: 'Playfair Display', serif; font-size: 3rem; font-style: italic; }
+  .qsum-msg { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 18px; }
+  .meter { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .meter .lbl { width: 110px; text-align: left; }
+  .meter .bar { flex: 1; height: 8px; background: rgba(26,20,16,0.1); border-radius: 4px; overflow: hidden; }
+  .meter .fill { height: 100%; background: var(--gold); border-radius: 4px; }
+  .meter .num { width: 44px; text-align: right; }
+  .missed { margin-top: 16px; font-size: 0.72rem; color: rgba(26,20,16,0.55); letter-spacing: 0.06em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+  .chip { background: rgba(176,58,46,0.1); color: var(--red); padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; }
+  .qsum .qactions .toggle { color: var(--ink); border-color: rgba(26,20,16,0.3); }
+  .qsum .qactions .toggle.active { color: var(--ink); border-color: var(--gold); }
 </style>
 </head>
 <body>
@@ -272,13 +361,47 @@
 <h1>Music Flashcards</h1>
 <p class="subtitle">Notes &amp; Durations — Treble &amp; Bass Clef</p>
 
+<div class="modebar">
+  <button class="mode active" id="mode-cards" onclick="setView('cards')">🃏 Flashcards</button>
+  <button class="mode" id="mode-quiz" onclick="setView('quiz')">✏️ Quiz</button>
+</div>
+
 <div class="controls">
-  <button class="toggle active" id="btn-treble" onclick="setClef('treble')">Treble Clef</button>
+  <button class="toggle" id="btn-treble" onclick="setClef('treble')">Treble Clef</button>
   <button class="toggle" id="btn-bass" onclick="setClef('bass')">Bass Clef</button>
   <button class="toggle active" id="btn-both" onclick="setClef('both')">Both</button>
   <button class="toggle active" id="btn-shuffle" onclick="toggleShuffle()">⇌ Shuffle</button>
 </div>
 
+<div class="view" id="quizView" hidden>
+  <div class="controls qtypes">
+    <button class="toggle" id="qt-name" onclick="setQType('name')">♪ Note names</button>
+    <button class="toggle" id="qt-beats" onclick="setQType('beats')">♩ Beats</button>
+    <button class="toggle" id="qt-mix" onclick="setQType('mix')">🎲 Mix</button>
+  </div>
+  <div class="view" id="qPlay">
+    <div class="qdots" id="qDots"></div>
+    <div class="qask" id="qAsk"></div>
+    <div class="qcard">
+      <div class="corner-label" id="qNum"></div>
+      <div class="clef-badge" id="qClef"></div>
+      <div class="staff-container">
+        <svg id="qSvg" viewBox="0 0 320 160" width="320" height="160"></svg>
+      </div>
+    </div>
+    <div class="qchoices" id="qChoices"></div>
+    <div class="qfb" id="qFb" aria-live="polite"></div>
+    <div class="qactions">
+      <button class="toggle" id="qHint" onclick="showHint()">💡 Hint</button>
+      <button class="toggle" id="qSound" onclick="playNote(event, Q.list[Q.i].card)" hidden>🔊 Play it</button>
+      <button class="toggle active" id="qNext" onclick="nextQ()" hidden>Next →</button>
+    </div>
+    <div class="qkeys">keys: A–G or 1–4 to answer · H hint · Enter next</div>
+  </div>
+  <div class="view" id="qSummary" hidden></div>
+</div>
+
+<div class="view" id="cardsView">
 <div class="card-wrapper" id="cardWrapper" onclick="flipCard()">
   <div class="card" id="card">
     <div class="card-face card-front" id="cardFront">
@@ -311,6 +434,7 @@
 
 <div class="progress-bar">
   <div class="progress-fill" id="progressFill"></div>
+</div>
 </div>
 
 <script>
@@ -427,8 +551,7 @@ function staffY(pos) {
   return STAFF_TOP + pos * (LINE_GAP / 2);
 }
 
-function drawStaff(card) {
-  const svg = document.getElementById('staffSvg');
+function drawStaff(card, svg = document.getElementById('staffSvg')) {
   svg.innerHTML = '';
 
   const isB = card.clef === 'bass';
@@ -565,9 +688,8 @@ function midiToFreq(midi) {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-function playNote(e) {
+function playNote(e, card = cards[idx]) {
   e && e.stopPropagation();
-  const card = cards[idx];
   const ctx = getAudioCtx();
   const freq = midiToFreq(card.midi);
   const beats = card.duration.beats;
@@ -648,6 +770,8 @@ function setClef(mode) {
   document.getElementById('btn-both').classList.toggle('active', mode === 'both');
   buildDeck();
   renderCard();
+  if (view === 'quiz') newRound();
+  savePrefs();
 }
 
 function toggleShuffle() {
@@ -657,8 +781,345 @@ function toggleShuffle() {
   renderCard();
 }
 
+// ─── Quiz ────────────────────────────────────────────────────────────────────
+const ROUND = 10;
+const LETTERS = ['C','D','E','F','G','A','B'];
+const ANSWER_LETTERS = ['A','B','C','D','E','F','G'];
+const TOP_LINE = { treble: 'F', bass: 'A' };
+const LINE_ORD = ['bottom', '2nd', 'middle', '4th', 'top'];   // from the bottom up
+const SPACE_ORD = ['bottom', '2nd', '3rd', 'top'];
+const MNEM = {
+  treble: { lines: 'E G B D F', lineWords: '“Every Good Boy Does Fine”',
+            spaces: 'F A C E', spaceWords: 'they spell FACE' },
+  bass:   { lines: 'G B D F A', lineWords: '“Good Boys Do Fine Always”',
+            spaces: 'A C E G', spaceWords: '“All Cows Eat Grass”' },
+};
+const BEAT_CHOICES = [4, 2, 1, 0.5];
+const beatLabel = b => b === 0.5 ? '½ beat' : b === 1 ? '1 beat' : `${b} beats`;
+const DUR_WHY = {
+  whole:   'An open (hollow) note head with <b>no stem</b> is a <b>whole note</b>: 4 beats.',
+  half:    'An open (hollow) note head <b>with a stem</b> is a <b>half note</b>: 2 beats.',
+  quarter: 'A <b>filled-in</b> note head with a stem is a <b>quarter note</b>: 1 beat.',
+  eighth:  'A filled-in note head with a stem <b>and a flag</b> is an <b>eighth note</b>: ½ beat. The flag cuts a quarter note’s beat in half.',
+};
+
+let view = 'cards';
+let qtype = 'name';
+const Q = { list: [], i: 0, locked: false, hinted: false, results: [] };
+const $ = id => document.getElementById(id);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// Letter name of any staff position in a clef (works above/below the staff too).
+function letterAt(clef, pos) {
+  const top = LETTERS.indexOf(TOP_LINE[clef]);
+  return LETTERS[(((top - pos) % 7) + 7) % 7];
+}
+
+function shuffled(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function notePool() {
+  const out = [];
+  if (clefMode !== 'bass')   TREBLE_NOTES.forEach(n => out.push({ ...n, clef: 'treble' }));
+  if (clefMode !== 'treble') BASS_NOTES.forEach(n => out.push({ ...n, clef: 'bass' }));
+  return out;
+}
+
+function makeRound() {
+  const types = qtype === 'mix'
+    ? shuffled(Array.from({ length: ROUND }, (_, i) => i < 6 ? 'name' : 'beats'))
+    : Array(ROUND).fill(qtype);
+  let notes = [], durs = [], prev = null;
+  return types.map(type => {
+    if (!notes.length) notes = shuffled(notePool());
+    let k = notes.findIndex(n => n.name + n.clef !== prev);
+    if (k < 0) k = 0;
+    const note = notes.splice(k, 1)[0];
+    prev = note.name + note.clef;
+    let dur;
+    if (type === 'beats') {
+      if (!durs.length) durs = shuffled(DURATIONS);
+      dur = durs.pop();
+    } else {
+      dur = DURATIONS[Math.floor(Math.random() * DURATIONS.length)];
+    }
+    return { type, card: { ...note, duration: dur },
+             answer: type === 'name' ? note.name[0] : dur.beats };
+  });
+}
+
+function newRound() { startRound(makeRound()); }
+
+function startRound(list) {
+  Q.list = list; Q.i = 0; Q.results = [];
+  $('qPlay').hidden = false;
+  $('qSummary').hidden = true;
+  renderQ();
+}
+
+function renderDots() {
+  $('qDots').innerHTML = Q.list.map((_, i) => {
+    const r = Q.results[i];
+    const cls = r ? (r.ok ? 'ok' : 'miss') : i === Q.i ? 'cur' : '';
+    return `<span class="qdot ${cls}"></span>`;
+  }).join('');
+}
+
+function renderQ() {
+  const q = Q.list[Q.i];
+  Q.locked = false; Q.hinted = false;
+  $('qAsk').textContent = q.type === 'name'
+    ? 'What is the letter name of this note?'
+    : 'How many beats does this note get?';
+  $('qNum').textContent = `Question ${Q.i + 1} of ${Q.list.length}`;
+  $('qClef').textContent = cap(q.card.clef);
+  drawStaff(q.card, $('qSvg'));
+
+  const box = $('qChoices');
+  box.className = 'qchoices' + (q.type === 'beats' ? ' beats' : '');
+  const opts = q.type === 'name'
+    ? ANSWER_LETTERS.map(l => ({ v: l, t: l }))
+    : BEAT_CHOICES.map(b => ({ v: b, t: beatLabel(b) }));
+  box.innerHTML = '';
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = o.t;
+    b._v = o.v;
+    b.onclick = () => answer(o.v);
+    box.appendChild(b);
+  });
+
+  $('qFb').innerHTML = '';
+  $('qHint').hidden = false;
+  $('qSound').hidden = true;
+  $('qNext').hidden = true;
+  renderDots();
+}
+
+// Why the right answer is right.
+function nameWhy(q) {
+  const { clef, pos, name } = q.card;
+  const M = MNEM[clef], L = name[0];
+  if (pos >= 0 && pos <= 8 && pos % 2 === 0)
+    return `It’s on the <b>${LINE_ORD[(8 - pos) / 2]} line</b>. ${cap(clef)} clef lines, bottom to top: <b>${M.lines}</b>, ${M.lineWords}.`;
+  if (pos >= 1 && pos <= 7)
+    return `It’s in the <b>${SPACE_ORD[(7 - pos) / 2]} space</b>. ${cap(clef)} clef spaces, bottom to top: <b>${M.spaces}</b>, ${M.spaceWords}.`;
+  if (name === 'C4')
+    return clef === 'treble'
+      ? 'This is <b>middle C</b>. It sits on its own short ledger line just <b>below</b> the treble staff.'
+      : 'This is <b>middle C</b>. It sits on its own short ledger line just <b>above</b> the bass staff.';
+  if (pos === 9)  return `It hangs just below the bottom line (${letterAt(clef, 8)}), so it’s one step lower: <b>${L}</b>.`;
+  if (pos === -1) return `It sits just above the top line (${letterAt(clef, 0)}), so it’s one step higher: <b>${L}</b>.`;
+  if (pos === -2) return `It’s on the first ledger line above the staff: two steps up from the top line (${letterAt(clef, 0)} → ${letterAt(clef, -1)} → <b>${L}</b>).`;
+  return '';
+}
+
+// Extra help aimed at the specific mistake.
+function nameWrongWhy(q, val) {
+  const { clef, pos } = q.card;
+  const other = clef === 'treble' ? 'bass' : 'treble';
+  if (val === letterAt(other, pos))
+    return `🔁 <b>${val}</b> is what this spot would be in <b>${other} clef</b>. Check the clef sign first: this one is <b>${clef} clef</b>, so the letters are different.`;
+  const d = (LETTERS.indexOf(val) - LETTERS.indexOf(q.answer) + 7) % 7;
+  if (d === 1 || d === 6)
+    return `👣 So close! You were one step ${d === 1 ? 'too high' : 'too low'}. Each step goes from a line to the very next space, or a space to the next line.`;
+  if (d === 2 || d === 5)
+    return `You were two steps ${d === 2 ? 'too high' : 'too low'}. Going from one line straight to the next line skips a letter.`;
+  return '';
+}
+
+function beatsWrongWhy(q, val) {
+  const s = q.card.duration.symbol;
+  const chosen = DURATIONS.find(d => d.beats === val).symbol;
+  if (s === 'half' && chosen === 'quarter') return 'Look closely at the note head: it’s <b>hollow</b>, not filled in.';
+  if (s === 'quarter' && chosen === 'half') return 'This note head is <b>filled in</b>, so it’s a quarter note.';
+  if (s === 'eighth' && chosen === 'quarter') return 'Did you spot the little <b>flag</b> on the stem? The flag makes it an eighth note.';
+  if (s === 'quarter' && chosen === 'eighth') return 'There’s <b>no flag</b> on this stem, so it’s a plain quarter note.';
+  if (s === 'whole') return 'There’s <b>no stem</b> at all, and only whole notes look like that.';
+  if (chosen === 'whole') return 'It has a <b>stem</b>, so it can’t be a whole note.';
+  return '';
+}
+
+function hintFor(q) {
+  if (q.type === 'beats')
+    return 'Look at three things: Is the note head hollow or filled in? Is there a stem? Is there a flag?';
+  const { clef, pos, name } = q.card;
+  const M = MNEM[clef];
+  if (pos >= 0 && pos <= 8)
+    return pos % 2 === 0
+      ? `It’s on a <b>line</b>. ${cap(clef)} clef lines from the bottom up: ${M.lineWords} (${M.lines}).`
+      : `It’s in a <b>space</b>. ${cap(clef)} clef spaces from the bottom up: ${M.spaceWords} (${M.spaces}).`;
+  if (name === 'C4')
+    return 'This note has a famous nickname. It lives right in the middle of the piano, on its own little line.';
+  return `It’s outside the staff. Name the closest staff line, then count letters ${pos < 0 ? 'up' : 'down'} one step at a time.`;
+}
+
+function showHint() {
+  if (Q.locked || Q.hinted) return;
+  Q.hinted = true;
+  $('qHint').hidden = true;
+  $('qFb').innerHTML = `<p class="qhint">💡 ${hintFor(Q.list[Q.i])}</p>`;
+}
+
+// After a wrong note name: label every line & space and circle the note.
+function annotate(svg, q) {
+  const { clef, pos } = q.card;
+  const hi = clef === 'treble' ? 10 : 8;
+  for (let p = -2; p <= hi; p++) {
+    const t = document.createElementNS(SVG_NS, 'text');
+    t.setAttribute('x', p % 2 === 0 ? 256 : 272);
+    t.setAttribute('y', staffY(p) + 3.5);
+    t.setAttribute('font-size', p === pos ? 12 : 10);
+    t.setAttribute('font-family', 'DM Mono, monospace');
+    t.setAttribute('font-weight', p === pos ? 700 : 400);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('fill', p === pos ? '#b03a2e' : 'rgba(26,20,16,0.45)');
+    t.setAttribute('stroke', '#f5f0e8');
+    t.setAttribute('stroke-width', 3);
+    t.setAttribute('paint-order', 'stroke');
+    t.textContent = letterAt(clef, p);
+    svg.appendChild(t);
+  }
+  const ring = document.createElementNS(SVG_NS, 'ellipse');
+  ring.setAttribute('cx', NOTE_X); ring.setAttribute('cy', staffY(pos));
+  ring.setAttribute('rx', 17); ring.setAttribute('ry', 13);
+  ring.setAttribute('fill', 'none');
+  ring.setAttribute('stroke', '#c8962a');
+  ring.setAttribute('stroke-width', 2);
+  svg.appendChild(ring);
+}
+
+function answer(val) {
+  if (Q.locked) return;
+  Q.locked = true;
+  const q = Q.list[Q.i];
+  const ok = val === q.answer;
+  Q.results.push({ q, ok, hinted: Q.hinted });
+
+  [...$('qChoices').children].forEach(b => {
+    b.disabled = true;
+    if (b._v === q.answer) b.classList.add('right');
+    else if (b._v === val) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+
+  const ansText = q.type === 'name' ? q.answer : beatLabel(q.answer);
+  const why = q.type === 'name' ? nameWhy(q) : DUR_WHY[q.card.duration.symbol];
+  const extra = ok ? '' : (q.type === 'name' ? nameWrongWhy(q, val) : beatsWrongWhy(q, val));
+  $('qFb').innerHTML =
+    (ok ? `<div class="qfb-h ok">✓ Yes, it’s ${ansText}!</div>`
+        : `<div class="qfb-h no">Not quite. It’s ${ansText}.</div>`) +
+    (extra ? `<p>${extra}</p>` : '') +
+    `<p>${why}</p>`;
+
+  if (!ok && q.type === 'name') annotate($('qSvg'), q);
+
+  $('qHint').hidden = true;
+  $('qSound').hidden = false;
+  $('qNext').hidden = false;
+  $('qNext').textContent = Q.i === Q.list.length - 1 ? 'See results →' : 'Next →';
+  $('qNext').focus();
+  renderDots();
+}
+
+function nextQ() {
+  if (!Q.locked) return;
+  Q.i++;
+  if (Q.i >= Q.list.length) showSummary();
+  else renderQ();
+}
+
+function showSummary() {
+  const n = Q.results.length;
+  const c = Q.results.filter(r => r.ok).length;
+  const msg = c === n ? 'Perfect round! 🎉'
+    : c >= n * 0.8 ? 'Great note reading! 🎶'
+    : c >= n * 0.5 ? 'Nice work. Keep practicing!'
+    : 'Good start. Try another round!';
+  const meters = [['name', 'Note names'], ['beats', 'Beats']].map(([t, label]) => {
+    const rs = Q.results.filter(r => r.q.type === t);
+    if (!rs.length) return '';
+    const k = rs.filter(r => r.ok).length;
+    return `<div class="meter"><span class="lbl">${label}</span>
+      <span class="bar"><span class="fill" style="display:block;width:${(k / rs.length) * 100}%"></span></span>
+      <span class="num">${k}/${rs.length}</span></div>`;
+  }).join('');
+  const missed = Q.results.filter(r => !r.ok).map(r => r.q);
+  const chips = missed.map(q => `<span class="chip">${
+    q.type === 'name' ? `${q.answer} · ${q.card.clef}` : q.card.duration.name}</span>`).join('');
+
+  const box = $('qSummary');
+  box.innerHTML = `<div class="qsum">
+      <div class="qsum-score">${c} / ${n}</div>
+      <div class="qsum-msg">${msg}</div>
+      ${meters}
+      ${missed.length ? `<div class="missed">To practice:<div class="chips">${chips}</div></div>` : ''}
+      <div class="qactions">
+        ${missed.length ? `<button class="toggle active" id="qRetry">Try the ${missed.length} I missed</button>` : ''}
+        <button class="toggle${missed.length ? '' : ' active'}" id="qAgain">New round</button>
+      </div>
+    </div>`;
+  if (missed.length) $('qRetry').onclick = () => startRound(shuffled(missed));
+  $('qAgain').onclick = newRound;
+  $('qPlay').hidden = true;
+  box.hidden = false;
+  ($('qRetry') || $('qAgain')).focus();
+}
+
+// ─── View & preferences ──────────────────────────────────────────────────────
+const PREF_KEY = 'musicFlashcards.v1';
+function loadPrefs() {
+  try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; }
+}
+function savePrefs() {
+  try { localStorage.setItem(PREF_KEY, JSON.stringify({ view, qtype, clef: clefMode })); } catch (e) {}
+}
+
+function setView(v) {
+  view = v;
+  $('mode-cards').classList.toggle('active', v === 'cards');
+  $('mode-quiz').classList.toggle('active', v === 'quiz');
+  $('cardsView').hidden = v !== 'cards';
+  $('quizView').hidden = v !== 'quiz';
+  $('btn-shuffle').hidden = v === 'quiz';
+  if (v === 'quiz' && !Q.list.length) newRound();
+  savePrefs();
+}
+
+function setQType(t) {
+  qtype = t;
+  ['name', 'beats', 'mix'].forEach(k => $('qt-' + k).classList.toggle('active', k === t));
+  if (view === 'quiz') newRound();
+  savePrefs();
+}
+
+function quizKey(e) {
+  if (!$('qSummary').hidden) return;
+  const q = Q.list[Q.i];
+  if (!q) return;
+  const k = e.key;
+  if (k === 'Enter' || k === ' ') {
+    if (e.target.tagName === 'BUTTON') return;   // let the focused button handle it
+    if (Q.locked) { e.preventDefault(); nextQ(); }
+    return;
+  }
+  if (Q.locked) { if (k === 'p' || k === 'P') playNote(null, q.card); return; }
+  if (q.type === 'name' && /^[a-g]$/i.test(k)) answer(k.toUpperCase());
+  else if (q.type === 'beats' && /^[1-4]$/.test(k)) answer(BEAT_CHOICES[+k - 1]);
+  else if (k === 'h' || k === 'H') showHint();
+}
+
 // ─── Keyboard nav ────────────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (view === 'quiz') { quizKey(e); return; }
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextCard();
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevCard();
   else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
@@ -666,8 +1127,18 @@ document.addEventListener('keydown', e => {
 });
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
-buildDeck();
-renderCard();
+(function init() {
+  const prefs = loadPrefs();
+  const params = new URLSearchParams(location.search);
+  const startView = params.get('mode') === 'quiz' ? 'quiz'
+    : params.get('mode') === 'cards' ? 'cards'
+    : prefs.view === 'quiz' ? 'quiz' : 'cards';
+  const t = params.get('quiz') || prefs.qtype;
+  qtype = ['name', 'beats', 'mix'].includes(t) ? t : 'name';
+  ['name', 'beats', 'mix'].forEach(k => $('qt-' + k).classList.toggle('active', k === qtype));
+  setClef(['treble', 'bass', 'both'].includes(prefs.clef) ? prefs.clef : 'both');
+  setView(startView);
+})();
 </script>
 </body>
 </html>
